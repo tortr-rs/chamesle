@@ -1,0 +1,6 @@
+#!/bin/sh
+# speech through the sound server only. speech-dispatcher falls back to the sound card itself when the server isn't
+# up yet, which happens at sign-in when orca starts first, and then pipewire can't have the card: no sound at all
+f=/etc/speech-dispatcher/speechd.conf
+[ -f "$f" ] && ! grep -q '^AudioOutputMethod' "$f" && sed -i 's/^# *AudioOutputMethod .*/AudioOutputMethod "pulse"/' "$f"
+exit 0

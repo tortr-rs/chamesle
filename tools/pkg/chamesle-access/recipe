@@ -1,0 +1,14 @@
+name=chamesle-access
+version=0.2.0
+rel=0
+desc="Screen reader, high contrast and large text on every Chamesle desktop"
+url=https://chamesle.org
+license=GPL-3.0-or-later
+source=
+makedeps=""
+# orca reads the screen, through speech-dispatcher and espeak-ng. gnome-themes-extra has the HighContrast gtk theme
+depends="python3 python3-gobject gtk4 libadwaita chamesle-l10n orca speech-dispatcher espeak-ng at-spi2-core gnome-themes-extra"
+
+build() {
+    cp -a . "$pkgdir/"
+}

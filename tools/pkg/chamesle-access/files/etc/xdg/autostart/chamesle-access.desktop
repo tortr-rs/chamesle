@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Chamesle Accessibility settings
+Exec=chamesle-access apply
+NoDisplay=true

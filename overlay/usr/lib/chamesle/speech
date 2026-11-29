@@ -1,0 +1,22 @@
+#!/bin/sh
+# the screen reader on the text console: speakup follows the screen, espeakup says it out loud. on from the usb's
+# "with a screen reader" entry, and on systems without a desktop when it was picked at install. desktops have orca
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+on=
+grep -qw chamesle.speech=1 /proc/cmdline && on=1
+if [ ! -e /etc/dinit.d/boot.d/display-manager ] && grep -qx reader=1 /etc/chamesle/access 2>/dev/null; then on=1; fi
+[ -n "$on" ] && command -v espeakup >/dev/null || exit 0
+# the sound card shows up a moment after udev starts on some machines
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    grep -q ']:' /proc/asound/cards 2>/dev/null && break
+    sleep 0.5
+done
+# some cards start muted or at nothing
+alsactl init >/dev/null 2>&1
+for c in Master PCM Speaker Headphone; do amixer -q set "$c" 80% unmute 2>/dev/null; done
+modprobe speakup_soft || exit 0
+# in the system's language once installed, english in the installer
+l=$(sed -n 's/^LANG=\([a-z]*\).*/\1/p' /etc/locale.conf 2>/dev/null)
+grep -qw chamesle.install=1 /proc/cmdline && l=en
+espeakup --default-voice="${l:-en}"
+exit 0

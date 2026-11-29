@@ -1,0 +1,6 @@
+# the screen reader on the text console, when it's wanted (see the script)
+type = scripted
+command = /usr/lib/chamesle/speech
+depends-on = early-filesystems
+waits-for = udev-trigger
+restart = false

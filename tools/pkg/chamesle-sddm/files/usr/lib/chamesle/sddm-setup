@@ -1,0 +1,28 @@
+#!/bin/sh
+# sddm runs this as root before the sign-in screen shows, sddm's own first. the sign-in screen has no screen reader,
+# so with one picked at install it says out loud what to do there
+/usr/share/sddm/scripts/Xsetup
+grep -qx reader=1 /etc/chamesle/access 2>/dev/null && command -v espeak-ng >/dev/null || exit 0
+LANG=$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null); export LANG=${LANG:-C.UTF-8}
+_() { python3 -c 'import gettext, sys; gettext.textdomain("chamesle"); sys.stdout.write(gettext.gettext(sys.argv[1]))' "$1" 2>/dev/null || printf %s "$1"; }
+l=${LANG%%[_.]*}; [ "$l" = C ] && l=en
+say=$(_ "Chamesle sign-in. Type your password and press Enter. After you sign in, the screen reader starts.")
+w=/run/chamesle-sign-in.wav
+# english when espeak has no voice for the language
+espeak-ng -v "$l" -w $w "$say" 2>/dev/null || espeak-ng -w $w "$say" 2>/dev/null
+# only while the sign-in screen is up: the sound card has to be free when the desktop's sound starts, or the desktop
+# gets no sound at all, its screen reader included. with automatic sign-in it never comes up
+(
+    for i in $(seq 50); do pgrep -f sddm-greeter >/dev/null && break; sleep 0.2; done
+    if pgrep -f sddm-greeter >/dev/null; then
+        sleep 1
+        aplay -q $w 2>/dev/null &
+        p=$!
+        while kill -0 $p 2>/dev/null; do
+            pgrep -f sddm-greeter >/dev/null || kill $p
+            sleep 0.2
+        done
+    fi
+    rm -f $w
+) &
+exit 0

@@ -1,0 +1,311 @@
+#!/usr/bin/python3
+# Chamesle Accessibility: screen reader, high contrast and large text, the same three on every desktop
+#   chamesle-access              the window
+#   chamesle-access apply        at sign-in: puts the saved settings back, the first time from what jiggity saved
+#   chamesle-access reader       the screen reader on or off, what Super+Alt+S runs
+#   chamesle-access set KEY 0|1  reader, contrast or text
+#   chamesle-access env          for window maker's session script: the theme and text size, as shell lines
+import ast, gettext, os, subprocess, sys, time
+
+gettext.textdomain("chamesle")
+_ = gettext.gettext
+
+SYSTEM = "/etc/chamesle/access"
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "chamesle/access")
+CMD = "chamesle-access reader"
+CUSTOM = "/org/cinnamon/desktop/keybindings/custom-keybindings/chamesle-reader/"
+MATE_KEY = "/org/mate/desktop/keybindings/chamesle-reader/"
+DPI = 120
+
+
+def run(*cmd):
+    return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+
+
+def gs(schema, key, value):
+    run("gsettings", "set", schema, key, value)
+
+
+def gs_get(schema, key):
+    return run("gsettings", "get", schema, key)
+
+
+def load(path):
+    conf = {}
+    try:
+        for line in open(path):
+            k, _, v = line.strip().partition("=")
+            if k:
+                conf[k] = v
+    except OSError:
+        pass
+    return conf
+
+
+def save(conf):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    with open(CONF, "w") as f:
+        f.writelines("%s=%s\n" % kv for kv in conf.items())
+
+
+def desktop():
+    d = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    for name in ("KDE", "CINNAMON", "MATE", "XFCE", "GNOME", "WINDOWMAKER"):
+        if name in d:
+            return name
+    return ""
+
+
+# the sound server pipewire runs for pulseaudio apps. at sign-in it comes up next to us: orca's speech started
+# before it goes to the sound card directly, and then pipewire can't have the card and there's no sound at all
+def sound_server(wait=20):
+    sock = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid(), "pulse/native")
+    for _ in range(wait * 4):
+        if os.path.exists(sock):
+            return
+        time.sleep(0.25)
+
+
+# orca itself, where the desktop doesn't start it
+def orca(on):
+    if on:
+        sound_server()
+        subprocess.Popen(["orca", "--replace"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    else:
+        subprocess.run(["pkill", "-x", "orca"])
+
+
+def reader(on, login=False):
+    d = desktop()
+    if d == "GNOME":
+        gs("org.gnome.desktop.a11y.applications", "screen-reader-enabled", str(on).lower())
+        return
+    if d == "KDE":
+        # kaccess runs orca on plasma, and Super+Alt+S is its shortcut. it reads the setting when it starts and only
+        # stops an orca it started itself: so the setting, then kaccess again
+        run("kwriteconfig6", "--file", "kaccessrc", "--group", "ScreenReader", "--key", "Enabled", str(on).lower())
+        if login:
+            return
+        sound_server()
+        run("pkill", "-x", "orca")
+        run("pkill", "-x", "kaccess")
+        subprocess.Popen(["kaccess"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        plasma_shortcut()
+        return
+    if on or not login:
+        orca(on)
+
+
+# the theme a desktop had, to go back to. saved once, when high contrast goes on
+def theme(conf, on, get, put, value, key="theme"):
+    if on:
+        conf.setdefault(key, get())
+        put(value)
+    elif key in conf:
+        put(conf.pop(key))
+
+
+def contrast(conf, on):
+    # gtk 4 and libadwaita apps read this one on every desktop, through the portal
+    gs("org.gnome.desktop.a11y.interface", "high-contrast", str(on).lower())
+    d = desktop()
+    if d == "CINNAMON":
+        k = ("org.cinnamon.desktop.interface", "gtk-theme")
+        theme(conf, on, lambda: gs_get(*k), lambda v: gs(*k, v), "'HighContrast'")
+    elif d == "MATE":
+        k = ("org.mate.interface", "gtk-theme")
+        theme(conf, on, lambda: gs_get(*k), lambda v: gs(*k, v), "'HighContrast'")
+    elif d == "XFCE":
+        k = ("xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName")
+        theme(conf, on, lambda: run(*k), lambda v: run(*k, "-s", v), "HighContrast")
+    elif d == "KDE":
+        theme(conf, on, lambda: run("kreadconfig6", "--group", "General", "--key", "ColorScheme") or "BreezeLight",
+              lambda v: run("plasma-apply-colorscheme", v), "ChamesleHighContrast")
+        # the panel stays gray, black on gray is strong already and the tray icons are dark. 0.1 made it
+        # breeze-dark, where they hardly show: back to what it was
+        if not on and "panel" in conf:
+            run("plasma-apply-desktoptheme", conf.pop("panel"))
+
+
+# "Inter,10,-1,5,..." with a bigger second field
+def bigger(font):
+    f = font.split(",")
+    f[1] = str(round(float(f[1]) * 1.25))
+    return ",".join(f)
+
+
+# plasma 6 has no dpi setting left: the fonts themselves. what they were is saved
+def plasma_fonts(conf, on):
+    for group, key in (("General", "font"), ("General", "fixed"), ("General", "menuFont"), ("General", "toolBarFont"),
+                       ("General", "smallestReadableFont"), ("WM", "activeFont")):
+        name = "font-%s-%s" % (group, key)
+        if on:
+            old = run("kreadconfig6", "--group", group, "--key", key)
+            if old and name not in conf:
+                conf[name] = old
+                run("kwriteconfig6", "--notify", "--group", group, "--key", key, bigger(old))
+        elif name in conf:
+            run("kwriteconfig6", "--notify", "--group", group, "--key", key, conf.pop(name))
+
+
+def text(conf, on):
+    d = desktop()
+    dpi = DPI if on else 96
+    if d == "GNOME":
+        gs("org.gnome.desktop.interface", "text-scaling-factor", "1.25" if on else "1.0")
+    elif d == "CINNAMON":
+        gs("org.cinnamon.desktop.interface", "text-scaling-factor", "1.25" if on else "1.0")
+    elif d == "MATE":
+        gs("org.mate.font-rendering", "dpi", str(dpi))
+    elif d == "XFCE":
+        run("xfconf-query", "-c", "xsettings", "-p", "/Xft/DPI", "-n", "-t", "int", "-s", str(dpi))
+    elif d == "KDE":
+        plasma_fonts(conf, on)
+    elif d == "WINDOWMAKER":
+        xdpi(dpi)
+
+
+# window maker has no settings daemon: gtk and qt take the size from the X resources
+def xdpi(dpi):
+    subprocess.run(["xrdb", "-merge"], input="Xft.dpi: %d\n" % dpi, text=True)
+
+
+# plasma's is kaccess's, Meta+Alt+S by default but not bound to anything. set it, unless someone did already.
+# kglobalaccel only takes it once kaccess has told it about the action, so it tries for a few seconds
+KACCESS = "['kaccess', 'Toggle Screen Reader On and Off', '', '']"
+META_ALT_S = 0x10000000 | 0x08000000 | 0x53
+
+
+def plasma_shortcut():
+    call = ["gdbus", "call", "--session", "-d", "org.kde.kglobalaccel", "-o", "/kglobalaccel", "-m"]
+    for _ in range(10):
+        keys = run(*call, "org.kde.KGlobalAccel.shortcutKeys", KACCESS)
+        if keys and "[]" not in keys:
+            return
+        run(*call, "org.kde.KGlobalAccel.setForeignShortcut", KACCESS, "[%d]" % META_ALT_S)
+        time.sleep(0.5)
+
+
+# Super+Alt+S. gnome has it already, plasma has it switched off
+def shortcut():
+    d = desktop()
+    if d == "KDE":
+        plasma_shortcut()
+    if d == "XFCE":
+        run("xfconf-query", "-c", "xfce4-keyboard-shortcuts", "-p", "/commands/custom/<Alt><Super>s",
+            "-n", "-t", "string", "-s", CMD)
+    elif d == "MATE":
+        s = "org.mate.control-center.keybinding:" + MATE_KEY
+        gs(s, "name", repr(_("Screen reader")))
+        gs(s, "action", "'%s'" % CMD)
+        gs(s, "binding", "'<Mod4><Alt>s'")
+    elif d == "CINNAMON":
+        s = "org.cinnamon.desktop.keybindings.custom-keybinding:" + CUSTOM
+        gs(s, "name", repr(_("Screen reader")))
+        gs(s, "command", "'%s'" % CMD)
+        gs(s, "binding", "['<Super><Alt>s']")
+        gs("org.cinnamon.desktop.keybindings.media-keys", "screenreader", "@as []")
+        old = gs_get("org.cinnamon.desktop.keybindings", "custom-list")
+        if "chamesle-reader" not in old:
+            names = [] if old.startswith("@") else ast.literal_eval(old)
+            gs("org.cinnamon.desktop.keybindings", "custom-list", repr(names + ["chamesle-reader"]))
+
+
+# gnome and plasma take Super+Alt+S themselves, so theirs is the truth about the reader. plasma doesn't save
+# that toggle, so there it's whether orca runs, which says nothing yet at sign-in
+def sync(conf, login=False):
+    d = desktop()
+    if d == "GNOME":
+        conf["reader"] = "1" if gs_get("org.gnome.desktop.a11y.applications", "screen-reader-enabled") == "true" else "0"
+    elif d == "KDE" and not login:
+        conf["reader"] = "1" if run("pgrep", "-x", "orca") else "0"
+    return conf
+
+
+def change(key, on):
+    conf = load(CONF)
+    conf[key] = "1" if on else "0"
+    if key == "reader":
+        reader(on)
+    elif key == "contrast":
+        contrast(conf, on)
+    else:
+        text(conf, on)
+    save(conf)
+
+
+# what's saved, or the first time what was picked at install
+def saved():
+    return load(CONF) if os.path.exists(CONF) else load(SYSTEM)
+
+
+def env():
+    conf = saved()
+    if conf.get("contrast") == "1":
+        print("export GTK_THEME=HighContrast")
+
+
+def apply():
+    first = not os.path.exists(CONF)
+    conf = load(SYSTEM) if first else sync(load(CONF), True)
+    shortcut()
+    # only what's on: off leaves the desktop's own settings alone. the reader last, it waits for the sound
+    if conf.get("contrast") == "1":
+        contrast(conf, True)
+    if conf.get("text") == "1":
+        text(conf, True)
+    save(conf)
+    if conf.get("reader") == "1":
+        reader(True, not first)
+
+
+def window():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gtk
+
+    def activate(app):
+        conf = sync(load(CONF))
+        win = Adw.ApplicationWindow(application=app, title=_("Accessibility"), default_width=520, default_height=420)
+        group = Adw.PreferencesGroup(description=_("Changes apply right away. Some apps show them when you open them again."))
+        for key, title, sub in (
+                ("reader", _("Screen reader"), _("Reads the screen aloud. Super+Alt+S turns it on or off anywhere.")),
+                ("contrast", _("High contrast"), _("Strong colors that are easier to tell apart.")),
+                ("text", _("Large text"), _("Makes text bigger everywhere."))):
+            row = Adw.SwitchRow(title=title, subtitle=sub, active=conf.get(key) == "1")
+            row.connect("notify::active", lambda r, _p, k=key: change(k, r.get_active()))
+            group.add(row)
+        page = Adw.PreferencesPage()
+        page.add(group)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(Adw.HeaderBar())
+        box.append(page)
+        page.set_vexpand(True)
+        win.set_content(box)
+        win.present()
+
+    app = Adw.Application(application_id="org.chamesle.Access")
+    app.connect("activate", activate)
+    app.run([])
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        window()
+    elif a == ["apply"]:
+        apply()
+    elif a == ["env"]:
+        env()
+    elif a == ["reader"]:
+        change("reader", sync(load(CONF)).get("reader") != "1")
+    elif len(a) == 3 and a[0] == "set" and a[1] in ("reader", "contrast", "text") and a[2] in ("0", "1"):
+        change(a[1], a[2] == "1")
+    else:
+        sys.exit("usage: chamesle-access [apply | env | reader | set reader|contrast|text 0|1]")
+
+
+if __name__ == "__main__":
+    main()
