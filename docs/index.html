@@ -11,15 +11,18 @@
 <meta property="og:title" content="Chamesle, a small Linux distribution on musl">
 <meta property="og:description" content="Chamesle is a small musl Linux distribution with its own coreutils and binary package manager, OpenRC, and an installer that asks for ZFS, btrfs or ext4 and limine or GRUB.">
 <meta property="og:url" content="https://chamesle.org/">
-<link rel="stylesheet" href="style.css?25">
+<link rel="stylesheet" href="style.css?29">
 <link rel="icon" href="img/logo.png">
 </head>
 <body>
 
 <div id="page">
 
+<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
+
+
 <div id="top">
-<h1><a href="./"><img src="img/banner.png" alt="Chamesle Linux" width="223" height="56"></a></h1>
+<h1><a href="./"><img src="img/banner-dark.png" alt="Chamesle Linux" width="223" height="56"></a></h1>
 </div>
 
 <div id="nav">
@@ -37,23 +40,33 @@
 <div class="front">
 <div>
 
+<div class="release">
+<p class="rel">Chamesle <b>r33.1</b>, December 1, 2026</p>
+<p><a class="get" href="https://github.com/tortr-rs/system/releases/latest/download/chamesle.iso">chamesle.iso</a> 64-bit
+&nbsp; <a class="get" href="https://github.com/tortr-rs/system/releases/latest/download/chamesle-x86.iso">chamesle-x86.iso</a> 32-bit
+&nbsp; <a href="download.html">checksums</a></p>
+<p class="small">The ISOs are from r31; <code>mag upgrade</code> brings an install up to date.</p>
+</div>
+
 <h2 id="what">What is Chamesle</h2>
 
+<p>A small Linux distribution, on musl or glibc. It boots to a text login and you build up from there.</p>
 
-<p>Chamesle is a small Linux distribution on musl. Nothing is compiled: the package manager,
-<code>mag</code>, installs binary packages, and <code>chamesle-bootstrap</code> puts the base on a disk the way
-debootstrap does. The init is OpenRC, the coreutils are rifle, the shell is mksh. It boots to a text login, and it
-runs on a new laptop as well as on a Pentium 4 with 256 MB of memory.</p>
+<ul class="points">
+<li><b>mag</b> installs binary packages. Nothing gets compiled on your machine.</li>
+<li><b>rifle</b> is the coreutils: one C file, no GNU.</li>
+<li><b>OpenRC</b> for init, mksh for the shell.</li>
+<li><b>Old and new hardware</b>: a Pentium 4 with 256 MB, a 2023 laptop.</li>
+</ul>
 
-<figure class="shot"><a href="img/t60.png"><img src="img/t60.png" width="720" height="540" alt="Window Maker on a ThinkPad T60 with Dillo on chamesle.org"></a>
-<figcaption>Window Maker on a ThinkPad T60 from 2006, 32-bit Chamesle on real hardware.</figcaption></figure>
-
-<figure class="shot"><a href="img/t480.png"><img src="img/t480.png" width="720" height="405" alt="dwm on a ThinkPad T480 with fastfetch in st and Firefox on chamesle.org"></a>
-<figcaption>dwm on a ThinkPad T480 from 2018, musl Chamesle as the daily driver.</figcaption></figure>
-
-<figure class="shot"><a href="img/msi.png"><img src="img/msi.png" width="720" height="406" alt="KDE Plasma on an MSI Thin 15 with btop and fastfetch on chamesle.org"></a>
-<figcaption>KDE Plasma on an MSI Thin 15 from 2023, Chamesle with a full desktop.</figcaption></figure>
-
+<div class="gallery">
+<figure><a href="img/t60.png"><img src="img/t60.png" width="720" height="540" alt="Window Maker on a ThinkPad T60 with Dillo on chamesle.org"></a>
+<figcaption>Window Maker, ThinkPad T60 (2006), 32-bit</figcaption></figure>
+<figure><a href="img/t480.png"><img src="img/t480.png" width="720" height="405" alt="dwm on a ThinkPad T480 with fastfetch in st and Firefox on chamesle.org"></a>
+<figcaption>dwm, ThinkPad T480 (2018)</figcaption></figure>
+<figure><a href="img/msi.png"><img src="img/msi.png" width="720" height="406" alt="KDE Plasma on an MSI Thin 15 with btop and fastfetch on chamesle.org"></a>
+<figcaption>KDE Plasma, MSI Thin 15 (2023)</figcaption></figure>
+</div>
 
 <h2 id="news">News</h2>
 
@@ -70,46 +83,8 @@ runs on a new laptop as well as on a Pentium 4 with 256 MB of memory.</p>
 <dd><a href="new.html#r30">r30</a>: the installer asks for the keyboard, and on glibc for the kernel. New ISOs.</dd>
 <dt>2026-11-24</dt>
 <dd><a href="new.html#r27">r27</a>: mag replaces renamed packages like apk, limine on BIOS with GPT fixed.</dd>
-<dt>2026-11-23</dt>
-<dd><a href="new.html#r26">r26</a>: the glibc Chamesle says Chamesle everywhere, and runs the LTS kernel.</dd>
-<dt>2026-11-23</dt>
-<dd><a href="new.html#r25">r25</a>: on glibc, mag brings a daemon's OpenRC service along.</dd>
-<dt>2026-11-23</dt>
-<dd><a href="new.html#r24">r24</a>: mag 0.7 asks before it installs, with the sizes, and fetches in parallel.</dd>
-<dt>2026-11-22</dt>
-<dd><a href="new.html#r23">r23</a>: a glibc Chamesle on Artix, Arch and the AUR next to the musl one, which moves to the newest packages. mag 0.6.</dd>
-<dt>2026-11-22</dt>
-<dd><a href="new.html#r22">r22</a>: NetworkManager connects to wifi by itself again after the move from dinit.</dd>
-<dt>2026-11-22</dt>
-<dd><a href="new.html#r21">r21</a> fixes the upgrade to r20: <code>Permission denied</code> on <code>/dev/null</code> after the
-reboot. Log in as root, <code>mag update &amp;&amp; mag upgrade</code>, reboot.</dd>
-<dt>2026-11-22</dt>
-<dd><a href="new.html#r20">r20</a>: OpenRC for good, <code>chamesle-install</code>, ZFS, btrfs or ext4, limine or GRUB.
-Upgrading moves you over by itself, reboot once with <code>dinit-reboot</code>.</dd>
-<dt>2026-11-21</dt>
-<dd>The init is <a href="new.html#dinit">dinit</a> now. <code>mag update &amp;&amp; mag upgrade</code>, reboot, done.
-<code>dinitctl enable gdm</code> for GNOME.</dd>
-<dt>2026-11-21</dt>
-<dd>mag 0.4 builds what no repo has from <a href="handbook-mag.html#s4-6">CRUX, Void and Exherbo</a>, and
-chamesle-base r17 fixes <code>gzip</code>. <code>mag update &amp;&amp; mag upgrade</code> brings both. The
-<a href="new.html#mag-0-4">news</a> has more.</dd>
-<dt>2026-11-21</dt>
-<dd>No more building. <code>mag</code> is now a binary package manager, one C file, and reads signed repos with
-about 28,000 packages for x86_64 and 32-bit x86. There is no stage any more: boot the <a href="download.html">ISO</a>,
-run <code>chamesle-bootstrap /mnt</code> and <code>chamesle-boot</code>. Chamesle's own packages are
-in its repo at <code>chamesle.org/repo</code>. The <a href="handbook-installing.html">handbook</a> is rewritten for it. It has a <a href="handbook-desktop.html">chapter on X</a> now, with Window Maker and Firefox. Later: wireless works
-for the first time (a service found itself and never started its daemon), and the base hardens the kernel. The
-<a href="new.html#2026-11-21">news</a> has more.</dd>
-<dt>2026-11-17</dt>
-<dd>Stages are out: the whole system in one tarball, with <code>hoard</code> to build the rest. Replaced a day
-later.</dd>
-<dt>2026-11-14</dt>
-<dd>Chamesle starts over. The old Debian-style desktop distro is gone, with its desktops and the 0.8 release.
-The new one is written from scratch.</dd>
-<dt>2026-11-10</dt>
-<dd>The old Chamesle went on hold. X8664 became <a href="https://x22.chamesle.org/">X22</a> and got a site of its
-own. The <a href="new.html">news page</a> has the history of the old releases.</dd>
 </dl>
+<p><a href="new.html">All news</a></p>
 
 <h2 id="parts">Components</h2>
 
@@ -156,18 +131,6 @@ more.</dd>
 <a href="chat.html">chat</a> (Discord and IRC, <code>#chamesle</code> on Libera.Chat).</p></div>
 
 <div class="side">
-<div class="sbox">
-<h3>Latest ISO</h3>
-<div><span class="ver">r31, 2026-11-29</span><br>x86_64 and x86</div>
-</div>
-<div class="sbox">
-<h3>Download</h3>
-<ul>
-<li><a href="https://github.com/tortr-rs/system/releases/latest/download/chamesle.iso">chamesle.iso</a> (x86_64)</li>
-<li><a href="https://github.com/tortr-rs/system/releases/latest/download/chamesle-x86.iso">chamesle-x86.iso</a> (32-bit)</li>
-<li><a href="download.html">Checksums and more</a></li>
-</ul>
-</div>
 <div class="sbox">
 <h3>Documentation</h3>
 <ul>
