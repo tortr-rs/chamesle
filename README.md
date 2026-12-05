@@ -1,75 +1,46 @@
-<p align="center"><img src="artwork/banner.png" alt="Chamesle Linux" width="480"></p>
+<p align="center"><img src="artwork/banner.png" alt="Chamesle" width="480"></p>
 
 *Pronounced /tʃa.mes.le/.*
 
-A Linux desktop for people who just want their computer to work. Boot it, it looks like what you're used to,
-apps come from Flathub, and there's a real package manager underneath if you want it.
+# Chamesle
 
-**Latest release: 0.7 "Be Kool"** (October 2026). What's new: [chamesle.org/new.html](https://chamesle.org/new.html)
+A small DIY Linux distribution, on musl or glibc, made by one person. It boots to a text login and you build up
+from there. It is not a beginner distribution.
 
-- **Chamesle Glass**: see-through window frames and taskbar, glossy buttons
-- **Jiggity**, our own installer: one small ISO, pick your desktop, install next to Windows or on the whole disk
-- double-click any `.deb`, `.rpm`, `.exe` or `.msi` and it installs
-- **updates you can undo**: a btrfs snapshot before every update, pick it in the boot menu if one breaks something
-- Driver Manager for NVIDIA and Wi-Fi, a store, LTS kernel
-- based on **Void Linux**: glibc, **dinit** for init, **apk** for packages
-- the Chamesle repo: almost 15,000 signed packages, and every new one checked against Void's signature first
+- **mag**, the package manager: one C file, signed repositories, and it reads other distributions' packages
+- **rifle**, the coreutils: one C file
+- **OpenRC** for init, **mksh** for the shell (bash on glibc), **limine** to boot
+- old and new hardware: from a Pentium 4 with 256 MB to a 2023 laptop
 
-Desktops: **KDE Plasma**, **Xfce**, **MATE** and **Cinnamon** set up like Windows, and **GNOME**. Flavors:
-**Astro** (astronomy), **Window Maker** (NeXTSTEP), **Server** and **TTY**.
+mag and rifle are being rewritten in C++, to keep them simple enough to read.
 
-Website: [chamesle.org](https://chamesle.org) · downloads and the package repo:
-[SourceForge](https://sourceforge.net/projects/chameslerepos/)
+## musl or glibc
 
+| | musl | glibc |
+| --- | --- | --- |
+| for | the default | NVIDIA's driver, Steam, programs built only for glibc |
+| packages | about 28,000 | Artix's and Arch's, about 25,000, and the AUR built on your machine |
+| machines | x86-64 and 32-bit x86 | x86-64 |
 
-## Building an ISO
+Packages are binary. `mag build` can also build from a CRUX, Void or Exherbo source tree.
 
-You need apk-tools 3, squashfs-tools, xorriso, GRUB (i386-pc and x86_64-efi), zstd, cpio and kmod.
+## Get it
 
-```sh
-sudo EDITION=netinst ./build.sh   # the installer ISO that installs any desktop
-sudo EDITION=kde ./build.sh       # or one edition on its own
-```
+[chamesle.org](https://chamesle.org) has the downloads, the handbook and the news. Write the ISO to a stick,
+boot it and run `chamesle-install`, or install by hand with the handbook.
 
-The ISO ends up in `out/`. Packages come from `work/repo` if you built the repo yourself, otherwise from the
-public one.
+## The code
 
-## The repo
-
-```sh
-ALL=1 tools/repo/build-repo.sh     # the whole repo, takes a while and ~60G
-tools/pkg/build.sh python3-parted   # one of our own packages, built from source
-```
-
-Without the whole repo here, `tools/pkg/build.sh` builds against the public one, and
-`tools/repo/merge-index.sh work/repo/x86_64/NAME-*.apk` puts the result in the published index;
-`tools/repo/upload.sh publish` uploads just that. The packages already on SourceForge stay as they are.
-
-Signing needs a key in `~/.config/chamesle/` (made on the first run). Keep it to yourself, only the `.pub`
-goes in `keys/apk/`.
-
-## What's where
-
-| path | what |
+| repository | what |
 | --- | --- |
-| `build.sh` | builds an edition's ISO |
-| `editions/base.packages` | packages every edition has |
-| `editions/NAME/` | one edition: packages, name, look |
-| `overlay/` | shared files: dinit services, installer config, branding, pkgimport |
-| `tools/initrd/` | the live initramfs |
-| `tools/repo/` | builds and signs the package repo |
-| `tools/pkg/` | recipes for packages we build ourselves |
-| `tools/themes.sh` | Fluent theme and icons |
-| `artwork/` | wallpaper and logo (`render.sh`) |
-| `docs/` | the website |
-| `keys/apk/` | public signing key |
+| [tortr-rs/system](https://github.com/tortr-rs/system) | the system around mag and rifle: handbook, tools, ISO, kernel |
+| [tortr-rs/mag](https://github.com/tortr-rs/mag) | the package manager |
+| [tortr-rs/rifle](https://github.com/tortr-rs/rifle) | the coreutils |
+| this one | the website, in `docs/` |
 
-## Credits
-
-The installer is Linux Mint's [live-installer](https://github.com/linuxmint/live-installer) (GPL-2.0-or-later,
-Clement Lefebvre and the Mint team), changed to install Chamesle.
+The rest of this repository is what built Chamesle 0.7 and earlier, the Void based distribution. It is not how
+Chamesle is built today.
 
 ## Helping out
 
-Try it, break it, [open an issue](https://github.com/tortr-rs/chamesle/issues). Small pull requests are easier
-to review than big ones.
+Try it, break it, [open an issue](https://github.com/tortr-rs/system/issues).
