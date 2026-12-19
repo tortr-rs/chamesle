@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing - Chamesle</title>
+<meta name="description" content="Disks, partition tables, UEFI and BIOS, file systems, chamesle-install, Limine and GRUB, and rescuing a system from a chroot.">
+<link rel="canonical" href="https://chamesle.org/handbook-install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Installing - Chamesle">
+<meta property="og:description" content="Disks, partition tables, UEFI and BIOS, file systems, chamesle-install, Limine and GRUB, and rescuing a system from a chroot.">
+<meta property="og:url" content="https://chamesle.org/handbook-install.html">
+<link rel="stylesheet" href="style.css?29">
+<link rel="icon" href="img/logo.png?35">
+</head>
+<body>
+
+<div id="page">
+
+<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
+
+
+<div id="top">
+<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="https://x22.chamesle.org/">X22</a> |
+<a href="https://github.com/tortr-rs/mag">mag</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>Installing</h2>
+<p><i>Disks, partitions, file systems and boot loaders: what they are, and how Chamesle sets them up.</i></p>
+
+<h2 id="disks">Disks and partition tables</h2>
+<p>A disk is a row of blocks, nothing more. A <b>partition table</b> at its start cuts that row into partitions, and
+each partition holds one file system, swap, or a pool of a volume manager. There are two kinds of table:</p>
+<table>
+<tr><th>table</th><th>what it is</th><th>who boots from it</th></tr>
+<tr><td>GPT</td><td>the current one: 128 partitions, each with a type GUID, disks past 2 TiB, a copy at the end of the disk</td><td>UEFI firmware, and BIOS with a small "BIOS boot" partition for the boot loader</td></tr>
+<tr><td>MBR (dos)</td><td>the old one: 4 primary partitions, 2 TiB at most, a "bootable" flag on one</td><td>BIOS; the only choice on 32-bit x86 machines like a ThinkPad T60</td></tr>
+</table>
+<p>Linux names disks <code>/dev/sda</code> (SATA, USB) or <code>/dev/nvme0n1</code> (NVMe), and their partitions
+<code>sda1</code> or <code>nvme0n1p1</code>. The BSDs call them <code>ada0</code>, <code>da0</code> and <code>nda0</code>
+(FreeBSD) or <code>sd0</code> and <code>wd0</code> (OpenBSD), and OpenBSD cuts its own partitions inside one MBR or GPT
+slot with <code>disklabel</code>. <code>lsblk</code> lists the disks of a Linux machine, <code>blkid</code> their file
+systems and UUIDs.</p>
+<pre>lsblk -f                     disks, partitions, file systems, where they are mounted
+cfdisk /dev/sda              lay out partitions on a screen (GPT or dos)
+sfdisk -l /dev/sda           the table, as text
+wipefs -a /dev/sda           take every signature off before a fresh start</pre>
+
+<h2 id="firmware">UEFI and BIOS</h2>
+<p>The firmware is what runs before anything on the disk. <b>UEFI</b> reads a FAT partition (the EFI system
+partition, ESP) and starts a program from it, <code>EFI/BOOT/BOOTX64.EFI</code> when nothing else is set. <b>BIOS</b>
+reads the first 512 bytes of the disk and jumps into them; the boot loader has to fit its first stage there and find
+the rest. A machine from after about 2012 has UEFI, most can still pretend to be a BIOS (CSM). <code>ls /sys/firmware/efi</code>
+exists only on a system that came up through UEFI.</p>
+<p>Chamesle mounts the ESP (or, on BIOS, a small FAT partition) as <code>/boot</code>: the kernels, the initramfs and the
+boot loader's files all sit on it, so the firmware and the boot loader read the same partition.</p>
+
+<h2 id="filesystems">File systems</h2>
+<table>
+<tr><th>file system</th><th>what it is good at</th><th>on Chamesle</th></tr>
+<tr><td>ext4</td><td>the plain, tested Linux one; <code>fsck</code> fixes it after a crash</td><td><code>chamesle-disk -t ext4</code></td></tr>
+<tr><td>btrfs</td><td>copy on write, snapshots, compression, subvolumes</td><td><code>-t btrfs</code>: subvolumes <code>@</code> for / and <code>@home</code></td></tr>
+<tr><td>ZFS</td><td>a pool of disks with checksums on every block, snapshots, compression; on Linux, FreeBSD and illumos</td><td>the default: a pool <code>rpool</code>, datasets <code>rpool/root</code>, <code>rpool/home</code>, <code>rpool/var</code>, zstd compression</td></tr>
+<tr><td>xfs</td><td>big files and many writers at once; it can grow but not shrink</td><td>not offered by the installer; <code>mag install xfsprogs</code> and set it up by hand (<a href="handbook-installing.html#s3-2">3.2</a>)</td></tr>
+<tr><td>UFS / FFS</td><td>the BSDs' own: UFS2 on FreeBSD, FFS2 on OpenBSD and NetBSD</td><td>Linux reads it (<code>mount -t ufs -o ufstype=ufs2,ro</code>) and should not write to it</td></tr>
+<tr><td>FAT32</td><td>what every firmware and every OS reads</td><td><code>/boot</code></td></tr>
+</table>
+<p>A file system is made with <code>mkfs.TYPE</code> (<code>newfs</code> on the BSDs), checked with <code>fsck</code>, and
+mounted with <code>mount</code>; <code>/etc/fstab</code> says what to mount at boot (<a href="handbook-installing.html#s3-5">3.5</a>).
+ZFS is the exception: <code>zpool</code> and <code>zfs</code> do all of it and the datasets mount themselves.</p>
+
+<h2 id="chamesle-install">chamesle-install</h2>
+<p>On the ISO, <code>chamesle-install</code> asks its questions in dialog boxes and takes a whole disk: the keyboard,
+the disk, ZFS, btrfs or ext4, limine or GRUB, the firmware for this machine (ticked already), musl or glibc (and on
+glibc the kernel), a host name and a user. Then it runs three tools that work by hand as well:</p>
+<pre>chamesle-disk [-t ext4|btrfs|zfs] [-y] DISK        partitions, file systems, all mounted under /mnt
+chamesle-bootstrap [-l glibc] [-a x86] /mnt [PKG]   the base system into /mnt, with mag
+chamesle-boot [-b limine|grub] [/mnt]               the boot loader and its entries</pre>
+<p><code>chamesle-disk -y</code> takes the whole disk without asking. On UEFI it writes GPT: a BIOS boot partition, a
+512 MiB FAT <code>/boot</code> (the ESP), the rest for root. On BIOS it writes a dos table: a bootable 512 MiB FAT
+<code>/boot</code> and the rest for root, with no BIOS boot partition. Without <code>-y</code> you lay the partitions out
+in <code>cfdisk</code>. It writes <code>/mnt/etc/fstab</code> too.</p>
+<p><code>chamesle-bootstrap</code> is Chamesle's debootstrap: it puts chamesle-base, a kernel and what they need into
+the target with the repos and keys of the running system. <code>-l glibc</code> makes the glibc Chamesle on Artix and
+Arch packages, <code>-a x86</code> a 32-bit one, <code>-f "linux-firmware-intel ..."</code> adds firmware. Every step of
+it is written out in <a href="handbook-installing.html">chapter 3</a>.</p>
+
+<h2 id="bootloaders">Boot loaders</h2>
+<p>A boot loader finds the kernel and the initramfs, hands the kernel its command line, and jumps. Chamesle uses
+<b>Limine</b> unless you ask for GRUB:</p>
+<table>
+<tr><th></th><th>Limine</th><th>GRUB</th></tr>
+<tr><td>settings</td><td><code>/boot/limine.conf</code>, short and plain</td><td><code>/boot/grub/grub.cfg</code>, written by <code>grub-mkconfig</code></td></tr>
+<tr><td>UEFI</td><td><code>/boot/EFI/BOOT/BOOTX64.EFI</code></td><td>the same path, put there by <code>grub-install --removable</code></td></tr>
+<tr><td>BIOS</td><td><code>limine bios-install DISK</code> writes the first stage</td><td><code>grub-install --target=i386-pc DISK</code></td></tr>
+</table>
+<p>A Limine entry, as <code>chamesle-boot</code> writes it on ext4:</p>
+<pre>/Chamesle
+    protocol: linux
+    path: boot():/vmlinuz-lts
+    module_path: boot():/initramfs-lts
+    cmdline: root=UUID=... modules=sd-mod,usb-storage,nvme,ext4 rootfstype=ext4 quiet</pre>
+<p>On ZFS the root is <code>root=ZFS=rpool/root</code>, on btrfs <code>rootflags=subvol=@</code> comes with it. Take
+<code>quiet</code> off to see the kernel's messages (and the penguins). <code>chamesle-boot</code> run again rewrites the
+entries from what is mounted, which is the fix for most boot problems after a disk change.</p>
+<p>On FreeBSD the loader is its own <code>loader.efi</code>; OpenBSD boots with <code>BOOTX64.EFI</code> from its
+<code>installboot</code>. Limine can start another system's EFI loader from its own menu, so one menu boots them all.</p>
+
+<h2 id="x86">32-bit machines</h2>
+<p><code>chamesle-x86.iso</code> runs on a 32-bit x86 with SSE2, a Pentium 4 or newer, and boots through BIOS only.
+Use a dos table there. The musl Chamesle is the one for 32-bit; the details are in <a href="handbook-installing.html#s3-10">3.10</a>.</p>
+
+<h2 id="rescue">Rescue from a chroot</h2>
+<p>When an installed system does not boot, boot the ISO and step into it. <code>chroot</code> runs a shell whose <code>/</code>
+is the installed system, with the ISO's kernel underneath:</p>
+<pre># find it
+lsblk -f
+# ext4 or btrfs
+mount /dev/nvme0n1p3 /mnt                         btrfs: mount -o subvol=@ /dev/nvme0n1p3 /mnt
+# ZFS
+zpool import -f -R /mnt rpool
+zfs mount rpool/root
+zfs mount -a
+# then, either way
+mount /dev/nvme0n1p2 /mnt/boot
+mount -t proc proc /mnt/proc
+mount --rbind /sys /mnt/sys
+mount --rbind /dev /mnt/dev
+cp /etc/resolv.conf /mnt/etc/
+chroot /mnt /bin/sh</pre>
+<p>Inside, everything works as on the real system: <code>mag</code> installs or removes, <code>passwd</code> resets a
+password, <code>chamesle-boot /</code> writes the boot loader again, <code>mkinitfs</code> (musl) or <code>mkinitcpio -P</code>
+(glibc) makes the initramfs again. Leave with <code>exit</code>, then <code>umount -R /mnt</code> (and <code>zpool export rpool</code>)
+before rebooting. <a href="handbook-troubleshooting.html#noboot">Troubleshooting</a> has what to look for.</p>
+<hr>
+<p><a href="handbook.html">&larr; Handbook</a> | <a href="docs.html">Contents</a> | <a href="handbook-mag.html">mag &rarr;</a></p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="docs.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
+<a href="#" id="edit-link">Edit text</a><br>
+$Date: 2026-12-19 $
+</div>
+
+</div>
+
+<script src="edit.js"></script>
+</body>
+</html>

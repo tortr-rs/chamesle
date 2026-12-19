@@ -42,7 +42,8 @@
 <main>
 <p><a href="handbook-installing.html">&larr; Installing</a> | <a href="docs.html">Contents</a> | <a href="handbook-rifle.html">rifle &rarr;</a></p>
 <h2>4. mag</h2>
-<p>mag is the package manager. It installs binary packages from the repositories in <code>/etc/mag/repos</code>, checks every index and every package against <code>/etc/mag/keys</code>, and keeps what it installed in <code>/var/lib/mag</code>. It is one C file and runs nothing but the download command, and bash when it builds from a source tree (4.6, 4.7).</p>
+<p>mag is the package manager. It installs binary packages from the repositories in <code>/etc/mag/repos</code>, checks every index and every package against <code>/etc/mag/keys</code>, and keeps what it installed in <code>/var/lib/mag</code>. It is one C file with its own gzip, zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP, and runs nothing but the download command, and bash when it builds from a source tree (4.6, 4.7).</p>
+<p>A package manager does three jobs on any Unix: it reads an index of what a repository has, works out what a package needs (its dependencies), and puts the files in place while remembering which file came from which package, so it can take them away again. apk, pacman, apt and dnf do the same; on the BSDs it is <code>pkg</code> (FreeBSD), <code>pkg_add</code> (OpenBSD) and <code>pkgin</code> (NetBSD's pkgsrc). mag reads the repositories of several of them: Alpine's on the musl Chamesle, Artix's, Arch's and the AUR on the glibc one, and since 0.8 Debian's and Fedora's too (4.9), with Gentoo, pkgsrc and the BSD ports listed (4.10).</p>
 <h2 id="s4-1">4.1 The commands</h2>
 <pre>mag update                 get the index of every repo
 mag install PKG...         install, with what they need
@@ -70,8 +71,14 @@ mag remove vim</pre>
 <tr><td>the repositories</td><td><code>/etc/mag/repos</code>, one URL a line</td></tr>
 <tr><td>the keys</td><td><code>/etc/mag/keys</code></td></tr>
 <tr><td>the architecture</td><td><code>/etc/mag/arch</code></td></tr>
-<tr><td>installed packages</td><td><code>/var/lib/mag/NAME/</code>: <code>version</code>, <code>files</code>, <code>deps</code>, <code>explicit</code> and the scripts</td></tr>
-<tr><td>indexes and downloads</td><td><code>/var/cache/mag</code></td></tr>
+<tr><td>installed packages</td><td><code>/var/lib/mag/NAME/</code>: <code>version</code>, <code>files</code>, <code>deps</code>, <code>provides</code>, <code>explicit</code> (asked for, not only a dependency), <code>etcsums</code> (sums of its <code>/etc</code> files), <code>port</code> (built from a tree), <code>foreign</code> (another system's, 4.9), <code>triggers</code>, and the scripts</td></tr>
+<tr><td>apk indexes</td><td><code>/var/cache/mag/index/</code></td></tr>
+<tr><td>the other repos' indexes and trees</td><td><code>/var/cache/mag/ports/URL/INDEX</code></td></tr>
+<tr><td>downloaded packages</td><td><code>/var/cache/mag/pkg/</code></td></tr>
+<tr><td>AUR builds</td><td><code>/var/cache/mag/aur/NAME/</code></td></tr>
+<tr><td>fetched recipes and sources</td><td><code>/var/cache/mag/recipes/KIND/</code> and <code>/var/cache/mag/distfiles/</code> (4.10)</td></tr>
+<tr><td>a package being unpacked</td><td><code>/var/tmp/mag/NAME</code></td></tr>
+<tr><td>triggers a run did not get to</td><td><code>/var/lib/mag/.triggers</code>: the next run does them first</td></tr>
 </table>
 <h2 id="s4-4">4.4 Repositories</h2>
 <pre>https://chamesle.org/repo
@@ -119,6 +126,78 @@ aur https://aur.archlinux.org</pre>
 <p>The <code>aur</code> line makes the AUR one more repo. <code>mag update</code> gets the metadata of every AUR package (15 MB), and <code>mag install</code> builds what is not in the binary repos:</p>
 <pre>mag install spotify</pre>
 <p>mag installs <code>base-devel</code>, <code>git</code> and what the PKGBUILD needs to build, gets the snapshot into <code>/var/cache/mag/aur/NAME</code>, and runs makepkg there as nobody; the package it makes is installed like any other. Keys the PKGBUILD lists in <code>validpgpkeys</code> are fetched from keyserver.ubuntu.com for the build. A PKGBUILD is written by whoever uploaded it and nobody else read it: look at it first (<code>/var/cache/mag/aur/NAME/PKGBUILD</code> stays after the build) if you do not trust the package.</p>
+<h2 id="s4-9">4.9 Debian and Fedora packages</h2>
+<p>A <code>deb</code> or <code>rpm</code> line adds another system's repository:</p>
+<pre>deb https://deb.debian.org/debian trixie main
+rpm https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/os</pre>
+<p>A <code>deb</code> line is the URL, the suite and its components, as in apt's sources.list; Ubuntu works the same. mag
+gets <code>Release</code> and checks its signature against the archive's keyring, then each <code>Packages</code> list
+against the sums in <code>Release</code>, then each <code>.deb</code> against its list. The keyring goes in
+<code>/etc/mag/keys</code> or <code>/usr/share/keyrings</code>: <code>mag install debian-archive-keyring</code> puts
+Debian's there. An <code>rpm</code> line is a repomd repository (Fedora, RHEL, openSUSE): <code>repodata/repomd.xml</code>
+names the package list and its sha256, and every package is checked against its sha256 in the list. The rpms' own
+signatures are not checked yet, so an rpm repo is as good as the https it came over.</p>
+<p>They come after Chamesle's own repos and never stand in for a dependency. A package from them installs only when
+you ask for it:</p>
+<pre>mag install hello                 Debian's or Fedora's, when no repo of ours has hello
+mag install deb:hello             from a deb repo, even if ours has one
+mag install rpm:figlet
+mag install ./thing.deb           a file you have
+mag install ./thing.rpm</pre>
+<p>It installs alone. Its dependencies are named the way Debian or Fedora names them (<code>libc6</code>,
+<code>libssl3</code>), which are not Chamesle's packages, so <code>mag info</code> shows them and leaves them to you, and
+its maintainer scripts or scriptlets do not run: they are written for apt and dnf. What works well is what carries its
+own libraries: single binaries, fonts, themes, and programs packed with what they need. Anything that wants glibc
+needs the glibc Chamesle. <code>mag upgrade</code> leaves these packages as they are; <code>mag install</code> again
+takes the newer one. <code>mag remove</code> and <code>mag files</code> work on them like on any other.</p>
+<h2 id="s4-10">4.10 Gentoo, pkgsrc and the BSD ports</h2>
+<p>Five more kinds of line make other systems searchable:</p>
+<pre>gentoo https://distfiles.gentoo.org/snapshots/gentoo-latest.tar.xz
+pkgsrc https://cdn.netbsd.org/pub/pkgsrc/packages/NetBSD/x86_64/10.0/All
+freebsd https://pkg.freebsd.org/FreeBSD:14:amd64/latest
+dragonfly https://mirror-master.dragonflybsd.org/dports/dragonfly:6.6:x86:64/LATEST
+openbsd https://cdn.openbsd.org/pub/OpenBSD/8.0/packages/amd64</pre>
+<p>mag reads Gentoo's snapshot through its <code>metadata/md5-cache</code>, so no bash runs for it; NetBSD's
+<code>pkg_summary.gz</code>; FreeBSD's and DragonFly's <code>packagesite</code>; OpenBSD's <code>index.txt</code>. Their
+packages show up in <code>mag search</code> and <code>mag info</code>, tagged with where they are from, but do not
+install: a BSD binary does not run on Linux, and mag does not run ebuilds. <code>mag fetch</code> gets them to look at:</p>
+<pre>mag search ripgrep                every system's ripgrep, each with its repo in brackets
+mag info freebsd:zsh              its version, what it needs, the URL of its recipe
+mag fetch gentoo:figlet           the ebuild and Manifest, and the sources, into /var/cache/mag
+mag fetch pkgsrc:figlet           Makefile, distinfo and DESCR, and the sources
+mag fetch freebsd:figlet          Makefile, distinfo and pkg-descr, and the sources
+mag fetch openbsd:figlet          the binary package (.tgz)</pre>
+<p>Recipes go to <code>/var/cache/mag/recipes/KIND/</code>, sources to <code>/var/cache/mag/distfiles/</code>, checked
+against the recipe's sums: SHA512 for Gentoo and pkgsrc, SHA256 for FreeBSD and DragonFly. A source that does not
+match is deleted. Gentoo's snapshot is checked against its signature when Gentoo's key is in <code>/etc/mag/keys</code>,
+and mag says so when it is not. A recipe is a good start for building a program by hand, which is how most ports
+land on Chamesle.</p>
+<h2 id="s4-11">4.11 Which repo wins</h2>
+<ol>
+<li>A package of the name you asked for beats one that only provides it.</li>
+<li>Chamesle's own repos, Alpine's, Artix's, Arch's and the AUR beat every other system's. A dependency only ever comes from them.</li>
+<li>Among the others, Debian's and Fedora's (they install) beat the listed ones.</li>
+<li>Between two repos of the same kind: on a pacman system the first one in <code>/etc/mag/repos</code> wins, as in pacman; on an apk system the newest version wins, as in apk.</li>
+</ol>
+<p>A port tree loses to a binary repo that has the package built; <code>mag build</code> takes the port anyway (4.6).</p>
+<h2 id="s4-12">4.12 Running mag twice</h2>
+<p>mag takes no lock. Commands that only read (<code>search</code>, <code>info</code>, <code>list</code>, <code>files</code>,
+<code>owns</code>, <code>deps</code>) can run side by side with anything, and so can <code>fetch</code> of different
+packages. Two that change the system (<code>install</code>, <code>remove</code>, <code>upgrade</code>, <code>update</code>)
+must not run at once: nothing stops them, and they would write the same files. A run that was stopped half way leaves
+its triggers in <code>/var/lib/mag/.triggers</code>, and the next run does them first. A package it was installing
+when it stopped is installed again with <code>mag -f install NAME</code>; for a kernel that also runs the hook that
+copies it to <code>/boot</code> (<a href="handbook-troubleshooting.html#kernel">Troubleshooting</a>).</p>
+<h2 id="s4-13">4.13 Settings from the environment</h2>
+<table>
+<tr><th>variable</th><th>what it does</th></tr>
+<tr><td><code>MAG_ROOT=/mnt</code></td><td>install into another root (chamesle-bootstrap does this)</td></tr>
+<tr><td><code>MAG_ARCH=x86</code></td><td>the architecture to get, instead of <code>/etc/mag/arch</code> or the machine's</td></tr>
+<tr><td><code>MAG_FETCH="curl -fsSL -o"</code></td><td>the download command; mag fetches plain http itself</td></tr>
+<tr><td><code>MAG_YES=1</code></td><td>say yes without asking, like <code>-y</code></td></tr>
+</table>
+<p>mag sets its umask to 022 whatever yours is, so what it installs is readable by everyone even under
+<code>doas</code> with Chamesle's 077. <code>/etc/mag/build.conf</code> holds the flags for builds from a tree (4.6).</p>
 <hr>
 <p><a href="handbook-installing.html">&larr; Installing</a> | <a href="docs.html">Contents</a> | <a href="handbook-rifle.html">rifle &rarr;</a></p>
 </main>
@@ -130,7 +209,7 @@ Chamesle installs with <code>chamesle-install</code>, or by hand from the <a hre
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-11-23 $
+$Date: 2026-12-19 $
 </div>
 
 </div>
