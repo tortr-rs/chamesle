@@ -46,33 +46,63 @@
 <p>rifle is the coreutils of Chamesle on x86_64 in one C file, <code>rifle.c</code>, on <code>c.h</code>, a one-file libc. It has no GNU code in it and no libc under it. It sorts and compares by bytes, always; there are no locales.</p>
 <p>There is one program. <code>cat</code>, <code>ls</code>, <code>cp</code> and the other commands are links to it, and it runs whichever name it was called by. You type <code>cat</code>, not <code>rifle cat</code>.</p>
 <h2 id="s5-2">5.2 The tools</h2>
-<pre>[ arch base32 base64 basename cat chgrp chmod chown chroot cksum comm cp cut date dd df dirname du echo env
-expand expr factor false fold groups head hostid hostname id install join link ln logname ls md5sum mkdir
-mkfifo mknod mktemp mv nice nl nohup nproc od paste printenv printf pwd readlink realpath rm rmdir seq
-sha1sum sha224sum sha256sum sha384sum sha512sum shuf sleep sort split stat sum sync tac tail tee test
-timeout touch tr true truncate tsort tty uname unexpand uniq unlink wc whoami yes</pre>
-<p>By what they do:</p>
+<pre>[ arch b2sum base32 base64 basename basenc cal cat chcon chgrp chmod chown chroot chvt cksum clear cmp comm cp
+csplit cttyhack cut date dd deallocvt df diff dir dircolors dirname dos2unix du echo egrep eject env expand
+expr factor false fgrep find flock fmt fold free grep groups hd head hexdump hostid hostname id install joey
+join kill killall link ln logname ls md5sum mesg mkdir mkfifo mknod mktemp mountpoint mv nice nl nohup nologin
+nproc numfmt od paste pathchk peek pgrep pidof pinky pkill pmap pr printenv printf ptx pwd pwdx readlink
+realpath reset rev rm rmdir runcon sed seq setsid sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf
+sleep sort split stat stdbuf strings stty sum sync tac tail tee test timeout touch tr tree true truncate tsort
+tty uname unexpand uniq unix2dos unlink uptime users usleep uudecode uuencode uuidgen vdir watch wc which who
+whoami xargs xxd yes</pre>
+<p>151 of them, by what they do:</p>
 <table>
 <tr><th>group</th><th>tools</th></tr>
-<tr><td>files and directories</td><td><code>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync</code></td></tr>
-<tr><td>permissions and owners</td><td><code>chmod chown chgrp</code></td></tr>
-<tr><td>looking at files</td><td><code>ls stat du df cat tac head tail od nl wc cksum sum</code></td></tr>
-<tr><td>text</td><td><code>cut paste join comm sort uniq tr fold expand unexpand split shuf tsort tee</code></td></tr>
-<tr><td>checksums and encodings</td><td><code>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum base32 base64</code></td></tr>
-<tr><td>names and paths</td><td><code>basename dirname pwd readlink realpath</code></td></tr>
-<tr><td>scripts and processes</td><td><code>echo printf printenv env test [ expr seq true false yes sleep nice nohup timeout chroot</code></td></tr>
-<tr><td>system and users</td><td><code>arch uname hostname hostid id groups whoami logname date nproc tty</code></td></tr>
+<tr><td>files and directories</td><td><code>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</code></td></tr>
+<tr><td>permissions and owners</td><td><code>chmod chown chgrp chcon runcon</code></td></tr>
+<tr><td>looking at files</td><td><code>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</code></td></tr>
+<tr><td>text</td><td><code>cut paste join comm sort uniq tr fold fmt pr expand unexpand split csplit shuf tsort tee rev numfmt ptx dos2unix unix2dos</code></td></tr>
+<tr><td>searching</td><td><code>grep egrep fgrep sed find xargs which</code></td></tr>
+<tr><td>checksums and encodings</td><td><code>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum base32 base64 basenc uuencode uudecode uuidgen</code> (up to 64 bits)</td></tr>
+<tr><td>names and paths</td><td><code>basename dirname pwd readlink realpath pathchk</code></td></tr>
+<tr><td>scripts</td><td><code>echo printf printenv env test [ expr seq true false yes sleep usleep nice nohup timeout chroot setsid stdbuf watch</code></td></tr>
+<tr><td>processes</td><td><code>kill killall pkill pgrep pidof pmap pwdx</code></td></tr>
+<tr><td>system and users</td><td><code>arch uname hostname hostid id groups whoami logname users who pinky mesg uptime free date cal nproc nologin eject</code></td></tr>
+<tr><td>the terminal</td><td><code>tty stty clear reset chvt deallocvt cttyhack dircolors</code></td></tr>
+<tr><td>editing and paging</td><td><code>joey peek</code></td></tr>
 <tr><td>numbers</td><td><code>factor</code> (up to 64 bits)</td></tr>
 </table>
-<p>Not there yet: <code>stty</code>, <code>who</code> and friends, <code>fmt</code>, <code>pr</code>, <code>csplit</code>, <code>numfmt</code>, <code>shred</code>, <code>stdbuf</code>, <code>ptx</code>, <code>pathchk</code>, <code>dircolors</code>.</p>
-<h2 id="s5-3">5.3 Building</h2>
+<p><code>ptx</code> is a first version: it makes one line per word, not GNU's layout yet. <code>grep</code>, <code>sed</code>, <code>find</code> and <code>xargs</code> are compared against GNU grep, sed and findutils, the rest against GNU coreutils.</p>
+<h2 id="s5-3">5.3 joey, the editor</h2>
+<p><code>joey</code> is the editor in rifle, and <code>EDITOR</code> and <code>VISUAL</code> in the base, so <code>git commit</code>, <code>crontab -e</code> and <code>doas -e</code> open it.</p>
+<pre>joey FILE                      edit FILE, a new one if it is not there</pre>
+<table>
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>arrows</td><td>move the cursor; up and down go to the start of the line before or after</td></tr>
+<tr><td>Enter</td><td>a new line</td></tr>
+<tr><td>Backspace</td><td>delete the character before the cursor</td></tr>
+<tr><td><code>^S</code></td><td>save</td></tr>
+<tr><td><code>^X</code></td><td>quit, without asking: save first</td></tr>
+</table>
+<p>It is small on purpose, and it shows. It types plain ASCII only: Tab, and letters outside ASCII, do nothing. It does not scroll, so a file longer than the screen runs off the bottom. For more, install <code>vim</code> or <code>nano</code> with mag and set <code>EDITOR</code>.</p>
+<h2 id="s5-4">5.4 peek, the pager</h2>
+<p><code>peek</code> shows files, or what is piped to it, a screen at a time. It is <code>PAGER</code> in the base, in place of <code>less</code>, so <code>man</code> and <code>git log</code> go through it.</p>
+<table>
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td><code>j</code> <code>k</code>, Enter, the arrows</td><td>a line down, up</td></tr>
+<tr><td>Space or <code>f</code>, <code>b</code>, Page Down and Up</td><td>a screen down, up</td></tr>
+<tr><td><code>g</code> <code>G</code></td><td>the top, the end</td></tr>
+<tr><td><code>/</code> <code>n</code></td><td>search, the next match</td></tr>
+<tr><td><code>q</code></td><td>quit</td></tr>
+</table>
+<h2 id="s5-5">5.5 Building</h2>
 <p>The <code>rifle</code> package has it built. From the sources:</p>
 <pre>cd $HOME/src/rifle
 ./build.sh</pre>
 <p>builds <code>rifle</code> with clang and lld (<code>CC</code> overrides <code>cc</code>) and makes the links in <code>bin/</code>. To put the links anywhere:</p>
 <pre>rifle --install /usr/bin
 rifle --list                   the names it knows</pre>
-<h2 id="s5-4">5.4 Tests</h2>
+<h2 id="s5-6">5.6 Tests</h2>
 <pre>tests/run.sh                   all the cases
 tests/run.sh sort              the cases that have `sort` in them</pre>
 <p>Each case in <code>tests/cases</code> runs once under GNU coreutils and once under rifle, and what they print and how they exit are compared. The machine that runs the tests therefore has GNU coreutils for the comparison; the installed system does not. <code>./build.sh</code> has to have run first. A case that starts with <code>@ro</code> runs with the whole file system read-only under <code>bwrap</code>, and is skipped when <code>bwrap</code> is missing.</p>
@@ -86,7 +116,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="docs.html">handbook</a>.<br>
 <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-11-23 $
+$Date: 2026-12-19 $
 </div>
 
 </div>
