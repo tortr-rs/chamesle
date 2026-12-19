@@ -1945,7 +1945,7 @@ chafa-doc	1.18.2-r2	community	1152899	Terminal graphics for the 21st century (do
 chafa-fish-completion	1.18.2-r2	community	5389	Fish completions for chafa	
 chafa-libs	1.18.2-r2	community	353920	Terminal graphics for the 21st century (libraries)	
 chafa-zsh-completion	1.18.2-r2	community	5326	Zsh completions for chafa	
-chamesle-base	20261129-r31	chamesle	2135656	the files in /etc and the tools of Chamesle	alpine-baselayout busybox busybox-binsh busybox-suid doas mksh agetty bash mount umount findmnt util-linux-misc chamesle-init openrc busybox-openrc eudev eudev-openrc udev-init-scripts udev-init-scripts-openrc dhcpcd-openrc kmod dhcpcd nftables nftables-openrc e2fsprogs dosfstools curl mag
+chamesle-base	20261219-r35	chamesle	100221	the files in /etc and the tools of Chamesle	alpine-baselayout busybox busybox-binsh busybox-suid doas mksh agetty bash mount umount findmnt util-linux-misc chamesle-init openrc busybox-openrc eudev eudev-openrc udev-init-scripts udev-init-scripts-openrc dhcpcd-openrc kmod dhcpcd nftables nftables-openrc e2fsprogs dosfstools curl mag rifle
 chamesle-init	1	chamesle	0	moves a base from before r20 over to OpenRC	
 chamo	4.0-r6	community	17457275	Emacs-inspired text editor written in and configurable with OCaml	font-dejavu font-liberation
 chamo-byte	4.0-r6	community	8319288	Emacs-inspired text editor written in and configurable with OCaml (bytecode executable)	font-dejavu font-liberation ocaml-runtime
@@ -12022,7 +12022,7 @@ mado-fish-completion	0.3.0-r0	community	2527	Fish completions for mado
 mado-zsh-completion	0.3.0-r0	community	3731	Zsh completions for mado	
 madonctl	3.0.3-r11	community	11732340	CLI client for the Mastodon social network API	
 madonctl-doc	3.0.3-r11	community	4227	CLI client for the Mastodon social network API (documentation)	
-mag	0.7.5	chamesle	306888	the package manager	
+mag	0.8	chamesle	380864	the package manager	
 magic-wormhole-rs	0.8.1-r1	community	5198216	Rust implementation of Magic Wormhole, with new features and enhancements	
 magic-wormhole-rs-bash-completion	0.8.1-r1	community	12191	Bash completions for magic-wormhole-rs	
 magic-wormhole-rs-fish-completion	0.8.1-r1	community	19722	Fish completions for magic-wormhole-rs	
@@ -22184,6 +22184,7 @@ re2	2026.12.08-r0	community	521736	Efficient, principled regular expression libr
 re2-dev	2026.12.08-r0	community	60177	Efficient, principled regular expression library (development files)	re2=2026.12.08-r0 pkgconfig
 re2c	4.6-r0	main	8408665	Lexer generator for C, C++ and Go	
 re2c-doc	4.6-r0	main	468876	Lexer generator for C, C++ and Go (documentation)	
+reach	1	chamesle	39856	ssh by name on the local network	openssh-client-default
 read-it-later	0.6.1-r0	community	5379723	Wallabag Client built with GTK	
 reader	0.6.0-r1	community	28633620	reader parses a web page for its actual content and displays it in nicely highlighted text on the command line.	
 readline	8.3.3-r1	main	263856	GNU readline library	
