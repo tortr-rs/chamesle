@@ -12,8 +12,6 @@ from there. It is not a beginner distribution.
 - **OpenRC** for init, **mksh** for the shell (bash on glibc), **limine** to boot
 - old and new hardware: from a Pentium 4 with 256 MB to a 2023 laptop
 
-mag and rifle are being rewritten in C++, to keep them simple enough to read.
-
 ## musl or glibc
 
 | | musl | glibc |
