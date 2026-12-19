@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The system - Chamesle</title>
+<meta name="description" content="Boot, OpenRC and services, logs, networking with ip, dhcpcd, iwd and wpa_supplicant, DNS, the nftables firewall, firmware, ALSA and PipeWire, doas, the keyboard and the hardening defaults.">
+<link rel="canonical" href="https://chamesle.org/handbook-system.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="The system - Chamesle">
+<meta property="og:description" content="Boot, OpenRC and services, logs, networking with ip, dhcpcd, iwd and wpa_supplicant, DNS, the nftables firewall, firmware, ALSA and PipeWire, doas, the keyboard and the hardening defaults.">
+<meta property="og:url" content="https://chamesle.org/handbook-system.html">
+<link rel="stylesheet" href="style.css?29">
+<link rel="icon" href="img/logo.png?35">
+</head>
+<body>
+
+<div id="page">
+
+<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
+
+
+<div id="top">
+<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="https://x22.chamesle.org/">X22</a> |
+<a href="https://github.com/tortr-rs/mag">mag</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>The system</h2>
+<p><i>How the machine boots and runs: init and services, the network, the firewall, firmware, sound, root and the console. First what each part is, then how Chamesle does it, then the same on other systems.</i></p>
+<p>Contents: <a href="#boot">From power on to login</a> | <a href="#openrc">OpenRC</a> | <a href="#logs">Logs and time</a> |
+<a href="#net">Networking</a> | <a href="#net-wifi">Wireless</a> | <a href="#dns">DNS</a> | <a href="#firewall">The firewall</a> |
+<a href="#firmware">Firmware</a> | <a href="#audio">Sound</a> | <a href="#doas">doas and root</a> | <a href="#keymap">Keyboard layout</a> |
+<a href="#hardening">Hardening defaults</a></p>
+
+<h2 id="boot">From power on to login</h2>
+<ol>
+<li>The <b>firmware</b> (UEFI or BIOS) starts the boot loader, <b>Limine</b> or GRUB (<a href="handbook-install.html#bootloaders">Installing</a>).</li>
+<li>The boot loader loads the <b>kernel</b> and the <b>initramfs</b> from <code>/boot</code> and passes the command line (<code>root=</code>, <code>rootfstype=</code>, <code>quiet</code>).</li>
+<li>The kernel starts, finds its drivers, and runs <code>/init</code> from the initramfs: a tiny system in memory whose one job is to load the modules for the disk, mount the real root (or import the ZFS pool) and hand over.</li>
+<li>The kernel runs <code>/sbin/init</code> on the real root as process 1. On Chamesle that is <b>busybox init</b>, which reads <code>/etc/inittab</code>.</li>
+<li>init runs <b>OpenRC</b> for the <code>sysinit</code>, <code>boot</code> and <code>default</code> runlevels: devices, file systems, host name, network, services.</li>
+<li>init starts a <b>getty</b> on tty1 to tty6, which asks for a name and runs <code>login</code>, which checks the password in <code>/etc/shadow</code> and starts your shell.</li>
+</ol>
+<p>Ctrl+Alt+F1 to F6 switch between those consoles. <code>cat /proc/cmdline</code> shows what the kernel was given.</p>
+
+<h2 id="openrc">OpenRC and services</h2>
+<p>A <b>service</b> is a program that runs in the background (a daemon) and a script in <code>/etc/init.d</code> that
+knows how to start and stop it and what it needs. A <b>runlevel</b> is a directory in <code>/etc/runlevels</code> of links
+to the services that run in it. OpenRC sorts them by their <code>need</code>, <code>use</code> and <code>after</code> lines
+and starts them in order, as many at once as their order allows.</p>
+<pre>rc-status                      what runs, runlevel by runlevel
+rc-status -a                   every runlevel
+rc-service sshd start          start now (also stop, restart, status)
+rc-update add sshd             start at every boot (default runlevel)
+rc-update add nftables boot    in the boot runlevel
+rc-update del dhcpcd           not at boot any more
+rc-update                      what starts at boot, and where</pre>
+<p>Settings for a service go in <code>/etc/conf.d/NAME</code>; system-wide ones in <code>/etc/rc.conf</code>
+(<code>rc_parallel="YES"</code>, <code>rc_logger="YES"</code> to keep a boot log in <code>/var/log/rc.log</code>).
+On the musl edition a daemon's script comes in a package called <code>NAME-openrc</code>, which mag installs by itself
+with the daemon (<a href="handbook-base.html#s6-2">6.2</a>). On the glibc edition the scripts are Artix's, with the same
+names (<code>NetworkManager</code>, <code>iwd</code>, <code>sshd</code>).</p>
+<p>A script of your own, <code>/etc/init.d/myd</code>:</p>
+<pre>#!/sbin/openrc-run
+description="my daemon"
+command=/usr/local/bin/myd
+command_args="--quiet"
+command_background=yes
+pidfile=/run/myd.pid
+depend() { need net; }</pre>
+<p><code>chmod 755</code> it, then <code>rc-update add myd</code>. The base runlevels of a fresh install are in
+<a href="handbook-base.html#s6-1">6.1</a>.</p>
+<table>
+<tr><th>task</th><th>Chamesle, Alpine, Gentoo, Artix</th><th>systemd distributions</th><th>FreeBSD</th><th>OpenBSD</th></tr>
+<tr><td>start now</td><td><code>rc-service X start</code></td><td><code>systemctl start X</code></td><td><code>service X start</code></td><td><code>rcctl start X</code></td></tr>
+<tr><td>at boot</td><td><code>rc-update add X</code></td><td><code>systemctl enable X</code></td><td><code>sysrc X_enable=YES</code></td><td><code>rcctl enable X</code></td></tr>
+<tr><td>what runs</td><td><code>rc-status</code></td><td><code>systemctl</code></td><td><code>service -e</code></td><td><code>rcctl ls on</code></td></tr>
+<tr><td>scripts</td><td><code>/etc/init.d</code></td><td><code>/usr/lib/systemd/system</code></td><td><code>/etc/rc.d</code>, <code>/usr/local/etc/rc.d</code></td><td><code>/etc/rc.d</code></td></tr>
+</table>
+
+<h2 id="logs">Logs and time</h2>
+<p>The kernel keeps its own log in memory; <code>dmesg</code> shows it (root only on Chamesle: <code>doas dmesg</code>).
+Programs log through <b>syslog</b>, which the <code>syslog</code> service (busybox syslogd) writes to
+<code>/var/log/messages</code>:</p>
+<pre>doas tail -f /var/log/messages      follow the log
+logger "hello"                       write to it yourself</pre>
+<p>The clock: <code>hwclock</code> sets the system time from the hardware clock at boot. For the right time from the
+network, <code>mag install chrony</code> and <code>rc-update add chronyd</code> (or busybox <code>ntpd -q -p pool.ntp.org</code>
+once). Time zone: <code>ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime</code> after <code>mag install tzdata</code>.</p>
+
+<h2 id="net">Networking</h2>
+<p>A machine has <b>interfaces</b> (<code>lo</code>, <code>eth0</code> or <code>enp3s0</code> for a cable,
+<code>wlan0</code> for wireless). Each needs to be <i>up</i>, to have an <b>address</b>, and the machine needs a
+<b>default route</b> (the gateway, usually your router) and a <b>name server</b>. <b>DHCP</b> asks the router for all
+three; <b>dhcpcd</b> does that on Chamesle, as a service in the default runlevel, for every interface, so a cable works
+at boot.</p>
+<pre>ip link                         interfaces, and whether they are up
+ip addr                         their addresses
+ip route                        the routes; "default via" is the gateway
+ip link set eth0 up
+ping -c 3 1.1.1.1               is there a way out
+ping -c 3 chamesle.org          and do names work</pre>
+<p>By hand, without DHCP (and <code>rc-update del dhcpcd</code>):</p>
+<pre>ip addr add 192.168.1.10/24 dev eth0
+ip route add default via 192.168.1.1
+echo 'nameserver 192.168.1.1' &gt; /etc/resolv.conf</pre>
+<p>dhcpcd's settings are in <code>/etc/dhcpcd.conf</code>; <code>static ip_address=...</code> lines there make an address
+fixed that survives a reboot. NetworkManager (<code>nmcli</code>, <code>nmtui</code>) is in both editions' repos if you
+prefer it; then <code>rc-update del dhcpcd</code> and <code>rc-update add NetworkManager</code>, since two managers
+fight over the same interfaces.</p>
+
+<h2 id="net-wifi">Wireless</h2>
+<p>A wireless card needs its <a href="#firmware">firmware</a> first: <code>ip link</code> shows no <code>wlan0</code>
+without it. Then a program that joins the network (WPA): <b>iwd</b> or <b>wpa_supplicant</b>. dhcpcd gives the address
+either way.</p>
+<p><b>iwd</b>, the simple one:</p>
+<pre>mag install iwd dbus
+rc-update add iwd
+rc-service iwd start
+iwctl
+[iwd]# device list
+[iwd]# station wlan0 scan
+[iwd]# station wlan0 get-networks
+[iwd]# station wlan0 connect HomeNet
+[iwd]# exit</pre>
+<p>iwd remembers the network in <code>/var/lib/iwd</code> and joins it at every boot.</p>
+<p><b>wpa_supplicant</b>, the classic one:</p>
+<pre>mag install wpa_supplicant
+wpa_passphrase HomeNet 'the password' &gt;&gt; /etc/wpa_supplicant/wpa_supplicant.conf
+wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf
+rc-update add wpa_supplicant            at boot (it reads /etc/conf.d/wpa_supplicant)</pre>
+<p>Use one of the two, not both. If <code>wlan0</code> is "blocked", <code>rfkill unblock wifi</code> (or the laptop's
+wireless key).</p>
+
+<h2 id="dns">DNS and resolv.conf</h2>
+<p>Names become addresses through the name servers in <code>/etc/resolv.conf</code>, which dhcpcd writes from what the
+router says. <code>/etc/hosts</code> is read first, for names of your own. To keep your own servers, write them and tell
+dhcpcd to leave the file alone:</p>
+<pre>printf 'nameserver 9.9.9.9\nnameserver 1.1.1.1\n' &gt; /etc/resolv.conf
+echo 'nohook resolv.conf' &gt;&gt; /etc/dhcpcd.conf</pre>
+<p>musl reads only the first three <code>nameserver</code> lines and asks them all at once; glibc asks them in turn.
+musl ignores some resolv.conf options glibc knows, such as <code>rotate</code>.</p>
+
+<h2 id="firewall">The firewall</h2>
+<p>The installer enables <b>nftables</b> in the boot runlevel, before the network comes up, with
+<code>/etc/nftables.nft</code>: nothing comes in that the machine did not ask for, everything goes out. Answers to your
+own connections, loopback, ping and DHCP's replies are let in; the rest is dropped.</p>
+<pre>doas nft list ruleset            the rules in force
+doas rc-service nftables reload  after editing /etc/nftables.nft</pre>
+<p>To let something in, add a line to the <code>input</code> chain, for example SSH (which <a href="handbook-userland.html#reach">reach</a> uses):</p>
+<pre>		tcp dport 22 accept</pre>
+<p>FreeBSD uses <code>pf</code> or <code>ipfw</code>, OpenBSD <code>pf</code> (<code>/etc/pf.conf</code>, <code>pfctl -f</code>).</p>
+
+<h2 id="firmware">Firmware</h2>
+<p>Many devices run a program of their own, the firmware, which the driver uploads when it starts. Linux keeps those
+files in <code>/lib/firmware</code>; without the right one, the device stays dead and <code>dmesg</code> says
+<code>failed to load</code> or <code>Direct firmware load ... failed</code> with the file name. Chamesle splits the
+firmware by vendor so a machine carries only what it uses:</p>
+<table>
+<tr><th>hardware</th><th>driver</th><th>musl edition</th><th>glibc edition</th></tr>
+<tr><td>Intel wireless</td><td>iwlwifi</td><td><code>linux-firmware-intel</code></td><td><code>linux-firmware-intel</code></td></tr>
+<tr><td>Intel graphics</td><td>i915, xe</td><td><code>linux-firmware-i915</code>, <code>linux-firmware-xe</code></td><td><code>linux-firmware-intel</code></td></tr>
+<tr><td>AMD graphics</td><td>amdgpu, radeon</td><td><code>linux-firmware-amdgpu</code>, <code>-radeon</code></td><td><code>linux-firmware-amdgpu</code>, <code>-radeon</code></td></tr>
+<tr><td>NVIDIA</td><td>nouveau, nvidia-open</td><td><code>linux-firmware-nvidia</code></td><td><code>linux-firmware-nvidia</code></td></tr>
+<tr><td>Realtek wireless and ethernet</td><td>rtw88, rtw89, r8169</td><td><code>linux-firmware-realtek</code> (or rtw88, rtw89, rtl_nic)</td><td><code>linux-firmware-realtek</code></td></tr>
+<tr><td>Qualcomm Atheros, Broadcom</td><td>ath10k, ath11k, brcmfmac</td><td><code>linux-firmware-ath*</code>, <code>-brcm</code></td><td><code>linux-firmware-atheros</code>, <code>-broadcom</code></td></tr>
+</table>
+<pre>lspci -k                         every PCI device and the driver it got
+doas dmesg | grep -i firmware    what was loaded, what was missing
+mag search linux-firmware</pre>
+<p>After installing firmware, reboot, or reload the driver: <code>doas modprobe -r iwlwifi; doas modprobe iwlwifi</code>.
+If the driver is built into the kernel rather than a module (as i915 is in some custom kernels), the firmware must
+be in the initramfs or built into the kernel too, because the driver starts before the root is mounted.</p>
+
+<h2 id="audio">Sound</h2>
+<p>Sound on Linux is two layers. <b>ALSA</b> is the kernel's: it drives the sound card and gives devices in
+<code>/dev/snd</code>. A <b>sound server</b> on top lets several programs play at once, moves sound to Bluetooth or
+HDMI, and talks the PulseAudio and JACK protocols that programs expect: today that is <b>PipeWire</b>.</p>
+<p>ALSA alone, for a quiet machine:</p>
+<pre>mag install alsa-utils
+adduser alice audio              the user may open /dev/snd (log in again)
+aplay -l                         the cards
+alsamixer                        volumes; M unmutes a channel
+speaker-test -c 2</pre>
+<p>PipeWire:</p>
+<pre>mag install pipewire wireplumber pipewire-pulse pipewire-alsa</pre>
+<p>Without systemd nobody starts PipeWire for you; it runs as your user, from the session. It needs
+<code>XDG_RUNTIME_DIR</code>, which logind sets on other systems and nobody sets on the musl edition, so in
+<code>~/.profile</code>:</p>
+<pre>if [ -z "$XDG_RUNTIME_DIR" ]; then
+    export XDG_RUNTIME_DIR=/tmp/$(id -u)-runtime
+    mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+fi</pre>
+<p>and in <code>~/.xinitrc</code> before the window manager, or as <code>exec-once</code> lines in Hyprland:</p>
+<pre>pipewire &amp;
+wireplumber &amp;
+pipewire-pulse &amp;</pre>
+<p>Alpine's package also has <code>/usr/libexec/pipewire-launcher</code>, which starts all three. <code>wpctl status</code>
+lists the outputs, <code>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+</code> turns it up, <code>pavucontrol</code> is a mixer
+with windows. On the glibc edition elogind sets <code>XDG_RUNTIME_DIR</code> for you.</p>
+<p>FreeBSD's sound is OSS (<code>mixer</code>, <code>/dev/dsp</code>); OpenBSD's is sndio (<code>sndioctl</code>).</p>
+
+<h2 id="doas">doas and root</h2>
+<p>Root, user 0, may do anything; everyone else only what the permissions on files allow. Working as root all the
+time makes every typo dangerous, so you log in as yourself and become root for one command. <b>doas</b>, from OpenBSD,
+does that; it is smaller than sudo and its whole configuration fits in a line.</p>
+<p>The base ships <code>/etc/doas.d/wheel.conf</code> (mode 600, root only):</p>
+<pre>permit persist :wheel</pre>
+<p>which lets anyone in the <code>wheel</code> group run anything as root after typing their own password, which is then
+remembered for a few minutes (<code>persist</code>).</p>
+<pre>adduser alice wheel             (usermod -aG wheel alice on glibc)
+doas mag upgrade
+doas -s                         a root shell
+doas -u bob ls ~bob             as another user
+doas -e /etc/hosts              edit a root file with your EDITOR (joey)</pre>
+<p>Other rules, one a line; when several match, the last one decides:</p>
+<pre>permit nopass alice as root cmd rc-service      no password for rc-service
+permit persist keepenv :wheel                   keep your environment (PATH, EDITOR)
+deny bob</pre>
+<p>Check a file before trusting it: <code>doas -C /etc/doas.d/wheel.conf</code>. <code>su</code> (busybox) still asks for
+root's own password.</p>
+
+<h2 id="keymap">Keyboard layout</h2>
+<p>The text console's layout is set at boot by the <code>keymaps</code> service from <code>/etc/conf.d/keymaps</code>:</p>
+<pre>keymap="us"                     or fr, de, uk, azerty...
+rc-update add keymaps boot
+loadkeys fr                     change it now, until the next boot</pre>
+<p>X has its own, <code>setxkbmap fr</code> in <code>~/.xinitrc</code>; Hyprland its own, <code>input { kb_layout = fr }</code>
+(<a href="handbook-desktop.html">Desktop</a>).</p>
+
+<h2 id="hardening">Hardening defaults</h2>
+<p>A fresh Chamesle is closed by default:</p>
+<table>
+<tr><th>what</th><th>where</th><th>to undo it</th></tr>
+<tr><td>new files private (umask 077)</td><td><code>/etc/profile.d/00-umask.sh</code></td><td><code>umask 022</code> in <code>~/.profile</code></td></tr>
+<tr><td>nothing comes in from the network</td><td><code>/etc/nftables.nft</code></td><td>accept lines in the input chain (<a href="#firewall">above</a>)</td></tr>
+<tr><td>dmesg and kernel addresses for root only, ptrace of children only, no BPF for users, protected links in /tmp, no spoofed or redirected packets</td><td><code>/etc/sysctl.d/10-chamesle.conf</code></td><td>a later file, <code>/etc/sysctl.d/90-local.conf</code> (<a href="handbook-base.html#s6-10">6.10</a>)</td></tr>
+<tr><td>root only through doas, for wheel</td><td><code>/etc/doas.d/wheel.conf</code></td><td>edit it with <code>doas -e</code></td></tr>
+</table>
+<hr>
+<p><a href="handbook-userland.html">&larr; The userland</a> | <a href="handbook.html">Handbook</a> | <a href="handbook-desktop.html">Desktop &rarr;</a></p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
+<a href="#" id="edit-link">Edit text</a><br>
+$Date: 2026-12-19 $
+</div>
+
+</div>
+
+<script src="edit.js"></script>
+</body>
+</html>

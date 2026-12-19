@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The userland - Chamesle</title>
+<meta name="description" content="The shell, pipes and redirection, files and permissions, processes, rifle's 151 tools, joey, peek, reach, con and c.h, and how the other Unixes differ.">
+<link rel="canonical" href="https://chamesle.org/handbook-userland.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="The userland - Chamesle">
+<meta property="og:description" content="The shell, pipes and redirection, files and permissions, processes, rifle's 151 tools, joey, peek, reach, con and c.h, and how the other Unixes differ.">
+<meta property="og:url" content="https://chamesle.org/handbook-userland.html">
+<link rel="stylesheet" href="style.css?29">
+<link rel="icon" href="img/logo.png?35">
+</head>
+<body>
+
+<div id="page">
+
+<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
+
+
+<div id="top">
+<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="https://x22.chamesle.org/">X22</a> |
+<a href="https://github.com/tortr-rs/mag">mag</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>The userland</h2>
+<p><i>The shell, files, pipes and the tools you type every day: first how Unix works, then what Chamesle ships, then how the other Unixes differ.</i></p>
+<p>Contents: <a href="#unix">How Unix works</a> | <a href="#shell">The shell</a> | <a href="#redirect">Pipes and redirection</a> |
+<a href="#files">Files and permissions</a> | <a href="#processes">Processes</a> | <a href="#rifle">rifle's 151 tools</a> |
+<a href="#joey">joey</a> | <a href="#peek">peek</a> | <a href="#reach">reach</a> | <a href="#con">con</a> |
+<a href="#ch">c.h</a> | <a href="#crossunix">Other Unixes</a></p>
+
+<h2 id="unix">How Unix works</h2>
+<p>Three ideas carry the whole system:</p>
+<ul>
+<li><b>Everything is a file.</b> Documents, directories, disks (<code>/dev/sda</code>), the terminal (<code>/dev/tty</code>),
+the kernel's view of a process (<code>/proc/1</code>) all open, read and write the same way. One tree starts at <code>/</code>;
+other disks are <i>mounted</i> onto directories of it.</li>
+<li><b>Programs are small and talk through text.</b> Each one reads standard input, writes standard output and complains
+on standard error. The shell joins them into bigger tools.</li>
+<li><b>Processes make processes.</b> Every running program has a number (PID), a parent, an owner and a current
+directory. The shell runs a command by <code>fork</code>, a copy of itself, then <code>exec</code>, which turns the copy
+into the program. Process 1 is init, the ancestor of all.</li>
+</ul>
+<p>The kernel does the hardware, memory, files and processes. Everything else, the shell, ls, mag and the desktop, is
+<i>userland</i>: ordinary programs that ask the kernel for things through system calls. That is why a Linux system can
+swap its whole userland (GNU, busybox, rifle) and why the BSDs, which ship kernel and userland together, still feel familiar.</p>
+<p>Where things live (the <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">FHS</a>, which Chamesle keeps):</p>
+<table>
+<tr><th>path</th><th>what is there</th></tr>
+<tr><td><code>/bin /usr/bin</code></td><td>programs for everyone</td></tr>
+<tr><td><code>/sbin /usr/sbin</code></td><td>programs for root: mount, init, ip</td></tr>
+<tr><td><code>/lib /usr/lib</code></td><td>shared libraries, kernel modules, firmware</td></tr>
+<tr><td><code>/etc</code></td><td>settings, plain text (<a href="handbook-base.html#s6-4">6.4</a>)</td></tr>
+<tr><td><code>/home</code>, <code>/root</code></td><td>the users' files, root's files</td></tr>
+<tr><td><code>/var</code></td><td>what changes: logs, caches, mag's database</td></tr>
+<tr><td><code>/tmp</code></td><td>scratch space, emptied at boot</td></tr>
+<tr><td><code>/dev /proc /sys</code></td><td>the kernel's devices, processes and settings, made up as you look (<a href="handbook-troubleshooting.html#procsys">Troubleshooting</a>)</td></tr>
+<tr><td><code>/boot</code></td><td>kernels, initramfs and the boot loader (<a href="handbook-install.html#firmware">Installing</a>)</td></tr>
+</table>
+
+<h2 id="shell">The shell</h2>
+<p>The login shell on the musl Chamesle is <b>mksh</b> (bash on the glibc one), the MirBSD Korn shell: POSIX <code>sh</code> with Korn's arrays, <code>[[ ]]</code>,
+command line editing and history. <code>/bin/sh</code> is busybox ash on the musl edition, so scripts that start with
+<code>#!/bin/sh</code> should stay POSIX. bash is in the repos (<code>mag install bash</code>) for scripts that need it.</p>
+<pre>echo $SHELL                    the login shell
+set -o emacs                   Emacs keys on the command line (set -o vi for vi keys)
+history                        what you typed
+cd -                           back to the directory before
+type ls                        what a name runs: alias, function, builtin or a file in PATH</pre>
+<p>Login shells read <code>/etc/profile</code>, then <code>~/.profile</code>. Interactive mksh also reads the file in
+<code>ENV</code>, so for aliases and a prompt:</p>
+<pre>echo 'export ENV=$HOME/.mkshrc' &gt;&gt; ~/.profile
+cat &gt; ~/.mkshrc &lt;&lt;'X'
+alias ll='ls -l'
+PS1='${USER}@$(hostname):${PWD##*/} $ '
+X</pre>
+<p>Variables: <code>NAME=value</code> sets one for this shell, <code>export NAME</code> hands it to the programs the
+shell starts. <code>PATH</code> is where commands are looked for, in order; <code>PAGER</code> and <code>EDITOR</code>
+are <a href="#peek">peek</a> and <a href="#joey">joey</a> in the base.</p>
+<p>Quoting: <code>'single'</code> keeps everything as is, <code>"double"</code> still expands <code>$VAR</code> and
+<code>$(command)</code>, a backslash quotes one character. Always quote <code>"$var"</code> when it may hold spaces.</p>
+
+<h2 id="redirect">Pipes and redirection</h2>
+<p>Every process starts with three open files: <b>0</b> standard input, <b>1</b> standard output, <b>2</b> standard
+error. The shell can point them anywhere before it runs the command:</p>
+<table>
+<tr><th>you write</th><th>what happens</th></tr>
+<tr><td><code>cmd &gt; file</code></td><td>output into file, emptied first</td></tr>
+<tr><td><code>cmd &gt;&gt; file</code></td><td>output added to the end</td></tr>
+<tr><td><code>cmd &lt; file</code></td><td>input from file</td></tr>
+<tr><td><code>cmd 2&gt; file</code></td><td>errors into file</td></tr>
+<tr><td><code>cmd &gt; file 2&gt;&amp;1</code></td><td>both into file (order matters: 2 goes where 1 points <i>now</i>)</td></tr>
+<tr><td><code>cmd 2&gt;/dev/null</code></td><td>errors thrown away</td></tr>
+<tr><td><code>a | b</code></td><td>a's output is b's input; both run at once</td></tr>
+<tr><td><code>cmd &lt;&lt;'END'</code></td><td>a here-document: the lines up to END are the input</td></tr>
+<tr><td><code>$(cmd)</code></td><td>the output of cmd, put into the command line</td></tr>
+<tr><td><code>a &amp;&amp; b</code>, <code>a || b</code></td><td>b only if a succeeded (exit status 0), only if it failed</td></tr>
+<tr><td><code>cmd &amp;</code></td><td>run in the background; <code>jobs</code>, <code>fg</code>, <code>wait</code></td></tr>
+</table>
+<p>Some pipelines that use only rifle:</p>
+<pre>du -s * | sort -n | tail -5                   the five biggest things here
+grep -rn TODO src | wc -l                     how many TODOs
+find . -name '*.o' | xargs rm                 delete object files
+ps | grep -v grep | grep dhcpcd               is dhcpcd running (or: pgrep dhcpcd)
+dmesg | peek                                  read the kernel log a screen at a time
+sha256sum -c SHA256SUMS                       check downloads
+tr -s ' ' '\n' &lt; essay.txt | sort | uniq -c | sort -rn | head    the commonest words</pre>
+<p><code>$?</code> holds the exit status of the last command: 0 is success, anything else a failure.
+<code>set -e</code> at the top of a script stops it at the first failure.</p>
+
+<h2 id="files">Files and permissions</h2>
+<p>A file has an owner, a group, and three sets of <b>r</b>ead, <b>w</b>rite and e<b>x</b>ecute bits: for the owner, the
+group and the rest. On a directory, r lists it, w makes and deletes names in it, x lets you go through it.</p>
+<pre>$ ls -l /etc/doas.d/wheel.conf
+-rw------- 1 root root 21 ... wheel.conf
+ ^^^ owner  ^^^ group  ^^^ others</pre>
+<pre>chmod 644 file                 rw-r--r--   (4 read, 2 write, 1 execute, added up)
+chmod u+x script               the owner may run it
+chown alice:alice file         new owner and group (root only)
+umask                          the bits taken away from new files</pre>
+<p><b>Chamesle's umask is 077</b> (<code>/etc/profile.d/00-umask.sh</code>): new files are yours alone,
+<code>rw-------</code>, until you <code>chmod</code> them open. Other distributions use 022 (readable by all). mag
+forces 022 on what it installs, so packages stay readable whatever your umask is. Change it for yourself in
+<code>~/.profile</code> with <code>umask 022</code>.</p>
+<p>Special bits: <b>setuid</b> (<code>chmod u+s</code>) runs a program as its owner, which is how <code>doas</code>
+and <code>passwd</code> act as root; the <b>sticky</b> bit on <code>/tmp</code> lets only a file's owner delete it.
+A <b>hard link</b> (<code>ln a b</code>) is a second name for the same file; a <b>symbolic link</b>
+(<code>ln -s a b</code>) is a small file that points at a path. rifle itself is one file with 151 links.</p>
+
+<h2 id="processes">Processes</h2>
+<pre>ps                             your processes (busybox ps lists all)
+pgrep -l dhcpcd                find by name
+kill 1234                      ask process 1234 to stop (TERM)
+kill -9 1234                   kill it outright (KILL, no clean up)
+pkill firefox                  by name
+nice -n 10 make                run with lower priority
+nohup job &amp;                    keep running after you log out
+timeout 10 cmd                 stop cmd after 10 seconds
+free -m; uptime; nproc         memory, load, CPUs
+pmap 1234; pwdx 1234           a process's memory map, its directory</pre>
+<p>Signals are how processes are told things: TERM (15) to stop, KILL (9) cannot be caught, HUP (1) often means
+"read your settings again", INT (2) is Ctrl+C, TSTP is Ctrl+Z (then <code>fg</code> or <code>bg</code>).</p>
+
+<h2 id="rifle">rifle's 151 tools</h2>
+<p><a href="handbook-rifle.html">rifle</a> is the coreutils of Chamesle on x86_64: one C file on
+<a href="#ch">c.h</a>, no GNU code, no libc under it, one binary with a link for each name. It sorts and compares by
+bytes; there are no locales. The full list, grouped:</p>
+<table>
+<tr><th>group</th><th>tools</th></tr>
+<tr><td>files and directories</td><td>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</td></tr>
+<tr><td>permissions and owners</td><td>chmod chown chgrp chcon runcon</td></tr>
+<tr><td>looking at files</td><td>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</td></tr>
+<tr><td>text</td><td>cut paste join comm sort uniq tr fold fmt pr expand unexpand split csplit shuf tsort tee rev numfmt ptx dos2unix unix2dos</td></tr>
+<tr><td>searching</td><td>grep egrep fgrep sed find xargs which</td></tr>
+<tr><td>checksums and encodings</td><td>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum base32 base64 basenc uuencode uudecode uuidgen</td></tr>
+<tr><td>names and paths</td><td>basename dirname pwd readlink realpath pathchk</td></tr>
+<tr><td>scripts</td><td>echo printf printenv env test [ expr seq true false yes sleep usleep nice nohup timeout chroot setsid stdbuf watch</td></tr>
+<tr><td>processes</td><td>kill killall pkill pgrep pidof pmap pwdx</td></tr>
+<tr><td>system and users</td><td>arch uname hostname hostid id groups whoami logname users who pinky mesg uptime free date cal nproc nologin eject</td></tr>
+<tr><td>the terminal</td><td>tty stty clear reset chvt deallocvt cttyhack dircolors</td></tr>
+<tr><td>editing and paging</td><td>joey peek</td></tr>
+<tr><td>numbers</td><td>factor</td></tr>
+</table>
+<p>On the glibc edition GNU coreutils owns <code>/usr/bin/ls</code> and the rest, so rifle's links are in
+<code>/usr/lib/rifle/bin</code>, which <code>/etc/profile.d/rifle.sh</code> puts first in PATH for login shells.</p>
+<pre>rifle --list                   every name it answers to
+ls -l /usr/bin/ls              a link to rifle
+man sort                       the manual; rifle follows POSIX and GNU's options</pre>
+<p>What busybox still provides on the musl edition: <code>sh</code>, <code>init</code>, <code>mount</code>,
+<code>ps</code>, <code>ip</code>, <code>login</code>, <code>awk</code> and the other system tools rifle does not have.
+On 32-bit x86 busybox has all of them.</p>
+
+<h2 id="joey">joey, the editor</h2>
+<p>joey is EDITOR and VISUAL in the base, so <code>git commit</code>, <code>crontab -e</code> and <code>doas -e</code> open it.</p>
+<table>
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>arrows</td><td>move</td></tr>
+<tr><td>Enter, Backspace</td><td>new line, delete back</td></tr>
+<tr><td>^S</td><td>save</td></tr>
+<tr><td>^X</td><td>quit, without asking: save first</td></tr>
+</table>
+<p>It is small on purpose: ASCII only, no scrolling past the screen. For real work, <code>mag install vim</code> (or nano,
+or acme from plan9port) and <code>export EDITOR=vim</code> in <code>~/.profile</code>.</p>
+
+<h2 id="peek">peek, the pager</h2>
+<p>peek is PAGER in the base, in place of less, so <code>man</code> and <code>git log</code> go through it. It drops
+colour codes (ANSI escapes) from what is piped in, so coloured output reads clean.</p>
+<table>
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>j k, Enter, arrows</td><td>a line down, up</td></tr>
+<tr><td>Space or f, b, Page Down, Page Up</td><td>a screen down, up</td></tr>
+<tr><td>g, G</td><td>the top, the end</td></tr>
+<tr><td>/ then n</td><td>search, the next match</td></tr>
+<tr><td>q</td><td>quit</td></tr>
+</table>
+<p><code>mag install less</code> and <code>export PAGER=less</code> if you want less back.</p>
+
+<h2 id="reach">reach, between your machines</h2>
+<p>reach finds your other machines on the local network by name and logs in to them over SSH, without remembering
+addresses:</p>
+<pre>reach start               answer to this host name on this network (starts sshd if needed)
+reach start laptop        answer to another name
+reach list                what answers on this network
+reach laptop              log in to laptop
+reach laptop uname -a     run one command there
+reach stop                stop answering</pre>
+<p>It is ssh underneath, so keys in <code>~/.ssh/authorized_keys</code> work as usual.</p>
+
+<h2 id="con">con, a framebuffer console</h2>
+<p>con is a console that draws on the Linux framebuffer with a TrueType font, in place of the kernel's tiny bitmap
+console, with no X or Wayland. It is new and not in the repos yet; it is built from its source with <code>make</code>
+(clang).</p>
+<pre>con                       on this VT: a login, drawn with a monospace .ttf from /usr/share/fonts
+con -s 24                 the font size in pixels
+con -f /usr/share/fonts/TTF/DejaVuSansMono.ttf
+con -b                    the kernel's own console font
+con -t 30                 give the VT back after 30 seconds, whatever happens: for a first try
+con mksh                  run a program in place of login</pre>
+<p>Shift+PgUp and PgDn scroll back, Ctrl+Alt+F1 to F12 switch VTs, Ctrl+Alt+Backspace quits. It uses
+<code>/dev/fb0</code>, or the DRM device when there is no fb0, and the keymap the console has loaded
+(<code>loadkeys</code>, <a href="handbook-system.html#keymap">keyboard layout</a>).</p>
+
+<h2 id="ch">c.h, the libc of Chamesle's tools</h2>
+<p>rifle, mag and reach are built on <b>c.h</b>: one header that is a whole small C library for Linux, calling the
+kernel directly through system calls. A program built on it needs no libc at all, so the same binary runs on the musl
+and the glibc edition.</p>
+<pre>cc -static -nostdlib -ffreestanding -fno-builtin -fuse-ld=lld -o prog prog.c      prog.c includes "c.h"</pre>
+<p>c.h stays focused on Chamesle's own tools. Programs from elsewhere use the edition's real libc: musl on the musl
+edition, glibc on the glibc one, which keeps both compatible with everything packaged for them.</p>
+
+<h2 id="crossunix">The same thing on other Unixes</h2>
+<p>POSIX keeps the basics the same everywhere: <code>sh</code>, <code>ls</code>, <code>grep</code>, pipes, permissions.
+The differences are in options, the system tools and the libc.</p>
+<table>
+<tr><th>task</th><th>Chamesle</th><th>GNU/Linux (glibc)</th><th>Alpine (musl)</th><th>FreeBSD</th><th>OpenBSD</th></tr>
+<tr><td>coreutils</td><td>rifle</td><td>GNU coreutils</td><td>busybox</td><td>BSD userland</td><td>BSD userland</td></tr>
+<tr><td>default shell</td><td>mksh</td><td>bash</td><td>ash</td><td>sh (root: sh), tcsh</td><td>ksh (pdksh)</td></tr>
+<tr><td>sed in place</td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i ''</code></td><td><code>sed -i</code></td></tr>
+<tr><td>become root</td><td><code>doas</code></td><td><code>sudo</code></td><td><code>doas</code></td><td><code>su</code>, doas from ports</td><td><code>doas</code></td></tr>
+<tr><td>packages</td><td><code>mag</code></td><td><code>apt</code>, <code>dnf</code>, <code>pacman</code></td><td><code>apk</code></td><td><code>pkg</code></td><td><code>pkg_add</code></td></tr>
+<tr><td>services</td><td><code>rc-service</code></td><td><code>systemctl</code></td><td><code>rc-service</code></td><td><code>service</code></td><td><code>rcctl</code></td></tr>
+<tr><td>network</td><td><code>ip</code></td><td><code>ip</code></td><td><code>ip</code></td><td><code>ifconfig</code></td><td><code>ifconfig</code></td></tr>
+<tr><td>libc</td><td>musl or glibc</td><td>glibc</td><td>musl</td><td>FreeBSD libc</td><td>OpenBSD libc</td></tr>
+</table>
+<p><b>musl and glibc</b> are two C libraries for Linux. Programs are built against one; a binary built for glibc looks
+for <code>/lib64/ld-linux-x86-64.so.2</code> and will not start on musl ("not found", though the file is there). Static
+binaries carry their libc inside and run on both. musl is small, strict and simple; glibc is big and is what
+closed-source software (Steam, NVIDIA's driver) is built for. That is why Chamesle has
+<a href="editions.html">two editions</a>, and why mag can install a glibc program's Debian or Fedora package only on
+the glibc one.</p>
+<hr>
+<p><a href="handbook-mag.html">&larr; mag</a> | <a href="handbook.html">Handbook</a> | <a href="handbook-system.html">The system &rarr;</a></p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
+<a href="#" id="edit-link">Edit text</a><br>
+$Date: 2026-12-19 $
+</div>
+
+</div>
+
+<script src="edit.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting - Chamesle</title>
+<meta name="description" content="dmesg, /proc and /sys, a machine that does not boot, missing firmware, the network, permissions, mag, kernel updates, graphics and sound.">
+<link rel="canonical" href="https://chamesle.org/handbook-troubleshooting.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Troubleshooting - Chamesle">
+<meta property="og:description" content="dmesg, /proc and /sys, a machine that does not boot, missing firmware, the network, permissions, mag, kernel updates, graphics and sound.">
+<meta property="og:url" content="https://chamesle.org/handbook-troubleshooting.html">
+<link rel="stylesheet" href="style.css?29">
+<link rel="icon" href="img/logo.png?35">
+</head>
+<body>
+
+<div id="page">
+
+<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
+
+
+<div id="top">
+<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="https://x22.chamesle.org/">X22</a> |
+<a href="https://github.com/tortr-rs/mag">mag</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>Troubleshooting</h2>
+<p><i>Where to look when something breaks, and what the usual causes are.</i></p>
+<p>Contents: <a href="#method">How to look</a> | <a href="#dmesg">dmesg</a> | <a href="#procsys">/proc and /sys</a> |
+<a href="#noboot">It does not boot</a> | <a href="#firmware">Missing firmware</a> | <a href="#network">No network</a> |
+<a href="#permissions">Permission denied</a> | <a href="#mag">mag problems</a> | <a href="#kernel">Kernel updates</a> |
+<a href="#graphics">No graphics</a> | <a href="#sound">No sound</a> | <a href="#help">Asking for help</a></p>
+
+<h2 id="method">How to look</h2>
+<p>Almost every failure on Unix says why, somewhere. In order:</p>
+<ol>
+<li>Read the message itself, all of it. "No such file or directory", "Permission denied" and "not found" each mean
+one precise thing.</li>
+<li>Read the logs: <code>doas dmesg</code> for the kernel and drivers, <code>/var/log/messages</code> for services,
+<code>~/.local/share/xorg/Xorg.0.log</code> for X, <code>$XDG_RUNTIME_DIR/hypr/</code> for Hyprland,
+<code>/var/log/rc.log</code> for the boot when <code>rc_logger="YES"</code>.</li>
+<li>Change one thing at a time, and undo it if it did not help.</li>
+</ol>
+<p>Exit statuses: <code>echo $?</code> right after a command. 126 means it could not be run (permissions),
+127 that the shell did not find it, 128 plus a number that a signal killed it (137 is KILL, often the
+out-of-memory killer).</p>
+
+<h2 id="dmesg">dmesg, the kernel's log</h2>
+<pre>doas dmesg | peek                   everything since boot
+doas dmesg | tail -30               the newest
+doas dmesg -w                       follow it, then plug the device in
+doas dmesg | grep -iE 'error|fail|firmware|warn'</pre>
+<p>dmesg is root's only on Chamesle (<code>kernel.dmesg_restrict = 1</code>). Lines worth knowing:</p>
+<table>
+<tr><th>in dmesg</th><th>it means</th></tr>
+<tr><td><code>Direct firmware load for X failed with error -2</code></td><td>firmware file X is missing (<a href="#firmware">below</a>)</td></tr>
+<tr><td><code>I/O error, dev sda, sector ...</code></td><td>the disk, cable or USB stick is failing; back up now</td></tr>
+<tr><td><code>Out of memory: Killed process ...</code></td><td>memory ran out; the kernel killed the biggest program</td></tr>
+<tr><td><code>segfault at ... in libX.so</code></td><td>a program crashed in that library; often a mismatched upgrade</td></tr>
+<tr><td><code>module verification failed</code></td><td>an out-of-tree module (NVIDIA, ZFS) without a signature; harmless on its own</td></tr>
+<tr><td><code>taints kernel</code></td><td>such a module is loaded; kernel developers will ask about it</td></tr>
+</table>
+
+<h2 id="procsys">/proc and /sys</h2>
+<p>These directories are not on any disk. The kernel makes their files up as you read them, which makes them the most
+honest description of the running machine.</p>
+<table>
+<tr><th>file</th><th>what it says</th></tr>
+<tr><td><code>/proc/cmdline</code></td><td>the kernel's command line from the boot loader</td></tr>
+<tr><td><code>/proc/cpuinfo</code>, <code>/proc/meminfo</code></td><td>the CPUs, the memory</td></tr>
+<tr><td><code>/proc/mounts</code></td><td>what is mounted where, really</td></tr>
+<tr><td><code>/proc/PID/</code></td><td>one process: <code>cmdline</code>, <code>environ</code>, <code>status</code>, <code>fd/</code> (its open files)</td></tr>
+<tr><td><code>/proc/config.gz</code></td><td>the kernel's configuration, when built with it: <code>zgrep NTSYNC /proc/config.gz</code></td></tr>
+<tr><td><code>/proc/sys/</code></td><td>the sysctl settings (<a href="handbook-base.html#s6-10">6.10</a>)</td></tr>
+<tr><td><code>/sys/class/net/</code></td><td>the network interfaces; <code>operstate</code> says up or down</td></tr>
+<tr><td><code>/sys/class/drm/</code></td><td>the graphics cards and their outputs, and whether a screen is connected</td></tr>
+<tr><td><code>/sys/class/power_supply/</code></td><td>the battery: <code>BAT0/capacity</code></td></tr>
+<tr><td><code>/sys/module/X/parameters/</code></td><td>the settings of a loaded module</td></tr>
+<tr><td><code>/sys/firmware/efi</code></td><td>there only when the system came up through UEFI</td></tr>
+</table>
+<p>The BSDs give the same answers through <code>sysctl</code> (<code>sysctl hw.physmem</code>) and <code>dmesg</code>,
+with <code>/proc</code> optional on FreeBSD and absent on OpenBSD.</p>
+
+<h2 id="noboot">It does not boot</h2>
+<p>Where it stops says what failed:</p>
+<table>
+<tr><th>where it stops</th><th>what failed</th><th>what to do</th></tr>
+<tr><td>the firmware says no boot device</td><td>no boot loader found: wrong boot order, Secure Boot on, or the ESP was not written</td><td>check the boot order, turn Secure Boot off, rewrite the loader from the ISO (<a href="handbook-install.html#rescue">chroot</a>, then <code>chamesle-boot /</code>)</td></tr>
+<tr><td>the Limine or GRUB menu, then nothing</td><td>the kernel or initramfs path in the entry is wrong</td><td>press E in the menu to see and edit the entry; compare with <code>ls /boot</code></td></tr>
+<tr><td>a shell in the initramfs, "cannot mount root"</td><td><code>root=</code> is wrong, or the disk's driver or file system module is not in the initramfs</td><td>at that shell, <code>blkid</code> shows the real UUIDs; fix the entry, then rebuild the initramfs from a chroot</td></tr>
+<tr><td>ZFS: "cannot import rpool"</td><td>the pool was last used by another system (the ISO)</td><td>at the shell: <code>zpool import -f rpool</code>, then exit; export it cleanly from the ISO next time</td></tr>
+<tr><td>OpenRC starts, a service fails, login appears</td><td>one service</td><td>log in, <code>rc-status</code>, <code>/var/log/messages</code></td></tr>
+<tr><td>a black screen after the kernel starts</td><td>the graphics driver took over and set a mode the screen did not like, or its firmware is missing</td><td>at the boot menu, add <code>nomodeset</code> to the command line to boot with the plain framebuffer, then fix the <a href="#firmware">firmware</a></td></tr>
+<tr><td>login refuses the password</td><td>keyboard layout (azerty and qwerty swap a and q, z and w), or a wrong password</td><td>type it into the login name to see it; reset from a chroot with <code>passwd</code></td></tr>
+</table>
+<p>To edit the command line for one boot, choose the entry and press E (Limine and GRUB both), add or remove words like
+<code>quiet</code> (removing it shows every boot message), <code>nomodeset</code>, <code>single</code>, or
+<code>init=/bin/sh</code> (a root shell with nothing started, the file system read-only: <code>mount -o remount,rw /</code>).</p>
+<p>Anything worse: boot the ISO and follow <a href="handbook-install.html#rescue">Rescuing a system</a>.</p>
+
+<h2 id="firmware">Missing firmware</h2>
+<pre>doas dmesg | grep -i firmware
+[    3.1] iwlwifi 0000:00:14.3: Direct firmware load for iwlwifi-so-a0-gf-a0-89.ucode failed with error -2</pre>
+<p>The file name names the vendor: <code>iwlwifi-*</code> is Intel wireless, <code>i915/</code> Intel graphics,
+<code>amdgpu/</code> AMD, <code>nvidia/</code> NVIDIA, <code>rtw88/</code> and <code>rtl_nic/</code> Realtek,
+<code>ath11k/</code> Atheros. Install that vendor's package (<a href="handbook-system.html#firmware">table</a>), and check
+that the file is there:</p>
+<pre>mag install linux-firmware-intel
+ls /lib/firmware | grep iwlwifi-so</pre>
+<p>"error -2" is "no such file". A driver may try several versions in turn and complain about the ones it did not find
+before it loads one that is there: only a failure with no success after it matters. A driver built into the kernel
+(not a module) needs its firmware in the initramfs or in the kernel, because it starts before <code>/lib/firmware</code>
+is mounted.</p>
+
+<h2 id="network">No network</h2>
+<pre>ip link                          is the interface there? (no: driver or firmware)
+ip addr                          does it have an address? (no: DHCP, or wireless not joined)
+ip route                         is there a default route?
+ping -c 3 1.1.1.1                the way out (no: router, cable, Wi-Fi)
+ping -c 3 chamesle.org           names (no: /etc/resolv.conf)
+rc-status | grep -E 'dhcpcd|iwd|wpa'</pre>
+<p>Go down the list and stop at the first "no". Wireless shows up but will not join: <code>rfkill list</code>,
+then <code>iwctl station wlan0 show</code>. Two network managers (dhcpcd and NetworkManager, iwd and wpa_supplicant)
+running at once undo each other: keep one of each. Nothing comes <i>in</i> (ssh, reach, a game server): that is the
+<a href="handbook-system.html#firewall">firewall</a> doing its job.</p>
+
+<h2 id="permissions">Permission denied</h2>
+<table>
+<tr><th>when</th><th>why</th><th>fix</th></tr>
+<tr><td>running a script</td><td>no execute bit</td><td><code>chmod +x script</code>, or <code>sh script</code></td></tr>
+<tr><td>writing in <code>/etc</code>, <code>/usr</code></td><td>root's files</td><td><code>doas</code></td></tr>
+<tr><td>others cannot read your files</td><td>the umask is 077</td><td><code>chmod 644 file</code>, <code>chmod 755 dir</code>, or <code>umask 022</code> (<a href="handbook-userland.html#files">Files</a>)</td></tr>
+<tr><td><code>/dev/dri/card0</code>, <code>/dev/input</code></td><td>not in <code>video</code> or <code>input</code></td><td><code>adduser alice video</code>, log in again (<a href="handbook-desktop.html#s10-3">10.3</a>)</td></tr>
+<tr><td><code>/dev/snd</code></td><td>not in <code>audio</code></td><td><code>adduser alice audio</code></td></tr>
+<tr><td><code>doas: Operation not permitted</code></td><td>not in <code>wheel</code></td><td>as root: <code>adduser alice wheel</code></td></tr>
+<tr><td><code>dmesg: read kernel buffer failed</code></td><td>dmesg is root's only</td><td><code>doas dmesg</code></td></tr>
+<tr><td>a program "not found" although the file is there</td><td>it is built for the other libc, and its loader is missing</td><td><code>file program</code> names the loader; install it for the right edition (<a href="handbook-userland.html#crossunix">musl and glibc</a>)</td></tr>
+</table>
+<p><code>id</code> lists your groups. Group changes count from the next login.</p>
+
+<h2 id="mag">mag problems</h2>
+<table>
+<tr><th>what mag says</th><th>what to do</th></tr>
+<tr><td>a signature or checksum does not match</td><td><code>mag update</code> again (the index changed under you); if it stays, the mirror is broken or the key is missing from <code>/etc/mag/keys</code></td></tr>
+<tr><td>a file clashes with an installed package</td><td><code>mag owns /path</code> says whose it is; <code>-f</code> overwrites (<a href="handbook-mag.html#s4-7">4.7</a>)</td></tr>
+<tr><td>a package is not found</td><td><code>mag update</code>, then <code>mag search</code>; check the repo is in <code>/etc/mag/repos</code></td></tr>
+<tr><td>things half-installed after an interrupted run</td><td>run the same command again; never two changing mag runs at once (<a href="handbook-mag.html#s4-12">4.12</a>)</td></tr>
+</table>
+
+<h2 id="kernel">Kernel updates</h2>
+<p>An upgrade of the kernel replaces <code>/boot/vmlinuz-*</code> and its modules in <code>/lib/modules/VERSION</code>,
+and makes a new initramfs. Until you reboot, the running kernel's modules are gone from the disk, so a device plugged in
+now may find no driver: <b>reboot soon after a kernel upgrade</b>.</p>
+<pre>uname -r                         what runs
+ls /lib/modules                  what is installed
+ls -l /boot                      the kernels and initramfs files</pre>
+<p>Keep a second kernel or the ISO at hand. With two entries in <code>limine.conf</code> (a package kernel and one of your
+own, or <code>linux</code> and <code>linux-lts</code> on glibc) the other one still boots when one does not.</p>
+<p>Out-of-tree modules (NVIDIA, ZFS) are built for one kernel version. After a kernel upgrade they must be upgraded with
+it, the same run: on the musl edition <code>zfs-lts</code> follows <code>linux-lts</code>; on the glibc edition
+<code>nvidia-open</code> follows <code>linux</code> and <code>nvidia-open-lts</code> follows <code>linux-lts</code>, and
+DKMS rebuilds the rest. A kernel you built yourself needs its modules built against it again. If they do not match,
+<code>modprobe</code> says <code>Exec format error</code> or <code>Invalid module format</code>, and a ZFS root does not
+import: boot the other entry and fix it from there.</p>
+<p>If the initramfs is broken, make it again from a chroot: <code>mkinitfs $(ls /lib/modules)</code> on musl,
+<code>mkinitcpio -P</code> on glibc.</p>
+
+<h2 id="graphics">No graphics</h2>
+<p>See <a href="handbook-desktop.html#s10-7">10.7</a> for X. In general: <code>ls /dev/dri</code> (nothing: no driver,
+check <code>lspci -k</code> and the firmware), <code>id</code> (not in <code>video</code>), and for Wayland
+<code>rc-status | grep seatd</code> on the musl edition. With NVIDIA, <code>nvidia-smi</code> and
+<code>lsmod | grep nvidia</code> say whether its modules match the kernel.</p>
+
+<h2 id="sound">No sound</h2>
+<pre>aplay -l                         does ALSA see a card?
+alsamixer                        is it muted (MM)? M unmutes, F6 picks the card
+wpctl status                     is PipeWire running, and which output is the default?</pre>
+<p>No card: the driver (often <code>snd_hda_intel</code>, or <code>sof</code> firmware on newer laptops:
+<code>linux-firmware-intel</code> and <code>sof-firmware</code>). PipeWire will not start: <code>XDG_RUNTIME_DIR</code>
+is not set (<a href="handbook-system.html#audio">Sound</a>).</p>
+
+<h2 id="help">Asking for help</h2>
+<p>Say what you did, what you expected, and what happened, with the exact message. Add <code>uname -a</code>, the
+edition (<code>cat /etc/os-release</code>), and the lines of <code>dmesg</code> or the log around the failure. Ask on the
+<a href="board.html">board</a> or in <a href="chat.html">chat</a>.</p>
+<hr>
+<p><a href="handbook-desktop.html">&larr; Desktop</a> | <a href="handbook.html">Handbook</a></p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
+<a href="#" id="edit-link">Edit text</a><br>
+$Date: 2026-12-19 $
+</div>
+
+</div>
+
+<script src="edit.js"></script>
+</body>
+</html>

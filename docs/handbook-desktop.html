@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X and a window manager - Chamesle</title>
-<meta name="description" content="Any other window manager or desktop in the repos goes the same way; only the line in ~/.xinitrc changes.">
+<title>The desktop - Chamesle</title>
+<meta name="description" content="X, Window Maker, dwm and st, fonts, the framebuffer console, Wayland and Hyprland, NVIDIA, 32-bit libraries, and Steam with Proton and NTSYNC.">
 <link rel="canonical" href="https://chamesle.org/handbook-desktop.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
-<meta property="og:title" content="X and a window manager - Chamesle">
-<meta property="og:description" content="Any other window manager or desktop in the repos goes the same way; only the line in ~/.xinitrc changes.">
+<meta property="og:title" content="The desktop - Chamesle">
+<meta property="og:description" content="X, Window Maker, dwm and st, fonts, the framebuffer console, Wayland and Hyprland, NVIDIA, 32-bit libraries, and Steam with Proton and NTSYNC.">
 <meta property="og:url" content="https://chamesle.org/handbook-desktop.html">
 <link rel="stylesheet" href="style.css?29">
 <link rel="icon" href="img/logo.png?35">
@@ -41,7 +41,8 @@
 
 <main>
 <p><a href="handbook-maintaining.html">&larr; Maintaining</a> | <a href="docs.html">Contents</a> | <a href="handbook-files.html">File reference &rarr;</a></p>
-<h2>10. X and a window manager</h2>
+<h2>10. The desktop</h2>
+<p><i>X and Window Maker first (10.1 to 10.7), then how graphics work, the console, dwm, Hyprland, NVIDIA, 32-bit libraries and Steam (10.8 to 10.14).</i></p>
 <h2 id="s10-1">10.1 What to install</h2>
 <pre>mag install xorg-server xinit xf86-input-libinput mesa-dri-gallium font-dejavu windowmaker st</pre>
 <table>
@@ -64,7 +65,7 @@
 <tr><td>AMD</td><td><code>linux-firmware-amdgpu</code>, <code>linux-firmware-radeon</code> for older cards</td><td><code>mesa-vulkan-ati</code></td></tr>
 <tr><td>NVIDIA</td><td><code>linux-firmware-nvidia</code></td><td><code>mesa-vulkan-nouveau</code></td></tr>
 </table>
-<p>NVIDIA's own driver is built for glibc and is not in the repos. The open one, nouveau, runs every card; from the GTX 16 and RTX 20 on, the card's own firmware sets the clocks and it is fast, with Vulkan from NVK in <code>mesa-vulkan-nouveau</code>. On older NVIDIA cards it stays slow. <code>lspci</code> says which graphics a machine has.</p>
+<p>NVIDIA's own driver is built for glibc and is not in the musl repos; the glibc edition has it (<a href="#s10-12">10.12</a>). The open one, nouveau, runs every card; from the GTX 16 and RTX 20 on, the card's own firmware sets the clocks and it is fast, with Vulkan from NVK in <code>mesa-vulkan-nouveau</code>. On older NVIDIA cards it stays slow. <code>lspci</code> says which graphics a machine has.</p>
 <h2 id="s10-3">10.3 Groups</h2>
 <p>There is no logind to hand the screen and the input devices to whoever logs in. X opens them as the user, so the user needs the <code>video</code> and <code>input</code> groups (6.5):</p>
 <pre>adduser alice video
@@ -98,17 +99,169 @@ exec wmaker</pre>
 <tr><td>boxes in place of letters</td><td>no font, <code>font-dejavu</code></td></tr>
 </table>
 <hr>
+<h2 id="s10-8">10.8 How graphics work</h2>
+<p>The kernel drives the graphics card through <b>DRM</b> (the Direct Rendering Manager): <code>/dev/dri/card0</code> sets
+the screen modes (kernel mode setting, KMS) and <code>/dev/dri/renderD128</code> runs the GPU. The driver is
+<code>i915</code> or <code>xe</code> for Intel, <code>amdgpu</code> for AMD, <code>nouveau</code> or NVIDIA's
+<code>nvidia-drm</code> for NVIDIA. Before it loads, firmware or <code>simpledrm</code> paints a plain framebuffer.</p>
+<p>On top of DRM sit three ways to put something on the screen:</p>
+<table>
+<tr><th>layer</th><th>what it is</th><th>who draws</th></tr>
+<tr><td>the console</td><td>text on the framebuffer (<code>fbcon</code>), or <a href="handbook-userland.html#con">con</a> for TrueType text</td><td>the kernel, or con</td></tr>
+<tr><td>X11</td><td>one server, Xorg, owns the screen; programs are its clients and a window manager is just another client that places windows</td><td>Xorg, through Mesa</td></tr>
+<tr><td>Wayland</td><td>the compositor is the server and the window manager in one; programs hand it finished buffers</td><td>the compositor (Hyprland, sway), through Mesa</td></tr>
+</table>
+<p><b>Mesa</b> is the OpenGL and Vulkan for open drivers; NVIDIA's own driver brings its own. Programs made for X run on
+Wayland through <b>Xwayland</b>. <code>glxinfo -B</code> (<code>mesa-utils</code>) and <code>vulkaninfo --summary</code>
+(<code>vulkan-tools</code>) say which driver renders.</p>
+
+<h2 id="s10-9">10.9 The framebuffer console</h2>
+<p>Without X or Wayland the screen is the kernel's console. Its font is set with <code>setfont</code>
+(<code>mag install kbd</code>; fonts in <code>/usr/share/consolefonts</code>), which helps on a high-DPI laptop:</p>
+<pre>setfont ter-v32n                 a big Terminus font (terminus-font)</pre>
+<p>For TrueType text, scrollback and a sensible size on any screen, run <a href="handbook-userland.html#con">con</a>.
+Programs like <code>mpv --vo=drm</code> and <code>fbi</code> show video and images on the console with no X at all.</p>
+
+<h2 id="s10-10">10.10 dwm, st and fonts</h2>
+<p>The suckless tools are the KISS way to an X desktop: <b>dwm</b>, a tiling window manager, and <b>st</b>, a
+terminal, each a few thousand lines of C set up by editing <code>config.h</code> and building again.</p>
+<pre>mag install xorg-server xinit xf86-input-libinput mesa-dri-gallium dwm st dmenu font-dejavu
+echo 'exec dwm' &gt; ~/.xinitrc
+startx</pre>
+<table>
+<tr><th>key</th><th>in dwm</th></tr>
+<tr><td>Alt+Shift+Enter</td><td>a terminal (st)</td></tr>
+<tr><td>Alt+p</td><td>dmenu, to start a program</td></tr>
+<tr><td>Alt+j, Alt+k</td><td>focus the next, the previous window</td></tr>
+<tr><td>Alt+Enter</td><td>swap the window with the master</td></tr>
+<tr><td>Alt+1..9, Alt+Shift+1..9</td><td>view a tag, move the window to a tag</td></tr>
+<tr><td>Alt+Shift+c</td><td>close the window</td></tr>
+<tr><td>Alt+t, Alt+f, Alt+m</td><td>tiled, floating, monocle</td></tr>
+<tr><td>Alt+Shift+q</td><td>quit dwm, and X with it</td></tr>
+</table>
+<p>To change them, build from source:</p>
+<pre>git clone https://git.suckless.org/dwm
+cd dwm
+cp config.def.h config.h         then edit config.h: keys, colours, font
+make CC=clang
+doas make install                into /usr/local/bin, which is first in PATH</pre>
+<p>A status bar: dwm shows the root window's name, so <code>while :; do xsetroot -name "$(date +%H:%M)"; sleep 30; done &amp;</code>
+in <code>~/.xinitrc</code> before <code>exec dwm</code>.</p>
+<p><b>Fonts</b> are found through fontconfig. Put your own <code>.ttf</code> and <code>.otf</code> files in
+<code>~/.local/share/fonts</code>, then:</p>
+<pre>fc-cache -f                      read them in
+fc-list | grep -i mono           what is there
+fc-match monospace               what "monospace" means now</pre>
+<p>st and dwm take fonts by fontconfig name in <code>config.h</code>, like <code>"DejaVu Sans Mono:size=12"</code>.
+Packages: <code>font-dejavu</code>, <code>font-noto</code>, <code>font-noto-emoji</code> on the musl edition,
+<code>ttf-dejavu</code>, <code>noto-fonts</code> on the glibc one.</p>
+<p>The <b>graphical stage</b> of Chamesle's ISO starts X the same way, with 9wm, 9term and sxhkd from plan9port, from
+<code>/usr/bin/chamesle-session</code>: its <code>/etc/X11/xinit/xinitrc</code> is a short example to copy.</p>
+
+<h2 id="s10-11">10.11 Wayland and Hyprland</h2>
+<p>Hyprland is a tiling Wayland compositor with animations, rounded corners and blur. A compositor needs to open the
+screen and the input devices, and on Linux that goes through a <b>seat</b> manager: logind on systemd systems. Chamesle
+has none on the musl edition, so <b>seatd</b> does it; the glibc edition has elogind from Artix.</p>
+<pre>mag install hyprland kitty seatd       (on glibc, elogind is already there: skip seatd)
+rc-update add seatd
+rc-service seatd start
+adduser alice seat                      plus video and input (10.3); log in again</pre>
+<p>Then from a text login, with <code>XDG_RUNTIME_DIR</code> set (see <a href="handbook-system.html#audio">Sound</a>):</p>
+<pre>start-hyprland                   (Hyprland itself on older versions)</pre>
+<p>The first start writes <code>~/.config/hypr/hyprland.conf</code>, which is all of the setup:</p>
+<pre>monitor = , preferred, auto, 1
+input {
+    kb_layout = us
+    touchpad { natural_scroll = true }
+}
+$mod = SUPER
+bind = $mod, Return, exec, kitty
+bind = $mod, Q, killactive
+bind = $mod, M, exit
+bind = $mod, D, exec, wofi --show drun
+bind = $mod, 1, workspace, 1
+bind = $mod SHIFT, 1, movetoworkspace, 1
+exec-once = pipewire &amp; wireplumber &amp; pipewire-pulse
+exec-once = waybar</pre>
+<p>It reloads by itself when saved. <code>hyprctl monitors</code>, <code>hyprctl clients</code> and
+<code>hyprctl reload</code> ask it things. Useful neighbours: <code>waybar</code> (a bar), <code>wofi</code> or
+<code>fuzzel</code> (launchers), <code>mako</code> (notifications), <code>grim</code> and <code>slurp</code>
+(screenshots), <code>hyprpaper</code> (wallpaper), <code>hyprlock</code> and <code>hypridle</code>.</p>
+<p>To start it at login on tty1, at the end of <code>~/.profile</code>: <code>[ "$(tty)" = /dev/tty1 ] &amp;&amp; exec start-hyprland</code>.
+Its log is in <code>$XDG_RUNTIME_DIR/hypr/</code>. sway (<code>mag install sway</code>) is the calmer i3-like
+alternative and runs the same way.</p>
+
+<h2 id="s10-12">10.12 NVIDIA</h2>
+<p>There are two drivers for an NVIDIA card:</p>
+<table>
+<tr><th>driver</th><th>edition</th><th>for</th></tr>
+<tr><td>nouveau, with NVK for Vulkan</td><td>both</td><td>everything works; fast on GTX 16, RTX 20 and newer (10.2)</td></tr>
+<tr><td>nvidia-open, NVIDIA's open kernel modules with its closed OpenGL, Vulkan and CUDA</td><td>glibc only</td><td>RTX 20 (Turing) and newer, full speed, CUDA, DLSS</td></tr>
+</table>
+<p>On the glibc edition:</p>
+<pre>mag install nvidia-open nvidia-utils lib32-nvidia-utils     (nvidia-open-lts with linux-lts)
+doas reboot</pre>
+<p>A kernel of your own, which no package was built for, takes <code>nvidia-open-dkms</code> (and its headers), or the
+modules built by hand against it and put in its <code>extramodules</code>. Check with:</p>
+<pre>lsmod | grep nvidia              nvidia, nvidia_modeset, nvidia_drm, nvidia_uvm
+nvidia-smi                       the card, its driver version, what uses it
+cat /sys/module/nvidia_drm/parameters/modeset     Y</pre>
+<p>Wayland needs <code>modeset</code> on, which recent drivers do by themselves; on older ones add
+<code>nvidia_drm.modeset=1</code> to the kernel command line. For Hyprland, in <code>hyprland.conf</code>:</p>
+<pre>env = LIBVA_DRIVER_NAME,nvidia
+env = __GLX_VENDOR_LIBRARY_NAME,nvidia</pre>
+<p>On a laptop with Intel and NVIDIA (Optimus), the Intel GPU drives the panel and NVIDIA renders when asked:
+<code>prime-run program</code> (<code>nvidia-prime</code>), or in Steam's launch options
+<code>prime-run %command%</code>.</p>
+
+<h2 id="s10-13">10.13 32-bit libraries</h2>
+<p>Steam, Wine and many games are still 32-bit programs, and a 32-bit program needs 32-bit libraries: its own
+<code>libc</code>, <code>libGL</code>, Vulkan driver and the rest, in <code>/usr/lib32</code>. Arch calls the repo
+that has them <b>multilib</b>, Artix <b>lib32</b>; the glibc Chamesle has both in <code>/etc/mag/repos</code>
+(<a href="handbook-mag.html#s4-8">4.8</a>), and their packages start with <code>lib32-</code>:</p>
+<pre>mag search lib32-
+mag install lib32-mesa lib32-vulkan-intel        Intel
+mag install lib32-mesa lib32-vulkan-radeon       AMD
+mag install lib32-nvidia-utils                   NVIDIA's driver</pre>
+<p>The musl edition has no 32-bit libraries next to its 64-bit ones; for 32-bit programs use the glibc edition, or the
+32-bit Chamesle itself on an old machine.</p>
+
+<h2 id="s10-14">10.14 Steam, Proton and NTSYNC</h2>
+<p>Steam is built for glibc and runs on the glibc edition:</p>
+<pre>mag install steam                the 32-bit libraries come with it
+steam</pre>
+<p><b>Proton</b> is Valve's Wine, which runs Windows games: in Steam, Settings, Compatibility, "Enable Steam Play for all
+other titles", then pick a Proton version per game in its Properties. Windows programs outside Steam take
+<code>wine</code> (<code>mag install wine</code>) or <code>umu-launcher</code>.</p>
+<p>Windows programs wait on each other with NT synchronisation objects, which Wine used to fake with a server process
+or with <code>esync</code>/<code>fsync</code>. <b>NTSYNC</b> is a Linux driver, <code>/dev/ntsync</code>, that does
+them in the kernel, exactly as Windows does, which is faster and fixes games that the fakes broke. It needs:</p>
+<ul>
+<li>a kernel with <code>CONFIG_NTSYNC</code> (Linux 6.14 and newer; Chamesle's own kernels have it), and the device:
+<code>doas modprobe ntsync</code> where it is a module, or <code>ntsync</code> in <code>/etc/modules</code> to load it
+at every boot;</li>
+<li>a Wine or Proton built with it: recent Wine releases and GE-Proton have it; the release notes of each say so.</li>
+</ul>
+<pre>ls -l /dev/ntsync                there, and readable and writable by you
+zgrep NTSYNC /proc/config.gz     y or m</pre>
+<p>Wine opens <code>/dev/ntsync</code> by itself when it is there and you may write to it. If it is root's only, a udev
+rule gives it to everyone, as the kernel itself intends: <code>KERNEL=="ntsync", MODE="0666"</code> in
+<code>/etc/udev/rules.d/60-ntsync.rules</code>.</p>
+<p>Other things that help games: <code>gamemode</code> (<code>gamemoderun %command%</code>), <code>mangohud</code>
+for frame rates, and <code>gamescope</code> for a fixed resolution. Anti-cheat that is not made for Proton does not run,
+whatever the distribution.</p>
+<hr>
 <p><a href="handbook-maintaining.html">&larr; Maintaining</a> | <a href="docs.html">Contents</a> | <a href="handbook-files.html">File reference &rarr;</a></p>
 </main>
 
 <hr>
 <div id="foot">
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="docs.html">handbook</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-11-23 $
+$Date: 2026-12-19 $
 </div>
 
 </div>
