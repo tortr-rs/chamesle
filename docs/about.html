@@ -60,7 +60,10 @@ The Rifle Shoots down the GNU<br>
 Unfortunately the GNU herd got so big the rifle doesn't have enough ammo to shoot all of it down.<br>
 We are not fond of BSD either.</li>
 <li><b><a href="https://github.com/tortr-rs/mag">mag</a></b>, the package manager, in one C file with its own inflate, zstd, tar, sha256, RSA and OpenPGP.
-It installs signed binary packages, and builds what no repo has from <a href="handbook-mag.html#s4-6">CRUX, Void and Exherbo</a> source trees.</li>
+It installs signed binary packages, and builds what no repo has from <a href="handbook-mag.html#s4-6">CRUX, Void and Exherbo</a> source trees.
+Since 0.8 it also reads Debian's and Fedora's repos and installs their packages alone, when asked for by name or as a
+<code>.deb</code> or <code>.rpm</code> file, and lists Gentoo, pkgsrc, FreeBSD, DragonFly and OpenBSD, whose recipes and sources
+<code>mag fetch</code> gets. That is 155,000+ packages to install on glibc and 350,000+ to search; ours always come first.</li>
 <li><b>chamesle-bootstrap</b>, which puts the base on a mounted disk with mag, like debootstrap.</li>
 <li><b>chamesle-install</b>, which asks a few questions and installs on a whole disk, and the helpers it runs, which work by hand too: <b>chamesle-disk</b> (partitions, and ZFS, btrfs or ext4), <b>chamesle-boot</b> (limine or GRUB).</li>
 <li><b>musl</b> for the C library, <b>mksh</b> for the login shell, <b>OpenRC</b> for the init,

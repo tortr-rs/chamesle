@@ -53,7 +53,7 @@
 <p>A small Linux distribution, on musl or glibc. It boots to a text login and you build up from there.</p>
 
 <ul class="points">
-<li><b>mag</b> installs binary packages. Nothing gets compiled on your machine.</li>
+<li><b>mag</b> installs binary packages: 155,000+ of them on glibc, and 350,000+ to search with Debian, Fedora, Gentoo, pkgsrc and the BSD ports. Nothing gets compiled on your machine.</li>
 <li><b>rifle</b> is the coreutils: one C file, no GNU.</li>
 <li><b>OpenRC</b> for init, mksh for the shell.</li>
 <li><b>Old and new hardware</b>: a Pentium 4 with 256 MB, a 2023 laptop.</li>
@@ -94,8 +94,8 @@
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td>kernel</td><td>Linux LTS, prebuilt, boots on BIOS and UEFI</td></tr>
 <tr><td>musl</td><td>the C library; or glibc, on Artix, Arch and the AUR, for NVIDIA and Steam (<a href="handbook-about.html#s1-3">1.3</a>)</td></tr>
-<tr><td><a href="https://github.com/tortr-rs/mag">mag</a></td><td>the package manager, binary packages only, one C file. Checks every package against its signature</td></tr>
-<tr><td>rifle</td><td>the coreutils, one C file. 113 tools, more than 1700 test cases against GNU's</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/mag">mag</a></td><td>the package manager, binary packages only, one C file. Checks every package against its signature. Reads apk, pacman, deb and rpm repos, and lists Gentoo, pkgsrc, FreeBSD, DragonFly and OpenBSD</td></tr>
+<tr><td>rifle</td><td>the coreutils, one C file. 151 tools, more than 1700 test cases against GNU's</td></tr>
 <tr><td>mksh</td><td>the login shell</td></tr>
 <tr><td>OpenRC</td><td>the init, every package brings its service, turned on with <code>rc-update add</code></td></tr>
 <tr><td>limine</td><td>the boot loader</td></tr>
@@ -119,7 +119,8 @@ from the <a href="docs.html">handbook</a> (chapter 3). For a 32-bit machine ther
 <a href="https://github.com/tortr-rs/mag">mag</a> and <a href="https://github.com/tortr-rs/rifle">rifle</a>.</dd>
 <dt>Where do the packages come from?</dt>
 <dd>Chamesle's own (the base, mag, rifle) from its repo. Everything else, the kernel included, from a large musl
-binary repo that mag reads as it is. <a href="packages.html">Packages</a> has more.</dd>
+binary repo that mag reads as it is. Since mag 0.8 a Debian or Fedora package installs too, asked for by name, and
+Gentoo, pkgsrc and the BSD ports can be searched. <a href="packages.html">Packages</a> has more.</dd>
 <dt>What license?</dt>
 <dd>Not decided. The packages keep their own licenses.</dd>
 <dt>Why start over?</dt>
