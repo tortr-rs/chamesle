@@ -55,7 +55,7 @@ with them. The old code is still on <a href="https://github.com/tortr-rs/chamesl
 <h2>The new one</h2>
 <p>It starts from the other end: write the small things ourselves and take as little as possible from anyone else.</p>
 <ul>
-<li><b>rifle</b>, the coreutils, from scratch, in one C file. It is tested against GNU's tools: 810 cases pass.<br>
+<li><b>rifle</b>, the coreutils, from scratch, in one C file. It is tested against GNU's tools: 1771 cases pass.<br>
 The Rifle Shoots down the GNU<br>
 Unfortunately the GNU herd got so big the rifle doesn't have enough ammo to shoot all of it down.<br>
 We are not fond of BSD either.</li>
@@ -76,6 +76,18 @@ here compiles anything to install Chamesle, so it goes on old machines as fast a
 <p><b>Keep It Simple Because I'm Stupid.</b> Every part of Chamesle has to be small enough that
 one person can read all of it and fix it alone: one C file a tool, plain text for every setting, no daemon where a
 file does the job. If I can't understand it at 2 AM, it doesn't go in.</p>
+
+<h2 id="ring">The ring</h2>
+<p>The logo is a ring cut in three: red, green and blue. Each colour is a word.</p>
+<ul>
+<li><b style="color: #ff3333">R</b> is <b>Retardless</b>. Not dumbed down: no wizard for every step, no hand-holding
+bloat piled on top. Not masochistic either: nobody here compiles their own browser on a Tuesday night to prove
+something. You get a text login and a handbook, and you build up from there.</li>
+<li><b style="color: #00bf63">G</b> is <b>GNU-less</b>. rifle instead of GNU's coreutils, mksh as the login shell,
+clang to build. The glibc Chamesle is the exception, and its name says so.</li>
+<li><b style="color: #2a2fd4">B</b> is <b>BSD-less</b>. Dropping GNU doesn't mean taking BSD's tools instead. rifle is
+our own.</li>
+</ul>
 
 <h2 id="roadmap">Roadmap</h2>
 <p>Next: more of the base in our own repo, and more machines tested. There are no dates.</p>
