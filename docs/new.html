@@ -43,6 +43,21 @@
 <h2>News</h2>
 <p><i>Newest first. The home page has the latest.</i></p>
 
+<h2 id="r35">December 19, 2026: r35</h2>
+<p><b>rifle 0.4.1.</b> Three new tools: <code>joey</code>, the editor (<code>^S</code> saves, <code>^X</code> quits),
+<code>peek</code>, the pager, and a first <code>ptx</code>. joey is <code>EDITOR</code> and <code>VISUAL</code> and peek is
+<code>PAGER</code> in the base now, so vim and less are off the ISO. peek takes out the colour codes and man's
+overstrike, so <code>git log</code> and man pages read plain. 151 tools, 1771 test cases against GNU's.
+The <a href="handbook-rifle.html#s5-3">handbook</a> has both.</p>
+<p><b>mag 0.7.5.</b> mag sets its umask to 022. Under doas the base's umask of 077 was left in force, and
+the caches the hooks make (fonts, mime) and the repo indexes came out readable by root only.</p>
+<p><b>reach</b> is in the repo indexes, so <code>mag install reach</code> works.</p>
+<p><b>The site.</b> The <a href="about.html#ring">ring</a> on the about page: R is Retardless, G is GNU-less, B is
+BSD-less. The <a href="about.html#mascot">lynx</a> is the mascot, in the same colours: on the about page, in
+<code>fastfetch</code> and at the top of the login message on new installs. The C++ rewrite of mag and rifle is off; they stay C. The <a href="repo/">repo page</a> lists sizes and
+checksums in the right columns again.</p>
+<p>The ISOs are still from r31 until new ones are built. <code>mag upgrade</code> brings an install up to r35.</p>
+
 <h2 id="r34">December 5, 2026: r34</h2>
 <p>Miscellaneous (README rewritten).</p>
 
@@ -280,6 +295,7 @@ Chamesle, and none of it is supported.</p>
 <div id="foot">
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="docs.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
 $Date: 2026-11-21 $
