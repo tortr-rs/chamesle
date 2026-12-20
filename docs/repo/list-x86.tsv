@@ -12022,7 +12022,7 @@ mado-fish-completion	0.3.0-r0	community	2527	Fish completions for mado
 mado-zsh-completion	0.3.0-r0	community	3731	Zsh completions for mado	
 madonctl	3.0.3-r11	community	11732340	CLI client for the Mastodon social network API	
 madonctl-doc	3.0.3-r11	community	4227	CLI client for the Mastodon social network API (documentation)	
-mag	0.8	chamesle	380864	the package manager	
+mag	0.9	chamesle	514770	the package manager, and winchester, the service manager	
 magic-wormhole-rs	0.8.1-r1	community	5198216	Rust implementation of Magic Wormhole, with new features and enhancements	
 magic-wormhole-rs-bash-completion	0.8.1-r1	community	12191	Bash completions for magic-wormhole-rs	
 magic-wormhole-rs-fish-completion	0.8.1-r1	community	19722	Fish completions for magic-wormhole-rs	
@@ -25895,6 +25895,7 @@ wike-lang	3.2.1-r0	community	427439	Languages for package wike
 wimlib	1.14.4-r4	community	468671	Create, extract, and modify Windows Imaging archives	
 wimlib-dev	1.14.4-r4	community	800208	Create, extract, and modify Windows Imaging archives (development files)	wimlib=1.14.4-r4 pkgconfig
 wimlib-doc	1.14.4-r4	community	47152	Create, extract, and modify Windows Imaging archives (documentation)	
+winchester-init	0.9	chamesle	14	winchester (mag) as PID 1: /sbin/init becomes mag	
 windowmaker	0.96.0-r0	community	3575808	Window manager for X emulating the NeXTSTEP user interface	
 windowmaker-dev	0.96.0-r0	community	180224	Window manager for X emulating the NeXTSTEP user interface (development files)	libxmu-dev libxft-dev libxinerama-dev libxrandr-dev libjpeg-turbo-dev tiff-dev libwebp-dev pkgconfig windowmaker=0.96.0-r0
 windowmaker-doc	0.96.0-r0	community	86016	Window manager for X emulating the NeXTSTEP user interface (documentation)	
