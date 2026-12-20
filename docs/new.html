@@ -43,6 +43,24 @@
 <h2>News</h2>
 <p><i>Newest first. The home page has the latest.</i></p>
 
+<h2 id="r36">December 20, 2026: r36</h2>
+<p><b>mag 0.9 is also winchester</b>, Chamesle's PID 1 and service supervisor. Called as <code>winchester</code> or
+<code>svc</code> (or <code>mag svc</code>), it runs OpenRC scripts, runit service directories, dinit service files and
+systemd <code>.service</code> units side by side, and a service of one kind can depend on one of another:
+<code>svc fire</code>, <code>cease</code>, <code>reload</code>, <code>magdump</code> (kill -9 and a cold start),
+<code>chamber</code>, <code>unchamber</code>, <code>status</code>, <code>list</code>, <code>logs</code>.
+<code>winchester --standalone</code> runs it beside OpenRC. OpenRC stays the init: <code>/sbin/init</code> becomes
+winchester only with the <code>winchester-init</code> package, which puts the old init back when it is removed.</p>
+<p><b>The ISO boots from more sticks.</b> It found the live system only when the ISO was written to the whole stick.
+Now it also finds an <code>.iso</code> file on a partition, as Ventoy and a copied file leave it, and it mounts FAT,
+exFAT and NTFS. The boot messages go to the screen, and the Intel graphics firmware is on it.</p>
+<p><b>glibc installs from the ISO work again.</b> The r35 base was built without the repos and keys a glibc install
+starts from, and <code>chamesle-install</code> stopped saying they were needed.</p>
+<p><b>Wireless on the live system.</b> iwd could start before dbus answered and die; it is supervised now, and so it
+is on musl installs that pick it.</p>
+<p><b>rifle 0.6</b> is in the repos: it has a POSIX <code>sh</code>, a <code>make</code> that speaks GNU make's language and a <code>doas</code> of its own.</p>
+<p><b>New ISOs</b>, for x86-64 and 32-bit x86. <code>mag upgrade</code> brings an install up to r36.</p>
+
 <h2 id="r35">December 19, 2026: r35</h2>
 <p><b>rifle 0.4.1.</b> Three new tools: <code>joey</code>, the editor (<code>^S</code> saves, <code>^X</code> quits),
 <code>peek</code>, the pager, and a first <code>ptx</code>. joey is <code>EDITOR</code> and <code>VISUAL</code> and peek is
