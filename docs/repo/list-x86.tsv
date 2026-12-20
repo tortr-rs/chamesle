@@ -22308,7 +22308,7 @@ riemann-c-client-doc	2.2.2-r0	community	2018	A C client library for the Riemann 
 riemann-c-client-libs	2.2.2-r0	community	38328	A C client library for the Riemann monitoring system (libraries)	
 riff	3.7.0-r0	community	907160	Diff wrapper that highlights changed portions of lines	
 riff-doc	3.7.0-r0	community	10085	Diff wrapper that highlights changed portions of lines (documentation)	
-rifle	0.4.1	chamesle	590203	the coreutils, in one program	
+rifle	0.6	chamesle	966413	the coreutils, in one program	
 rime-ls	0.4.3-r3	community	2606056	Language server for Rime input method engine	
 rime-plum	0_git20260508-r0	community	0	Rime configuration manager and input schemas	rime-plum-data=0_git20260508-r0 rime-plum-tools=0_git20260508-r0
 rime-plum-data	0_git20260508-r0	community	87829968	Rime configuration manager and input schemas (input schemas)	librime opencc
