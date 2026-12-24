@@ -1,0 +1,9 @@
+<p>Noel is Chamesle's kernel. It started from the kernel of FreeBSD 15, and most of its code is still FreeBSD's, by the people of the <a href="https://www.freebsd.org/">FreeBSD Project</a>. What Noel adds is mostly about running other systems' programs:</p>
+<table>
+<tr><td><b>FreeBSD</b><td>natively, with its packages
+<tr><td><b>Linux</b><td>FreeBSD's Linux layer
+<tr><td><b>OpenBSD, NetBSD</b><td>bsdpers: their system calls, signals and threads
+<tr><td><b>Windows</b><td>.exe files start by themselves, with a Wine that comes with the kernel
+</table>
+<p>The graphics drivers are Linux's, by way of FreeBSD's drm-kmod: Intel and AMD. NVIDIA's cards use the firmware's screen mode for now.</p>
+<p><a href="https://git.chamesle.org/noel/log.html">The source</a> says where each part came from.</p>

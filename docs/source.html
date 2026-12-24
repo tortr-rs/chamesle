@@ -2,102 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chamesle Source - Chamesle</title>
-<meta name="description" content="Chamesle Source: a Linux kernel that starts straight into vi, and nothing else.">
-<link rel="canonical" href="https://chamesle.org/source.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Chamesle">
-<meta property="og:title" content="Chamesle Source - Chamesle">
-<meta property="og:description" content="Chamesle Source: a Linux kernel that starts straight into vi, and nothing else.">
-<meta property="og:url" content="https://chamesle.org/source.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<meta name="viewport" content="width=device-width">
+<title>Source - Chamesle</title>
+<link rel="stylesheet" href="plain.css">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
-
-<div id="page">
-
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
-<div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
-</div>
-
-<div id="nav">
-<a href="./">Home</a> |
-<a href="download.html">Download</a> |
-<a href="handbook.html">Handbook</a> |
-<a href="packages.html">Packages</a> |
-<a href="new.html">News</a> |
-<a href="board.html">Board</a> |
-<a href="chat.html">Chat</a> |
-<b>Source</b> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
-<a href="about.html">About</a>
-</div>
-
-<main>
-<h2>Chamesle Source</h2>
-<p><i>A side project by the same person who makes Chamesle.</i></p>
-
-<p>The old Chamesle tried to do everything for you. Chamesle Source does nothing for you. It's a kernel and an
-editor, and everything else you write yourself.</p>
-
-<h2>What you get</h2>
-<ul>
-  <li><b>A Linux kernel.</b></li>
-  <li><b>vi, as the first and only program.</b> Not a vi clone: Bill Joy's own ex 1.1 from 1977, the first
-  vi there was, brought over to today's C. It runs as PID 1, where an init system would normally be.</li>
-  <li><b>A C compiler behind it.</b> tcc is built into vi. Save with <code>wq</code> and what you wrote is
-  compiled and run. If it doesn't compile, you stay in vi and see the errors.</li>
-  <li><b>A libc in one file.</b> <code>c.h</code>, about 800 lines, our own. It's all the C library there is.</li>
-</ul>
-<p>That's it. There's no init, no shell, no <code>ls</code>, no <code>cp</code>, no network tools.</p>
-
-<h2>What you make</h2>
-<p>The first thing you write is a shell, because there isn't one. Then the commands you're used to: listing
-files, copying them, mounting a disk. Then a way to install the system onto that disk, so it survives a restart.
-Then <code>wget</code>, so the computer can download something, and <code>tar</code>, so it can unpack what it
-downloaded. With those two you can fetch a real compiler, gcc, and from there build bigger things.</p>
-<p>Every program on the system is one you typed in, in a 1977 editor, on top of a libc that fits on a few pages.</p>
-
-<h2>fbttywm</h2>
-<p>ttywm was the window manager of the old Chamesle's TTY flavor: the console,
-with floating windows on top. fbttywm is the same idea without Xorg underneath. It draws straight to the screen
-and reads the keyboard and mouse itself, and every window is one of its own terminals.</p>
-<p>It ships with Chamesle Source, but only as source code. To get windows you need gcc, so first you need
-<code>wget</code> and <code>tar</code>, and before those a shell and the basic commands. You have to earn it.</p>
-
-<h2>Why</h2>
-<p>A normal distro hides work. Chamesle Source hides none of it. Knowing every layer from the kernel up helps when you build the real system.</p>
-<p>It also answers a question people sometimes ask about small distros: is this just someone else's system with a
-new wallpaper? Chamesle Source has nothing of anyone else's in it except the kernel, the compiler and a 1977
-editor.</p>
-
-<h2>Try it</h2>
-<p>The code is on <a href="https://github.com/tortr-rs/chamesle-source">GitHub</a>. It runs in QEMU with one
-script.</p>
-
-<h2>Should I use it?</h2>
-<p>No. Nobody should use it for anything real. It's a side project for fun and for learning. If you want a
-computer that works, <a href="about.html">read about Chamesle</a>.</p>
-</main>
-
+<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> Source</h1>
+<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
 <hr>
-<div id="foot">
-Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
-Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
-<a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
-</div>
-
-</div>
-
-<script src="edit.js"></script>
+<p>Everything is open source, on <a href="https://git.chamesle.org/">git.chamesle.org</a> and GitHub:</p>
+<table>
+<tr><td><a href="https://github.com/tortr-rs/noel">noel</a><td>the kernel, and the scripts that make the release
+<tr><td><a href="https://github.com/tortr-rs/c">c</a><td>the C library
+<tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a><td>the shell and the tools
+<tr><td><a href="https://github.com/tortr-rs/mag">mag</a><td>the package manager and winchester
+</table>
+<p>Chamesle would not exist without the work of others: FreeBSD (the kernel Noel started from, hardware tools, libraries and the packages), Wine, the Linux graphics drivers, X.Org and Xfce.</p>
+<p>Chamesle is free. If you want to help, there is a <a href="https://ko-fi.com/L6N725GI1V">Ko-fi page</a>, and reports of what works on your computer help just as much.</p>
 </body>
 </html>

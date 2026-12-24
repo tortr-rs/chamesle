@@ -1,0 +1,21 @@
+<p>Chamesle is a free, complete operating system for PCs. It has its own kernel, <a href="noel.html">Noel</a>, its own C library, its own tools and its own package manager, and it comes with the Xfce desktop.</p>
+
+<p><b>Chamesle 1.0</b> is out. <a href="download.html">Download it</a>, write it to a USB stick, and try it without touching your disk.</p>
+
+<p><a href="img/desktop-1.0.png"><img src="img/desktop-1.0.png" width="640" height="360" alt="The Xfce desktop on Chamesle 1.0"></a></p>
+
+<h2>What is in it</h2>
+<ul>
+<li><b>Noel</b>, the kernel. It started from FreeBSD's, and also runs programs built for Linux, OpenBSD, NetBSD and Windows (64-bit, by its own Wine).
+<li><b>mag</b>, the package manager. It installs FreeBSD's packages with their dependencies, Arch's and Alpine's in a place of their own, and <code>.deb</code> and <code>.rpm</code> files.
+<li><b>winchester</b>, the first process and the service manager, inside mag.
+<li><b>rifle</b>, the shell and the everyday tools: one C file, no GNU.
+<li><b>c.h</b>, the C library. The desktop runs on it.
+</ul>
+
+<h2>News</h2>
+<dl>
+<dt>@DATE@
+<dd>Chamesle 1.0. The first release on Noel, and the first with a desktop.
+</dl>
+<p><a href="new.html">Older news</a>, from when Chamesle was a Linux distribution.</p>

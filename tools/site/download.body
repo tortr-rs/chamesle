@@ -1,0 +1,20 @@
+<table>
+<tr><td><b>File</b><td><a href="@URL@">@FILE@</a>
+<tr><td><b>Size</b><td>@SIZE@, @RAW@ once unpacked
+<tr><td><b>For</b><td>64-bit PCs, UEFI or BIOS
+</table>
+
+<h2>What you need</h2>
+<ul>
+<li>a USB stick of 8 GB or more. Everything on it is erased
+<li>2 GB of memory, 4 GB to be comfortable
+<li>to install: a disk of 12 GB or more, all of it. Chamesle 1.0 does not share a disk with another system
+</ul>
+
+<h2>Write it to a stick</h2>
+<p>On <b>Windows or a Mac</b>, <a href="https://etcher.balena.io/">balenaEtcher</a> writes the file as it is, without unpacking it.</p>
+<p>On <b>Linux</b>, find the stick's name with <code>lsblk</code>, then:</p>
+<pre>xz -dc @FILE@ | sudo dd of=/dev/sdX bs=4M status=progress</pre>
+<p>On <b>FreeBSD or Chamesle</b>, it is in <code>gpart show</code>:</p>
+<pre>xz -dc @FILE@ | doas dd of=/dev/daX bs=1m</pre>
+<p>Then start the computer from the stick. With UEFI, turn Secure Boot off first. <a href="install.html">Installing</a> says the rest.</p>
