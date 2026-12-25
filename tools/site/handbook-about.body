@@ -19,7 +19,8 @@ installer. It starts as a text login with almost nothing running, and everything
 
 <h3 id="s1-2">1.2 Where the packages come from</h3>
 <p>FreeBSD's repository is the main one: its packages run on Noel as they are, and Chamesle's C library answers for
-FreeBSD's. Linux programs come from Arch and Alpine, each into a directory of its own under <code>/compat</code>.
+FreeBSD's. Programs from Arch, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly go into a directory
+of their own under <code>/compat</code>.
 <a href="handbook-mag.html#s4-4">4.4</a> has the whole list.</p>
 
 <h3 id="s1-3">1.3 It used to be Linux</h3>
@@ -31,10 +32,10 @@ mag and the idea, and replaces the rest. There is no upgrade from one to the oth
 <tr><td>C library</td><td>musl or glibc</td><td>its own</td></tr>
 <tr><td><code>/bin/sh</code></td><td>busybox</td><td>rifle</td></tr>
 <tr><td>init</td><td>OpenRC</td><td>winchester</td></tr>
-<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's and Alpine's in <code>/compat</code></td></tr>
+<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's, Alpine's, Gentoo's and the other BSDs' in <code>/compat</code></td></tr>
 <tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS</td></tr>
 <tr><td>boot loader</td><td>limine or GRUB</td><td>FreeBSD's loader</td></tr>
-<tr><td>32-bit PCs</td><td>yes</td><td>no</td></tr>
+<tr><td>32-bit PCs</td><td>yes</td><td>not in this release</td></tr>
 </table>
 
 <h3 id="s1-4">1.4 The layout of the system</h3>

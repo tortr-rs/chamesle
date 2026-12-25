@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noel - Chamesle</title>
-<meta name="description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD and Windows programs.">
+<meta name="description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD, DragonFly and Windows programs.">
 <link rel="canonical" href="https://chamesle.org/noel.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Noel - Chamesle">
-<meta property="og:description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD and Windows programs.">
+<meta property="og:description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD, DragonFly and Windows programs.">
 <meta property="og:url" content="https://chamesle.org/noel.html">
 <link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
@@ -46,9 +46,8 @@ and a few things no other kernel has.</p>
 <tr><th>system</th><th>how</th></tr>
 <tr><td>FreeBSD</td><td>natively, with its packages</td></tr>
 <tr><td>Linux</td><td>FreeBSD's Linux layer; their libraries come from Arch or Alpine, in <code>/compat</code></td></tr>
-<tr><td>OpenBSD, NetBSD</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
-known by the note in its ELF file. Programs that are not static need that system's libraries in <code>/compat/openbsd</code> or
-<code>/compat/netbsd</code>. <code>pledge</code> and <code>unveil</code> say yes and enforce nothing</td></tr>
+<tr><td>OpenBSD, NetBSD, DragonFly</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
+known by the note in its ELF file. Their libraries come from their own packages, in <code>/compat</code>. <code>pledge</code> and <code>unveil</code> say yes and enforce nothing</td></tr>
 <tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, with a Wine that comes with the kernel. 64-bit</td></tr>
 </table>
 

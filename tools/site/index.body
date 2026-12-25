@@ -24,10 +24,10 @@ manager, a whole desktop, or none of it.</p>
 
 <table class="grid">
 <tr><th>part</th><th>what it is</th></tr>
-<tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's and Windows' through a layer for each</td></tr>
+<tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's, DragonFly's and Windows' through a layer for each</td></tr>
 <tr><td><a href="handbook-userland.html#libc">c.h</a></td><td>the C library, and the dynamic linker. FreeBSD's packages run on it</td></tr>
 <tr><td><a href="handbook-rifle.html">rifle</a></td><td>the shell and more than 150 tools, one C file, no GNU</td></tr>
-<tr><td><a href="handbook-mag.html">mag</a></td><td>the package manager, one C file. FreeBSD's packages, Arch's and Alpine's in a place of their own, .deb and .rpm files</td></tr>
+<tr><td><a href="handbook-mag.html">mag</a></td><td>the package manager, one C file. packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
 <tr><td><a href="handbook-base.html">winchester</a></td><td>the init and service manager, inside mag. It reads dinit, OpenRC, runit and systemd services</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's Korn shell</td></tr>
 <tr><td>hardware tools</td><td>FreeBSD's: ifconfig, gpart, wpa_supplicant and the like</td></tr>
@@ -60,14 +60,14 @@ whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 o
 
 <dl>
 <dt>Is it Linux?</dt>
-<dd>Not any more. Until r36 it was. Linux programs still run, from Arch's and Alpine's packages.</dd>
+<dd>Not any more. Until r36 it was. Linux programs still run, from Arch's, Alpine's and Gentoo's packages.</dd>
 <dt>Is it FreeBSD?</dt>
 <dd>The kernel started there and most of its code still is FreeBSD's, and so are the hardware tools and the packages.
 The C library, the shell, the tools, the init, the package manager and the installer are not.</dd>
 <dt>Can I keep Windows, or my other system, on the same disk?</dt>
 <dd>Not with the installer: it takes a whole disk. By hand you can (<a href="handbook-installing.html#s3-9">3.9</a>).</dd>
 <dt>Is there a 32-bit one?</dt>
-<dd>Not of Chamesle 1.</dd>
+<dd>Not in this release. Noel has a 32-bit kernel already, and the rest is to come.</dd>
 <dt>Where is the code?</dt>
 <dd>On <a href="source.html">git.chamesle.org and GitHub</a>.</dd>
 </dl>

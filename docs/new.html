@@ -41,7 +41,7 @@
 <h2 id="1">2026-12-25: Chamesle 1</h2>
 <p><b>Chamesle is not a Linux distribution any more.</b> It is a system of its own, on a kernel called
 <a href="noel.html">Noel</a> that started from FreeBSD's. rifle and mag came along. Most of the rest is new.</p>
-<p><b>Noel</b> runs FreeBSD's programs natively, and has a layer for Linux's, one for OpenBSD's and NetBSD's, and Wine for
+<p><b>Noel</b> runs FreeBSD's programs natively, and has a layer for Linux's, one for OpenBSD's, NetBSD's and DragonFly's, and Wine for
 64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>why FILE</code> says which user and which
 processes made a file, and <code>faraday on</code> cuts every network.</p>
 <p><b>The C library is Chamesle's own</b>, <code>c.h</code>, now as a shared library too, with its own dynamic linker.
@@ -49,12 +49,12 @@ FreeBSD's packages run on it.</p>
 <p><b>winchester is the init</b>, with <code>svc</code> to talk to it. OpenRC is gone. It still reads OpenRC's scripts, and
 dinit's, runit's and systemd's.</p>
 <p><b>rifle is <code>/bin/sh</code></b>, and <code>make</code>, and <code>doas</code>.</p>
-<p><b>mag</b> installs FreeBSD's packages with their dependencies, Arch's and Alpine's each in a place of its own in
+<p><b>mag</b> installs FreeBSD's packages with their dependencies, and Arch's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's each in a place of its own in
 <code>/compat</code>, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
 copied, and a package of 31,000 small files went from minutes to about seven seconds.</p>
 <p><b>One image, live and installer.</b> It starts from a stick on UEFI and BIOS and installs in a few minutes, without a
 network. The result is a text login. <a href="desktop.html">A desktop</a> is up to you.</p>
-<p><b>What went away:</b> the 32-bit and glibc editions, and the choice of ZFS, btrfs or ext4 in the installer: it is UFS
+<p><b>Not in this release:</b> the 32-bit edition, which will come back. <b>Gone:</b> the glibc edition, and the choice of ZFS, btrfs or ext4 in the installer: it is UFS
 now. There is no upgrade from r36.</p>
 <p><b>The handbook</b> is rewritten for all of this, and the site has its old look back.</p>
 

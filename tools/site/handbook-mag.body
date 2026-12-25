@@ -1,4 +1,4 @@
-<!-- Handbook|mag|mag, the package manager: commands, repositories, Linux families, .deb and .rpm files, port trees. -->
+<!-- Handbook|mag|mag, the package manager: commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees. -->
 <h2>4. mag</h2>
 <p>mag installs packages, takes them off again, and knows which file came from which. It is one C file with its own gzip,
 zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP; for https it runs <code>curl</code>. The same program under another name
@@ -18,7 +18,7 @@ mag owns PATH            the package a file came from
 mag deps PKG             what it needs; rdeps PKG for what needs it
 mag fetch PKG...         only download
 mag build PKG...         build from a port tree (4.8)
-mag run NAME PROGRAM     run a program inside a Linux family (4.5)
+mag run NAME PROGRAM     run a program inside another system's root (4.5)
 mag svc ...              winchester, the service manager; svc for short</pre>
 <p>What changes the system needs <code>doas</code>. It lists what it is going to do and asks.</p>
 <table class="grid">
@@ -48,44 +48,46 @@ What a package wants to tell you is printed with <code>::</code> in front.</p>
 <tr><td>what is installed</td><td><code>/var/lib/mag/NAME/</code>: its version, files, dependencies and scripts</td></tr>
 <tr><td>the package lists</td><td><code>/var/cache/mag/ports/</code></td></tr>
 <tr><td>downloaded packages</td><td><code>/var/cache/mag/pkg/</code></td></tr>
-<tr><td>a Linux family's</td><td>the same paths under <code>/compat/NAME/</code></td></tr>
+<tr><td>another system's</td><td>the same paths under <code>/compat/NAME/</code></td></tr>
 </table>
 
 <h3 id="s4-4">4.4 Repositories</h3>
-<p>A new system has these:</p>
+<p>FreeBSD's packages go into the system itself. Every other system has a root of its own in <code>/compat</code>, with
+its own libraries, and you put its name in front of the package's:</p>
 <table class="grid">
-<tr><th>file</th><th>line</th><th>what mag does with it</th></tr>
-<tr><td rowspan="5"><code>/etc/mag/repos</code></td><td><code>freebsd</code>, twice: the packages, and the kernel modules</td><td>installs, with dependencies</td></tr>
-<tr><td><code>pkgsrc</code>, NetBSD's</td><td>search, info, fetch</td></tr>
-<tr><td><code>openbsd</code></td><td>search, info, fetch</td></tr>
-<tr><td><code>dragonfly</code></td><td>search, info, fetch</td></tr>
-<tr><td><code>gentoo</code></td><td>search, info, fetch</td></tr>
-<tr><td><code>/compat/arch/etc/mag/repos</code></td><td><code>pacman</code> core, extra and multilib, and the <code>aur</code></td><td>installs in <code>/compat/arch</code></td></tr>
-<tr><td rowspan="2"><code>/compat/alpine/etc/mag/repos</code></td><td>Alpine's main and community</td><td>installs in <code>/compat/alpine</code></td></tr>
-<tr><td><code>crux</code>, <code>void</code> and <code>exherbo</code> port trees</td><td>builds in <code>/compat/alpine</code></td></tr>
+<tr><th>write</th><th>from</th><th>in</th></tr>
+<tr><td><code>mag install NAME</code></td><td>FreeBSD: its packages and kernel modules</td><td><code>/</code></td></tr>
+<tr><td><code>arch:NAME</code></td><td>Arch Linux, and the AUR</td><td><code>/compat/arch</code></td></tr>
+<tr><td><code>alpine:NAME</code></td><td>Alpine Linux, and the CRUX, Void and Exherbo port trees</td><td><code>/compat/alpine</code></td></tr>
+<tr><td><code>gentoo:NAME</code></td><td>Gentoo's binary packages</td><td><code>/compat/gentoo</code></td></tr>
+<tr><td><code>openbsd:NAME</code></td><td>OpenBSD 8.0's packages</td><td><code>/compat/openbsd</code></td></tr>
+<tr><td><code>netbsd:NAME</code> or <code>pkgsrc:NAME</code></td><td>pkgsrc, built for NetBSD 11</td><td><code>/compat/netbsd</code></td></tr>
+<tr><td><code>dragonfly:NAME</code></td><td>DragonFly 6.4's DPorts</td><td><code>/compat/dragonfly</code></td></tr>
 </table>
-<p>That is a lot of lists, and the first <code>doas mag update</code> takes about five minutes. Put a <code>#</code> in
-front of the lines you do not want: with only the two <code>freebsd</code> lines it takes a fraction of that.</p>
+<p>The lists are in <code>/etc/mag/repos</code> and in <code>/compat/NAME/etc/mag/repos</code>, one repository a line. That
+is a lot of lists, and the first <code>doas mag update</code> takes some minutes. Put a <code>#</code> in front of what you
+do not want, or remove that directory in <code>/compat</code>.</p>
 <p>FreeBSD's repository comes in two speeds. <code>quarterly</code>, the default, changes every three months and gets
-fixes in between. For newer versions change it to <code>latest</code> in the first line, then
-<code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
-<p>Each FreeBSD package is checked against its sum in the list. Arch's and Alpine's lists and packages are checked
-against the keys their families come with.</p>
+fixes in between. For newer versions change it to <code>latest</code> in the first line of
+<code>/etc/mag/repos</code>, then <code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
+<p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Arch's and Alpine's against their
+keys. OpenBSD's, NetBSD's and Gentoo's are not checked yet: they are as good as the https they came over.</p>
 
-<h3 id="s4-5">4.5 Linux programs: arch: and alpine:</h3>
-<p>A Linux program needs Linux libraries, and Arch's and Alpine's do not mix with each other or with the system's. So
-each family is a root of its own in <code>/compat</code>, which mag keeps along with the system. Put its name in
-front:</p>
+<h3 id="s4-5">4.5 Programs from other systems</h3>
 <pre>doas mag install arch:htop
-doas mag install alpine:bat
-mag run arch bash                a program inside, as you, with your files</pre>
-<p>A program from a family gets a launcher in <code>/usr/local/bin</code> and starts by its name, unless something of that
-name is there already; then use <code>mag run</code>. <code>/home</code> and <code>/tmp</code> are the same inside. The
-service <code>mag-mounts</code> mounts them at boot. <code>mag update</code>, <code>upgrade</code>, <code>search</code> and
-<code>list</code> go through every family.</p>
-<p>The rule of thumb: FreeBSD's package first; Arch's when there is none, or when it is a closed program made for glibc;
-Alpine's when you want it small.</p>
-<p>Any other <code>/compat/NAME</code> with an <code>etc/mag/repos</code> in it is a family too.</p>
+doas mag install openbsd:jq
+doas mag install gentoo:figlet
+mag run netbsd sh                a program inside, as you, with your files</pre>
+<p>A program from another system gets a launcher in <code>/usr/local/bin</code> and starts by its name, unless something of
+that name is there already; then use <code>mag run</code>. <code>/home</code> and <code>/tmp</code> are the same inside.
+The service <code>mag-mounts</code> sets that up at boot. <code>mag update</code>, <code>upgrade</code>,
+<code>search</code> and <code>list</code> go through all of them.</p>
+<p>The first package from one of the BSDs brings that system's own libraries and tools along: about 45 MB for NetBSD,
+260 MB for DragonFly and 560 MB for OpenBSD, which is mostly the kernel it does not use. They are only fetched once.</p>
+<p>The rule of thumb: FreeBSD's package first. Arch's when there is none, or when it is a closed program made for glibc.
+The others when they have what you want, or because you can.</p>
+<p>What does not work yet: scripts inside OpenBSD's, NetBSD's, Gentoo's and DragonFly's packages are not run, so a daemon
+that wants a user of its own needs that made by hand.</p>
 
 <h3 id="s4-6">4.6 The AUR</h3>
 <p><code>aur https://aur.archlinux.org</code> in the Arch family's repos is the AUR. A package from it is built on your
@@ -113,15 +115,16 @@ Alpine family.</p>
 <code>MAKEFLAGS</code>. CRUX's ports are signed. Void's have a sum for each source. Exherbo's have neither, so they are as
 good as the connection they came over.</p>
 
-<h3 id="s4-9">4.9 The other BSDs and Gentoo</h3>
-<p>pkgsrc, OpenBSD, DragonFly and Gentoo are there to look things up. Their packages show in <code>search</code> and
-<code>info</code> with their system's name, and do not install:</p>
-<pre>mag info pkgsrc:figlet
-mag fetch gentoo:figlet          the ebuild and its sources
-mag fetch openbsd:figlet         the package itself</pre>
-<p><code>fetch</code> puts recipes in <code>/var/cache/mag/recipes/</code> and sources in
-<code>/var/cache/mag/distfiles/</code>, checked against the recipe's sums. A recipe is a good start for building
-something by hand.</p>
+<h3 id="s4-9">4.9 Flavors, slots and recipes</h3>
+<p>OpenBSD builds some packages in several flavors. The name is written as <code>pkg_add</code> does, with two dashes:
+<code>openbsd:vim--no_x11</code>. Gentoo has some in several versions at once, the slot at the end:
+<code>gentoo:python-3.13</code>.</p>
+<p>A line in <code>/etc/mag/repos</code> for one of these systems, in place of <code>/compat</code>, only lists it there.
+<code>mag fetch</code> then gets the recipe and its sources, a good start for building something by hand:</p>
+<pre>gentoo https://distfiles.gentoo.org/snapshots/gentoo-latest.tar.xz
+pkgsrc https://cdn.netbsd.org/pub/pkgsrc/packages/NetBSD/x86_64/11.0/All</pre>
+<p>Recipes go to <code>/var/cache/mag/recipes/</code> and sources to <code>/var/cache/mag/distfiles/</code>, checked
+against the recipe's sums.</p>
 
 <h3 id="s4-10">4.10 Which repository wins</h3>
 <ul>
