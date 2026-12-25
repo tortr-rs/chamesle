@@ -1,0 +1,147 @@
+<!-- Handbook|mag|mag, the package manager: commands, repositories, Linux families, .deb and .rpm files, port trees. -->
+<h2>4. mag</h2>
+<p>mag installs packages, takes them off again, and knows which file came from which. It is one C file with its own gzip,
+zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP; for https it runs <code>curl</code>. The same program under another name
+is the init (<a href="handbook-base.html">chapter 6</a>).</p>
+
+<h3 id="s4-1">4.1 The commands</h3>
+<pre>mag update               get the package lists
+mag search WORD          names and descriptions
+mag info PKG             version, size, description, and whether it is installed
+mag install PKG...       install, with what they need
+mag remove PKG...        take packages off
+mag upgrade              install what the repositories have newer
+mag autoremove           take off what was only a dependency and is not needed now
+mag list                 what is installed
+mag files PKG            the files a package has
+mag owns PATH            the package a file came from
+mag deps PKG             what it needs; rdeps PKG for what needs it
+mag fetch PKG...         only download
+mag build PKG...         build from a port tree (4.8)
+mag run NAME PROGRAM     run a program inside a Linux family (4.5)
+mag svc ...              winchester, the service manager; svc for short</pre>
+<p>What changes the system needs <code>doas</code>. It lists what it is going to do and asks.</p>
+<table class="grid">
+<tr><th>option</th><th>what</th></tr>
+<tr><td><code>-n</code></td><td>say what would happen, and do nothing</td></tr>
+<tr><td><code>-y</code></td><td>do not ask</td></tr>
+<tr><td><code>-f</code></td><td>go on when files clash or something still needs the package</td></tr>
+</table>
+
+<h3 id="s4-2">4.2 Installing and removing</h3>
+<pre>doas mag update
+doas mag install vim
+doas mag remove vim
+doas mag autoremove</pre>
+<p>Before mag puts anything in place it checks each file against what other packages own, and stops if two want the same
+one. Files are moved in with a rename, so a running program is never half written. A file in an <code>etc</code> directory
+that you changed stays, and the new one is put next to it as <code>NAME.new</code>.</p>
+<p>A FreeBSD package's scripts run, and its triggers after the last package: the font cache, the icon cache and the like.
+What a package wants to tell you is printed with <code>::</code> in front.</p>
+
+<h3 id="s4-3">4.3 Where it keeps things</h3>
+<table class="grid">
+<tr><th>what</th><th>where</th></tr>
+<tr><td>the repositories</td><td><code>/etc/mag/repos</code>, one a line</td></tr>
+<tr><td>keys</td><td><code>/etc/mag/keys</code></td></tr>
+<tr><td>which builds to get</td><td><code>/etc/mag/arch</code></td></tr>
+<tr><td>what is installed</td><td><code>/var/lib/mag/NAME/</code>: its version, files, dependencies and scripts</td></tr>
+<tr><td>the package lists</td><td><code>/var/cache/mag/ports/</code></td></tr>
+<tr><td>downloaded packages</td><td><code>/var/cache/mag/pkg/</code></td></tr>
+<tr><td>a Linux family's</td><td>the same paths under <code>/compat/NAME/</code></td></tr>
+</table>
+
+<h3 id="s4-4">4.4 Repositories</h3>
+<p>A new system has these:</p>
+<table class="grid">
+<tr><th>file</th><th>line</th><th>what mag does with it</th></tr>
+<tr><td rowspan="5"><code>/etc/mag/repos</code></td><td><code>freebsd</code>, twice: the packages, and the kernel modules</td><td>installs, with dependencies</td></tr>
+<tr><td><code>pkgsrc</code>, NetBSD's</td><td>search, info, fetch</td></tr>
+<tr><td><code>openbsd</code></td><td>search, info, fetch</td></tr>
+<tr><td><code>dragonfly</code></td><td>search, info, fetch</td></tr>
+<tr><td><code>gentoo</code></td><td>search, info, fetch</td></tr>
+<tr><td><code>/compat/arch/etc/mag/repos</code></td><td><code>pacman</code> core, extra and multilib, and the <code>aur</code></td><td>installs in <code>/compat/arch</code></td></tr>
+<tr><td rowspan="2"><code>/compat/alpine/etc/mag/repos</code></td><td>Alpine's main and community</td><td>installs in <code>/compat/alpine</code></td></tr>
+<tr><td><code>crux</code>, <code>void</code> and <code>exherbo</code> port trees</td><td>builds in <code>/compat/alpine</code></td></tr>
+</table>
+<p>That is a lot of lists, and the first <code>doas mag update</code> takes about five minutes. Put a <code>#</code> in
+front of the lines you do not want: with only the two <code>freebsd</code> lines it takes a fraction of that.</p>
+<p>FreeBSD's repository comes in two speeds. <code>quarterly</code>, the default, changes every three months and gets
+fixes in between. For newer versions change it to <code>latest</code> in the first line, then
+<code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
+<p>Each FreeBSD package is checked against its sum in the list. Arch's and Alpine's lists and packages are checked
+against the keys their families come with.</p>
+
+<h3 id="s4-5">4.5 Linux programs: arch: and alpine:</h3>
+<p>A Linux program needs Linux libraries, and Arch's and Alpine's do not mix with each other or with the system's. So
+each family is a root of its own in <code>/compat</code>, which mag keeps along with the system. Put its name in
+front:</p>
+<pre>doas mag install arch:htop
+doas mag install alpine:bat
+mag run arch bash                a program inside, as you, with your files</pre>
+<p>A program from a family gets a launcher in <code>/usr/local/bin</code> and starts by its name, unless something of that
+name is there already; then use <code>mag run</code>. <code>/home</code> and <code>/tmp</code> are the same inside. The
+service <code>mag-mounts</code> mounts them at boot. <code>mag update</code>, <code>upgrade</code>, <code>search</code> and
+<code>list</code> go through every family.</p>
+<p>The rule of thumb: FreeBSD's package first; Arch's when there is none, or when it is a closed program made for glibc;
+Alpine's when you want it small.</p>
+<p>Any other <code>/compat/NAME</code> with an <code>etc/mag/repos</code> in it is a family too.</p>
+
+<h3 id="s4-6">4.6 The AUR</h3>
+<p><code>aur https://aur.archlinux.org</code> in the Arch family's repos is the AUR. A package from it is built on your
+machine, by <code>makepkg</code> as nobody, with what it needs to build from Arch's own repositories:</p>
+<pre>doas mag install arch:NAME</pre>
+<p>Anyone can put a recipe in the AUR. Read it first; mag keeps it in
+<code>/compat/arch/var/cache/mag/aur/NAME/</code>.</p>
+
+<h3 id="s4-7">4.7 .deb and .rpm files</h3>
+<pre>doas mag install ./program.deb
+doas mag install ./program.rpm</pre>
+<p>The file is installed alone. What it needs is named the way Debian or Fedora names it, so mag tells you and leaves it
+to you, and its scripts do not run. It works best for programs that bring their own libraries. Whole repositories work as
+well, with a line such as</p>
+<pre>deb https://deb.debian.org/debian trixie main
+rpm https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/os</pre>
+<p>and then <code>mag install deb:NAME</code> or <code>rpm:NAME</code>. A deb repository needs its keyring in the keys
+directory.</p>
+
+<h3 id="s4-8">4.8 Port trees: CRUX, Void and Exherbo</h3>
+<p>These are recipes and not packages: <code>mag build</code> compiles them. They are for Linux, so they are lines in the
+Alpine family.</p>
+<pre>doas mag build alpine:NAME</pre>
+<p>The flags go in <code>etc/mag/build.conf</code> of the family, as <code>CFLAGS</code>, <code>CXXFLAGS</code> and
+<code>MAKEFLAGS</code>. CRUX's ports are signed. Void's have a sum for each source. Exherbo's have neither, so they are as
+good as the connection they came over.</p>
+
+<h3 id="s4-9">4.9 The other BSDs and Gentoo</h3>
+<p>pkgsrc, OpenBSD, DragonFly and Gentoo are there to look things up. Their packages show in <code>search</code> and
+<code>info</code> with their system's name, and do not install:</p>
+<pre>mag info pkgsrc:figlet
+mag fetch gentoo:figlet          the ebuild and its sources
+mag fetch openbsd:figlet         the package itself</pre>
+<p><code>fetch</code> puts recipes in <code>/var/cache/mag/recipes/</code> and sources in
+<code>/var/cache/mag/distfiles/</code>, checked against the recipe's sums. A recipe is a good start for building
+something by hand.</p>
+
+<h3 id="s4-10">4.10 Which repository wins</h3>
+<ul>
+<li>A package with the name you asked for beats one that only provides it.</li>
+<li>Without a family in front, a name means the system's own: FreeBSD's.</li>
+<li>In the Arch family the first repository in the file wins, as in pacman; in Alpine's the newest version does, as in
+apk.</li>
+<li>Something already built beats a port tree. <code>mag build</code> takes the tree.</li>
+</ul>
+
+<h3 id="s4-11">4.11 One mag at a time</h3>
+<p>mag takes no lock. Commands that only read can run next to anything. Two that change the system must not run at once:
+nothing stops them, and they would write the same files. If one was interrupted, run the same command again; files it
+had already put in place are "in the way", so it may need <code>-f</code>.</p>
+
+<h3 id="s4-12">4.12 Settings from the environment</h3>
+<table class="grid">
+<tr><th>variable</th><th>what it does</th></tr>
+<tr><td><code>MAG_ROOT=/mnt</code></td><td>work on another root</td></tr>
+<tr><td><code>MAG_ARCH=aarch64</code></td><td>which builds to get, in place of <code>/etc/mag/arch</code></td></tr>
+<tr><td><code>MAG_FETCH="curl -fsSL -o"</code></td><td>the download command; it gets a file and an address</td></tr>
+<tr><td><code>MAG_YES=1</code></td><td>the same as <code>-y</code></td></tr>
+</table>

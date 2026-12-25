@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>News - Chamesle</title>
-<meta name="description" content="News about Chamesle, newest first, and the history of the old releases.">
+<meta name="description" content="What changed in Chamesle, newest first.">
 <link rel="canonical" href="https://chamesle.org/new.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="News - Chamesle">
-<meta property="og:description" content="News about Chamesle, newest first, and the history of the old releases.">
+<meta property="og:description" content="What changed in Chamesle, newest first.">
 <meta property="og:url" content="https://chamesle.org/new.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,14 +31,32 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
 <h2>News</h2>
 <p><i>Newest first. The home page has the latest.</i></p>
+
+<h2 id="1">2026-12-25: Chamesle 1</h2>
+<p><b>Chamesle is not a Linux distribution any more.</b> It is a system of its own, on a kernel called
+<a href="noel.html">Noel</a> that started from FreeBSD's. rifle and mag came along. Most of the rest is new.</p>
+<p><b>Noel</b> runs FreeBSD's programs natively, and has a layer for Linux's, one for OpenBSD's and NetBSD's, and Wine for
+64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>why FILE</code> says which user and which
+processes made a file, and <code>faraday on</code> cuts every network.</p>
+<p><b>The C library is Chamesle's own</b>, <code>c.h</code>, now as a shared library too, with its own dynamic linker.
+FreeBSD's packages run on it.</p>
+<p><b>winchester is the init</b>, with <code>svc</code> to talk to it. OpenRC is gone. It still reads OpenRC's scripts, and
+dinit's, runit's and systemd's.</p>
+<p><b>rifle is <code>/bin/sh</code></b>, and <code>make</code>, and <code>doas</code>.</p>
+<p><b>mag</b> installs FreeBSD's packages with their dependencies, Arch's and Alpine's each in a place of its own in
+<code>/compat</code>, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
+copied, and a package of 31,000 small files went from minutes to about seven seconds.</p>
+<p><b>One image, live and installer.</b> It starts from a stick on UEFI and BIOS and installs in a few minutes, without a
+network. The result is a text login. <a href="desktop.html">A desktop</a> is up to you.</p>
+<p><b>What went away:</b> the 32-bit and glibc editions, and the choice of ZFS, btrfs or ext4 in the installer: it is UFS
+now. There is no upgrade from r36.</p>
+<p><b>The handbook</b> is rewritten for all of this, and the site has its old look back.</p>
 
 <h2 id="r36">December 20, 2026: r36</h2>
 <p><b>mag 0.9 is also winchester</b>, Chamesle's PID 1 and service supervisor. Called as <code>winchester</code> or
@@ -316,13 +331,14 @@ Chamesle, and none of it is supported.</p>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>
 
+</body>
+</html>
 <script src="edit.js"></script>
 </body>
 </html>

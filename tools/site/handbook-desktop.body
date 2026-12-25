@@ -1,0 +1,139 @@
+<!-- Handbook|The desktop|Graphics on Chamesle: the driver, X, window managers, whole desktops, fonts, Wayland, Windows programs. -->
+<h2>10. The desktop</h2>
+<p>The short version is <a href="desktop.html">A desktop</a>. This chapter says what the parts are.</p>
+
+<h3 id="s10-1">10.1 How graphics work</h3>
+<p>Before any driver loads, the screen is a plain framebuffer that the firmware set up: one size, no acceleration. The
+graphics driver takes it over, sets the panel's own mode, and gives programs the graphics card through
+<code>/dev/dri</code>. On top of that sits one of these:</p>
+<table class="grid">
+<tr><th>layer</th><th>what it is</th></tr>
+<tr><td>the console</td><td>text, drawn by the kernel</td></tr>
+<tr><td>X</td><td>one server, Xorg, owns the screen. Programs are its clients, and the window manager is just another client that places windows</td></tr>
+<tr><td>Wayland</td><td>the compositor is the server and the window manager in one</td></tr>
+</table>
+
+<h3 id="s10-2">10.2 The driver</h3>
+<pre>doas mag install gpu-firmware-kmod
+doas svc enable gpu
+doas svc start gpu
+ls /dev/dri                  card0 and renderD128 when it worked</pre>
+<table class="grid">
+<tr><th>graphics</th><th>driver</th></tr>
+<tr><td>Intel</td><td><code>i915kms</code></td></tr>
+<tr><td>AMD, from about 2012 on</td><td><code>amdgpu</code></td></tr>
+<tr><td>older AMD and ATI</td><td><code>radeonkms</code></td></tr>
+<tr><td>NVIDIA, and virtual machines</td><td>none: X uses the firmware's mode through <code>scfb</code>, without acceleration</td></tr>
+</table>
+<p>The service looks at the hardware and picks. On a laptop with Intel and NVIDIA, Intel drives the screen.</p>
+
+<h3 id="s10-3">10.3 X and a window manager</h3>
+<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu
+doas mag install windowmaker sterm
+echo 'exec wmaker' &gt; ~/.xinitrc
+startx</pre>
+<table class="grid">
+<tr><th>package</th><th>for</th></tr>
+<tr><td>xorg-minimal</td><td>X itself, with the driver that uses the kernel's</td></tr>
+<tr><td>xf86-input-libinput</td><td>keyboard, mouse and touchpad</td></tr>
+<tr><td>xf86-video-scfb</td><td>the firmware's screen mode, when there is no driver</td></tr>
+<tr><td>xinit</td><td><code>startx</code></td></tr>
+<tr><td>dejavu</td><td>a font. Without one, programs show empty boxes</td></tr>
+<tr><td>sterm</td><td>suckless' terminal. Its FreeBSD package is called sterm; <code>st</code> is something else</td></tr>
+</table>
+<p>Any window manager goes the same way, and only the last line of <code>~/.xinitrc</code> changes:</p>
+<table class="grid">
+<tr><th>package</th><th>line</th><th>what it is like</th></tr>
+<tr><td>windowmaker</td><td><code>exec wmaker</code></td><td>NeXTSTEP: a dock, a clip, the menu on the right button</td></tr>
+<tr><td>dwm, dmenu</td><td><code>exec dwm</code></td><td>tiling, a few thousand lines of C, set up by editing them</td></tr>
+<tr><td>i3</td><td><code>exec i3</code></td><td>tiling, with a settings file</td></tr>
+<tr><td>openbox</td><td><code>exec openbox</code></td><td>floating windows, small</td></tr>
+<tr><td>twm</td><td><code>exec twm</code></td><td>the one from 1987</td></tr>
+</table>
+<p>Lines before the <code>exec</code> run first, which is the place for a wallpaper (<code>feh --bg-fill
+picture.jpg</code>), a compositor (<code>picom &amp;</code>) or notifications (<code>dunst &amp;</code>). To start X whenever you
+log in on the first console, at the end of <code>~/.profile</code>:</p>
+<pre>[ "$(tty)" = /dev/ttyv0 ] &amp;&amp; exec startx</pre>
+
+<h3 id="s10-4">10.4 dwm's keys</h3>
+<table class="grid">
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>Alt+Shift+Enter</td><td>a terminal</td></tr>
+<tr><td>Alt+p</td><td>dmenu, to start a program</td></tr>
+<tr><td>Alt+j, Alt+k</td><td>the next, the previous window</td></tr>
+<tr><td>Alt+Enter</td><td>make it the main one</td></tr>
+<tr><td>Alt+1 to 9, Alt+Shift+1 to 9</td><td>go to a tag, send the window there</td></tr>
+<tr><td>Alt+Shift+c</td><td>close it</td></tr>
+<tr><td>Alt+Shift+q</td><td>quit dwm, and X with it</td></tr>
+</table>
+<p>To change them, build it: <code>mag install git llvm19 pkgconf libX11 libXft libXinerama</code>, get dwm from
+<code>git.suckless.org</code>, edit <code>config.h</code>, set the X paths in <code>config.mk</code> to
+<code>/usr/local</code>, then <code>make</code>.</p>
+
+<h3 id="s10-5">10.5 A whole desktop</h3>
+<table class="grid">
+<tr><th>desktop</th><th>packages</th><th>without a login screen</th></tr>
+<tr><td>Xfce</td><td><code>xfce</code></td><td><code>exec startxfce4</code></td></tr>
+<tr><td>KDE Plasma</td><td><code>kde</code></td><td><code>exec startplasma-x11</code></td></tr>
+<tr><td>MATE</td><td><code>mate</code></td><td><code>exec mate-session</code></td></tr>
+</table>
+<p>They need D-Bus: <code>doas mag install dbus</code> and <code>doas svc enable dbus</code>, then a restart or
+<code>doas svc start dbus</code>. Xfce is the one we use to try things.</p>
+<p>For a login screen, <code>mag install lightdm lightdm-gtk-greeter</code> and <code>svc enable lightdm</code>. It starts
+<code>gpu</code> and <code>dbus</code> by itself.</p>
+
+<h3 id="s10-6">10.6 The keyboard</h3>
+<p>The installer wrote your layout to <code>/usr/local/etc/X11/xorg.conf.d/00-keyboard.conf</code>. For this session only,
+<code>mag install setxkbmap</code> and <code>setxkbmap fr</code>.</p>
+
+<h3 id="s10-7">10.7 The screen</h3>
+<pre>doas mag install xrandr
+xrandr                                   the outputs and their modes
+xrandr --output HDMI-1 --auto --right-of eDP-1
+xrandr --output eDP-1 --brightness 0.8   darker, by colour</pre>
+
+<h3 id="s10-8">10.8 Fonts</h3>
+<pre>doas mag install dejavu noto-basic noto-emoji
+fc-list | grep -i mono                   what there is
+fc-match monospace                       what "monospace" means now</pre>
+<p>Your own <code>.ttf</code> and <code>.otf</code> files go in <code>~/.local/share/fonts</code>, then
+<code>fc-cache -f</code>.</p>
+
+<h3 id="s10-9">10.9 Wayland</h3>
+<p>sway, Hyprland and others are packages. A compositor needs <code>seatd</code> to open the screen and the keyboard,
+and that needs a service file (<a href="handbook-base.html#s6-3">6.3</a>), <code>/etc/dinit.d/seatd</code>:</p>
+<pre>type = process
+command = /usr/local/bin/seatd -g video
+after = gpu
+restart = true</pre>
+<pre>doas mag install sway foot seatd
+doas svc start seatd
+doas svc enable seatd
+export XDG_RUNTIME_DIR=/tmp/run-$(id -u)
+mkdir -p -m 700 $XDG_RUNTIME_DIR
+sway</pre>
+<p>We use X, so this has had little testing. Tell us how it goes.</p>
+
+<h3 id="s10-10">10.10 Programs</h3>
+<pre>doas mag install firefox                 or firefox-esr, chromium
+doas mag install mpv                     films and music
+doas mag install libreoffice gimp</pre>
+<p>If there is no FreeBSD package, look in the Linux families: <code>mag search NAME</code> shows all of them.</p>
+
+<h3 id="s10-11">10.11 Windows programs</h3>
+<pre>./program.exe</pre>
+<p>The kernel starts it with its own Wine, 64-bit programs only. The first one makes <code>~/.wine</code>, which takes a
+moment. A <code>.msi</code> goes through it as well: <code>/boot/noel/wine/bin/wine msiexec /i setup.msi</code>.</p>
+
+<h3 id="s10-12">10.12 When it fails</h3>
+<p>X writes <code>/var/log/Xorg.0.log</code>, or <code>~/.local/share/xorg/Xorg.0.log</code>; the lines with
+<code>(EE)</code> are the errors.</p>
+<table class="grid">
+<tr><th>what you see</th><th>why, and what to do</th></tr>
+<tr><td>no screens found</td><td><code>gpu</code> did not run: <code>svc status gpu</code>, <code>ls /dev/dri</code></td></tr>
+<tr><td>permission denied on <code>/dev/dri/card0</code></td><td>you are not in <code>video</code>: <code>doas pw groupmod video -m YOU</code>, log in again</td></tr>
+<tr><td>no keyboard or mouse</td><td><code>xf86-input-libinput</code> is missing</td></tr>
+<tr><td>X starts and ends at once</td><td><code>~/.xinitrc</code> is missing, or names something that is not installed</td></tr>
+<tr><td>boxes in place of letters</td><td>no font: <code>dejavu</code></td></tr>
+<tr><td>a black screen when the driver loads</td><td>start once with <code>chamesle.safe_graphics=YES</code> (<a href="desktop.html">how</a>)</td></tr>
+</table>

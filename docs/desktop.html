@@ -2,23 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A desktop - Chamesle</title>
-<link rel="stylesheet" href="plain.css">
+<meta name="description" content="How to put a desktop or a window manager on Chamesle.">
+<link rel="canonical" href="https://chamesle.org/desktop.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="A desktop - Chamesle">
+<meta property="og:description" content="How to put a desktop or a window manager on Chamesle.">
+<meta property="og:url" content="https://chamesle.org/desktop.html">
+<link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>
-<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> A desktop</h1>
-<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
-<hr>
-<p>Chamesle does not choose a desktop for you. This is how to get Xfce with a login screen; another desktop goes the same way with its own packages.</p>
+
+<div id="page">
+
+<div id="top">
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>A desktop</h2>
+<p><i>Chamesle does not choose one for you. This is the short way to Xfce with a login screen, and to a plain window
+manager. <a href="handbook-desktop.html">Chapter 10</a> explains the parts.</i></p>
 
 <h2>1. The graphics driver</h2>
 <pre>doas mag install gpu-firmware-kmod
-doas svc enable gpu</pre>
-<p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. With anything else, X uses the screen mode the firmware set.</p>
+doas svc enable gpu
+doas svc start gpu</pre>
+<p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. With anything else, X uses the
+screen mode the firmware set.</p>
 
-<h2>2. The desktop</h2>
+<h2>2. Xfce, with a login screen</h2>
 <pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb \
     dejavu noto-basic dbus xfce lightdm lightdm-gtk-greeter
 doas svc enable lightdm
@@ -26,18 +54,38 @@ doas reboot</pre>
 <p>Log in, and Xfce starts.</p>
 
 <h2>Without a login screen</h2>
-<p>Leave out <code>lightdm</code>, and start X yourself after logging in:</p>
+<p>Leave out the two <code>lightdm</code> packages, and start X yourself after logging in:</p>
 <pre>doas mag install xinit
-echo 'exec startxfce4' > ~/.xinitrc
+echo 'exec startxfce4' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A window manager</h2>
 <p>The same, with less:</p>
-<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu i3 dmenu xterm
-echo 'exec i3' > ~/.xinitrc
+<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu dwm dmenu sterm
+echo 'exec dwm' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A browser</h2>
 <pre>doas mag install firefox</pre>
+
+<h2>If the screen goes black</h2>
+<p>In the Chamesle menu press 3 for the loader prompt, and type</p>
+<pre>set chamesle.safe_graphics=YES
+boot</pre>
+<p>X then uses the firmware's own screen mode for that one start.</p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="#" id="edit-link">Edit text</a><br>
+Chamesle 1, 2026-12-25
+</div>
+
+</div>
+
+<script src="edit.js"></script>
 </body>
 </html>

@@ -2,23 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Source - Chamesle</title>
-<link rel="stylesheet" href="plain.css">
+<meta name="description" content="Where Chamesle's code is, whose code it stands on, and Chamesle Source, the side project.">
+<link rel="canonical" href="https://chamesle.org/source.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Source - Chamesle">
+<meta property="og:description" content="Where Chamesle's code is, whose code it stands on, and Chamesle Source, the side project.">
+<meta property="og:url" content="https://chamesle.org/source.html">
+<link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>
-<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> Source</h1>
-<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
-<hr>
-<p>Everything is open source, on <a href="https://git.chamesle.org/">git.chamesle.org</a> and GitHub:</p>
-<table>
-<tr><td><a href="https://github.com/tortr-rs/noel">noel</a><td>the kernel, and the scripts that make the release
-<tr><td><a href="https://github.com/tortr-rs/c">c</a><td>the C library
-<tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a><td>the shell and the tools
-<tr><td><a href="https://github.com/tortr-rs/mag">mag</a><td>the package manager and winchester
+
+<div id="page">
+
+<div id="top">
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<a href="handbook.html">Handbook</a> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<b>Source</b> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>The code</h2>
+<p>All of it is on <a href="https://git.chamesle.org/">git.chamesle.org</a> and GitHub:</p>
+<table class="grid">
+<tr><th>repository</th><th>what it is</th></tr>
+<tr><td><a href="https://github.com/tortr-rs/noel">noel</a></td><td>the kernel, the installer, and the scripts that make the release</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/c">c</a></td><td>the C library</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a></td><td>the shell and the tools</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/mag">mag</a></td><td>the package manager and winchester</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/chamesle">chamesle</a></td><td>this site, and the Linux Chamesle's packages</td></tr>
 </table>
-<p>Chamesle would not exist without the work of others: FreeBSD (the kernel Noel started from, hardware tools, libraries and the packages), Wine, the Linux graphics drivers, and the Linux and BSD distributions whose packages mag reads.</p>
-<p>Chamesle is free. If you want to help, there is a <a href="https://ko-fi.com/L6N725GI1V">Ko-fi page</a>, and reports of what works on your computer help just as much.</p>
+<p><a href="handbook-iso.html#s8-3">8.3</a> says how the image is made from them.</p>
+
+<h2>Whose work it stands on</h2>
+<table class="grid">
+<tr><th>from</th><th>what</th></tr>
+<tr><td><a href="https://www.freebsd.org/">FreeBSD</a></td><td>the kernel Noel started from, the loader, the hardware tools, libraries, and the packages</td></tr>
+<tr><td><a href="https://www.openbsd.org/">OpenBSD</a></td><td>oksh, ssh, pf</td></tr>
+<tr><td><a href="https://www.winehq.org/">Wine</a></td><td>Windows programs</td></tr>
+<tr><td>Linux</td><td>the graphics drivers, by way of FreeBSD's drm-kmod</td></tr>
+<tr><td>Arch, Alpine and the others</td><td>the packages mag reads</td></tr>
+</table>
+
+<h2 id="chamesle-source">Chamesle Source</h2>
+<p><i>A side project by the same person who makes Chamesle.</i></p>
+
+<p>The old Chamesle tried to do everything for you. Chamesle Source does nothing for you. It's a kernel and an
+editor, and everything else you write yourself.</p>
+
+<h3>What you get</h3>
+<ul>
+  <li><b>A Linux kernel.</b></li>
+  <li><b>vi, as the first and only program.</b> Not a vi clone: Bill Joy's own ex 1.1 from 1977, the first
+  vi there was, brought over to today's C. It runs as PID 1, where an init system would normally be.</li>
+  <li><b>A C compiler behind it.</b> tcc is built into vi. Save with <code>wq</code> and what you wrote is
+  compiled and run. If it doesn't compile, you stay in vi and see the errors.</li>
+  <li><b>A libc in one file.</b> <code>c.h</code>, about 800 lines, our own. It's all the C library there is.</li>
+</ul>
+<p>That's it. There's no init, no shell, no <code>ls</code>, no <code>cp</code>, no network tools.</p>
+
+<h3>What you make</h3>
+<p>The first thing you write is a shell, because there isn't one. Then the commands you're used to: listing
+files, copying them, mounting a disk. Then a way to install the system onto that disk, so it survives a restart.
+Then <code>wget</code>, so the computer can download something, and <code>tar</code>, so it can unpack what it
+downloaded. With those two you can fetch a real compiler, gcc, and from there build bigger things.</p>
+<p>Every program on the system is one you typed in, in a 1977 editor, on top of a libc that fits on a few pages.</p>
+
+<h3>fbttywm</h3>
+<p>ttywm was the window manager of the old Chamesle's TTY flavor: the console,
+with floating windows on top. fbttywm is the same idea without Xorg underneath. It draws straight to the screen
+and reads the keyboard and mouse itself, and every window is one of its own terminals.</p>
+<p>It ships with Chamesle Source, but only as source code. To get windows you need gcc, so first you need
+<code>wget</code> and <code>tar</code>, and before those a shell and the basic commands. You have to earn it.</p>
+
+<h3>Why</h3>
+<p>A normal distro hides work. Chamesle Source hides none of it. Knowing every layer from the kernel up helps when you build the real system.</p>
+<p>It also answers a question people sometimes ask about small distros: is this just someone else's system with a
+new wallpaper? Chamesle Source has nothing of anyone else's in it except the kernel, the compiler and a 1977
+editor.</p>
+
+<h3>Try it</h3>
+<p>The code is on <a href="https://github.com/tortr-rs/chamesle-source">GitHub</a>. It runs in QEMU with one
+script.</p>
+
+<h3>Should I use it?</h3>
+<p>No. Nobody should use it for anything real. It's a side project for fun and for learning. If you want a
+computer that works, <a href="about.html">read about Chamesle</a>.</p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="#" id="edit-link">Edit text</a><br>
+Chamesle 1, 2026-12-25
+</div>
+
+</div>
+
+<script src="edit.js"></script>
 </body>
 </html>

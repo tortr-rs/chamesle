@@ -1,0 +1,103 @@
+<!-- Handbook|Troubleshooting|Where to look when something breaks on Chamesle, and what the usual causes are. -->
+<h2>Troubleshooting</h2>
+<p><i>Where to look when something breaks, and what the usual causes are.</i></p>
+<p>Contents: <a href="#look">How to look</a> | <a href="#dmesg">dmesg</a> | <a href="#noboot">It does not start</a> |
+<a href="#password">A forgotten password</a> | <a href="#nonet">No network</a> | <a href="#denied">Permission denied</a> |
+<a href="#mag">mag</a> | <a href="#crash">A program crashes</a> | <a href="#graphics">No graphics</a> |
+<a href="#nosound">No sound</a> | <a href="#help">Asking for help</a></p>
+
+<h2 id="look">How to look</h2>
+<p>Almost every failure on Unix says why, somewhere. In order:</p>
+<ol>
+<li>Read the message itself, all of it. "No such file or directory", "Permission denied" and "not found" each mean one
+precise thing.</li>
+<li>Read the log: <code>svc logs NAME</code> for a service, <code>dmesg</code> for the kernel and drivers,
+<code>/var/log/Xorg.0.log</code> for X, <code>/var/log/chamesle-install.log</code> for the install.</li>
+<li>Change one thing at a time, and undo it if it did not help.</li>
+</ol>
+<p><code>echo $?</code> right after a command gives its exit status. 126 means it could not be run, 127 that the shell did
+not find it, 128 plus a number that a signal ended it: 137 is KILL, 139 a crash.</p>
+
+<h2 id="dmesg">dmesg, the kernel's log</h2>
+<pre>dmesg | peek
+dmesg | tail -30             plug the device in, then look
+dmesg | grep -iE 'error|fail|firmware'</pre>
+<table class="grid">
+<tr><th>in dmesg</th><th>it means</th></tr>
+<tr><td><code>could not load firmware image</code></td><td>the driver is there, its firmware is not (<a href="handbook-kernel.html#s7-3">7.3</a>)</td></tr>
+<tr><td><code>CAM status: ... Error</code>, <code>READ ... error</code></td><td>the disk, the cable or the stick is failing. Back up now</td></tr>
+<tr><td><code>was killed: failed to reclaim memory</code></td><td>memory ran out, and the kernel ended the biggest program</td></tr>
+<tr><td><code>pid N (NAME) ... exited on signal 11</code></td><td>the program crashed</td></tr>
+<tr><td><code>not implemented</code> with <code>linux:</code> in front</td><td>a Linux program asked for something the Linux layer does not have; often harmless</td></tr>
+</table>
+<p><code>pciconf -lv</code> lists the devices. One whose line starts with <code>none</code> has no driver.</p>
+
+<h2 id="noboot">It does not start</h2>
+<table class="grid">
+<tr><th>where it stops</th><th>what failed</th><th>what to do</th></tr>
+<tr><td>the firmware says there is no boot device</td><td>wrong boot order, Secure Boot on, or no loader</td><td>the boot order; Secure Boot off; <a href="handbook-install.html#rescue">put the loader back</a></td></tr>
+<tr><td>the menu, then "can't load kernel"</td><td><code>/boot/noel</code> is damaged</td><td>choose another kernel in the menu, or repair from the stick</td></tr>
+<tr><td><code>mountroot&gt;</code></td><td>the root file system is not where <code>vfs.root.mountfrom</code> says</td><td><code>?</code> lists the disks; type <code>ufs:/dev/nda0p4</code> with yours, then fix <code>/boot/loader.conf</code></td></tr>
+<tr><td>a black screen after the kernel's messages</td><td>the graphics driver</td><td>3 in the menu, <code>set chamesle.safe_graphics=YES</code>, <code>boot</code></td></tr>
+<tr><td>a service hangs or fails</td><td>that service</td><td>2 in the menu for a root shell, then <code>svc disable</code> or the file in <code>/etc/dinit.d</code></td></tr>
+<tr><td>the login refuses the password</td><td>another keyboard layout, or a wrong password</td><td>type it as the login name to see it; below</td></tr>
+</table>
+
+<h2 id="password">A forgotten password</h2>
+<p>Start in single user mode (2 in the menu). At the root shell:</p>
+<pre>mount -u -o rw /
+passwd alice
+sync
+reboot</pre>
+<p>If that does not work out, do it from the <a href="handbook-install.html#rescue">stick</a>. Anyone at the keyboard can do
+the same, which is how it is on any computer without an encrypted disk.</p>
+
+<h2 id="nonet">No network</h2>
+<pre>ifconfig                     is the interface there? (no: driver or firmware)
+ifconfig wlan0               "associated"? (no: password, or out of reach)
+netstat -rn | grep default   is there a way out? (no: DHCP; doas svc restart net)
+ping -c 3 1.1.1.1            does it work? (no: the router)
+ping -c 3 chamesle.org       names? (no: /etc/resolv.conf)
+faraday status               on? then doas faraday off</pre>
+<p>Go down the list and stop at the first "no".</p>
+
+<h2 id="denied">Permission denied</h2>
+<table class="grid">
+<tr><th>when</th><th>why</th><th>fix</th></tr>
+<tr><td>running a script</td><td>no execute bit</td><td><code>chmod +x script</code>, or <code>sh script</code></td></tr>
+<tr><td>writing in <code>/etc</code>, <code>/usr</code></td><td>root's files</td><td><code>doas</code></td></tr>
+<tr><td><code>/dev/dri/card0</code></td><td>not in <code>video</code></td><td><code>doas pw groupmod video -m alice</code>, log in again</td></tr>
+<tr><td>mounting a stick</td><td>not in <code>operator</code>, or the directory is not yours</td><td>the same with <code>operator</code>; mount in your home</td></tr>
+<tr><td>doas says no</td><td>not in <code>wheel</code></td><td>someone who is: <code>doas pw groupmod wheel -m alice</code></td></tr>
+</table>
+<p>A program "not found" although the file is there is a Linux program whose libraries are missing: install it through its
+family, <code>mag install arch:NAME</code>.</p>
+
+<h2 id="mag">mag</h2>
+<p><a href="handbook-maintaining.html#s9-6">9.6</a> has its messages. If it was interrupted, run the same command
+again, with <code>-f</code> if it says files are in the way. If the first update takes too long, take repositories out
+(<a href="handbook-mag.html#s4-4">4.4</a>).</p>
+
+<h2 id="crash">A program crashes</h2>
+<p>Chamesle's C library is new, so a package can hit something it does not have. It stops and names the function. Start it
+from a terminal to see that, or with</p>
+<pre>LD_CHAMESLE_DEBUG=1 program 2&gt;&amp;1 | tail</pre>
+<p>Please send us the line. Until it is fixed, the same program from <code>arch:</code> is often a way around.</p>
+
+<h2 id="graphics">No graphics</h2>
+<p><a href="handbook-desktop.html#s10-12">10.12</a> has the usual ones. In general: <code>svc status gpu</code>, then
+<code>ls /dev/dri</code>, then <code>kldstat | grep kms</code>, then the <code>(EE)</code> lines in X's log.</p>
+
+<h2 id="nosound">No sound</h2>
+<pre>cat /dev/sndstat             is there a device? (no: kldload snd_driver)
+mixer                        is the volume up, and not muted?
+sysctl hw.snd.default_unit   is it the right one?</pre>
+<p>Laptops have a mute key that the hardware remembers, whatever <code>mixer</code> says. Newer laptops whose sound sits
+behind Intel's or AMD's audio processor may have no driver yet; USB headphones work on all of them.</p>
+
+<h2 id="help">Asking for help</h2>
+<p>Say what you did, what you expected and what happened, with the exact message. Add the output of</p>
+<pre>cat /etc/chamesle-version
+uname -v
+dmesg | tail -50</pre>
+<p>and the computer's model. Ask on the <a href="board.html">board</a> or in the <a href="chat.html">chat</a>.</p>

@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rifle - Chamesle</title>
-<meta name="description" content="rifle is the coreutils of Chamesle on x86_64 in one C file, rifle.c, on c.h, a one-file libc. It has no GNU code in it and no">
+<meta name="description" content="rifle: the shell and more than 150 tools in one C file, joey the editor and peek the pager.">
 <link rel="canonical" href="https://chamesle.org/handbook-rifle.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="rifle - Chamesle">
-<meta property="og:description" content="rifle is the coreutils of Chamesle on x86_64 in one C file, rifle.c, on c.h, a one-file libc. It has no GNU code in it and no">
+<meta property="og:description" content="rifle: the shell and more than 150 tools in one C file, joey the editor and peek the pager.">
 <meta property="og:url" content="https://chamesle.org/handbook-rifle.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,80 +31,97 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="handbook-mag.html">&larr; mag</a> | <a href="docs.html">Contents</a> | <a href="handbook-base.html">The base system &rarr;</a></p>
 <h2>5. rifle</h2>
-<h2 id="s5-1">5.1 What it is</h2>
-<p>rifle is the coreutils of Chamesle on x86_64 in one C file, <code>rifle.c</code>, on <code>c.h</code>, a one-file libc. It has no GNU code in it and no libc under it. It sorts and compares by bytes, always; there are no locales.</p>
-<p>There is one program. <code>cat</code>, <code>ls</code>, <code>cp</code> and the other commands are links to it, and it runs whichever name it was called by. You type <code>cat</code>, not <code>rifle cat</code>.</p>
-<h2 id="s5-2">5.2 The tools</h2>
-<pre>[ arch b2sum base32 base64 basename basenc cal cat chcon chgrp chmod chown chroot chvt cksum clear cmp comm cp
-csplit cttyhack cut date dd deallocvt df diff dir dircolors dirname dos2unix du echo egrep eject env expand
-expr factor false fgrep find flock fmt fold free grep groups hd head hexdump hostid hostname id install joey
-join kill killall link ln logname ls md5sum mesg mkdir mkfifo mknod mktemp mountpoint mv nice nl nohup nologin
-nproc numfmt od paste pathchk peek pgrep pidof pinky pkill pmap pr printenv printf ptx pwd pwdx readlink
-realpath reset rev rm rmdir runcon sed seq setsid sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf
-sleep sort split stat stdbuf strings stty sum sync tac tail tee test timeout touch tr tree true truncate tsort
-tty uname unexpand uniq unix2dos unlink uptime users usleep uudecode uuencode uuidgen vdir watch wc which who
-whoami xargs xxd yes</pre>
-<p>151 of them, by what they do:</p>
-<table>
+<h3 id="s5-1">5.1 What it is</h3>
+<p>rifle is Chamesle's shell and everyday tools in one C file, <code>rifle.c</code>, on <code>c.h</code>. There is no GNU
+code in it, and the program needs no library to run. <code>cat</code>, <code>ls</code>, <code>sh</code> and the others are
+links to it, and it acts by the name it was called with. You type <code>cat</code>, not <code>rifle cat</code>.</p>
+<p>It sorts and compares by bytes, always; there are no locales. Options follow POSIX and GNU, so what you know from Linux
+works: <code>ls --color</code>, <code>sed -i</code>, <code>grep -r</code>, <code>sort -h</code>.</p>
+
+<h3 id="s5-2">5.2 The tools</h3>
+<table class="grid">
 <tr><th>group</th><th>tools</th></tr>
-<tr><td>files and directories</td><td><code>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</code></td></tr>
-<tr><td>permissions and owners</td><td><code>chmod chown chgrp chcon runcon</code></td></tr>
-<tr><td>looking at files</td><td><code>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</code></td></tr>
-<tr><td>text</td><td><code>cut paste join comm sort uniq tr fold fmt pr expand unexpand split csplit shuf tsort tee rev numfmt ptx dos2unix unix2dos</code></td></tr>
-<tr><td>searching</td><td><code>grep egrep fgrep sed find xargs which</code></td></tr>
-<tr><td>checksums and encodings</td><td><code>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum base32 base64 basenc uuencode uudecode uuidgen</code> (up to 64 bits)</td></tr>
-<tr><td>names and paths</td><td><code>basename dirname pwd readlink realpath pathchk</code></td></tr>
-<tr><td>scripts</td><td><code>echo printf printenv env test [ expr seq true false yes sleep usleep nice nohup timeout chroot setsid stdbuf watch</code></td></tr>
-<tr><td>processes</td><td><code>kill killall pkill pgrep pidof pmap pwdx</code></td></tr>
-<tr><td>system and users</td><td><code>arch uname hostname hostid id groups whoami logname users who pinky mesg uptime free date cal nproc nologin eject</code></td></tr>
-<tr><td>the terminal</td><td><code>tty stty clear reset chvt deallocvt cttyhack dircolors</code></td></tr>
-<tr><td>editing and paging</td><td><code>joey peek</code></td></tr>
-<tr><td>numbers</td><td><code>factor</code> (up to 64 bits)</td></tr>
+<tr><td>files and directories</td><td>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</td></tr>
+<tr><td>permissions and owners</td><td>chmod chown chgrp chcon runcon</td></tr>
+<tr><td>looking at files</td><td>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</td></tr>
+<tr><td>text</td><td>cut paste join comm sort uniq tr fold fmt pr expand unexpand split csplit shuf tsort tee rev numfmt ptx dos2unix unix2dos</td></tr>
+<tr><td>searching</td><td>grep egrep fgrep sed find xargs which</td></tr>
+<tr><td>checksums and encodings</td><td>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum base32 base64 basenc uuencode uudecode uuidgen</td></tr>
+<tr><td>names and paths</td><td>basename dirname pwd readlink realpath pathchk</td></tr>
+<tr><td>scripts</td><td>sh echo printf printenv env test [ expr seq true false yes sleep usleep nice nohup timeout chroot setsid stdbuf watch</td></tr>
+<tr><td>processes</td><td>kill killall pkill pgrep pidof pmap pwdx</td></tr>
+<tr><td>system and users</td><td>arch uname hostname hostid id groups whoami logname users who pinky mesg uptime free date cal nproc nologin eject</td></tr>
+<tr><td>the terminal</td><td>tty stty clear reset chvt deallocvt cttyhack dircolors</td></tr>
+<tr><td>editing and paging</td><td>joey peek</td></tr>
+<tr><td>building</td><td>make gmake</td></tr>
+<tr><td>root</td><td>doas</td></tr>
+<tr><td>Noel's own</td><td>net why faraday</td></tr>
+<tr><td>numbers</td><td>factor (up to 64 bits)</td></tr>
 </table>
-<p><code>ptx</code> is a first version: it makes one line per word, not GNU's layout yet. <code>grep</code>, <code>sed</code>, <code>find</code> and <code>xargs</code> are compared against GNU grep, sed and findutils, the rest against GNU coreutils.</p>
-<h2 id="s5-3">5.3 joey, the editor</h2>
-<p><code>joey</code> is the editor in rifle, and <code>EDITOR</code> and <code>VISUAL</code> in the base, so <code>git commit</code>, <code>crontab -e</code> and <code>doas -e</code> open it.</p>
-<pre>joey FILE                      edit FILE, a new one if it is not there</pre>
-<table>
+<pre>rifle --list                 every name it knows
+ls -l /usr/bin/ls            a link to rifle</pre>
+<p><code>ps</code>, <code>top</code>, <code>awk</code>, <code>tar</code>, <code>less</code> and <code>vi</code> are
+FreeBSD's, so their options are the BSD ones: <code>ps aux</code>, not <code>ps -ef</code>. <code>ptx</code> is a first
+version and does not have GNU's layout.</p>
+
+<h3 id="s5-3">5.3 sh, the shell</h3>
+<p><code>/bin/sh</code> is rifle: a POSIX shell, and what every script that starts with <code>#!/bin/sh</code> runs on. It has the
+whole POSIX language, and <code>local</code>, <code>-o pipefail</code> and <code>;&amp;</code> on top. It has no arrays and no
+<code>[[ ]]</code>; for those there is <code>oksh</code>, which you log in to, or <code>mag install bash</code>.</p>
+<pre>sh -n script                 check a script without running it
+sh -x script                 show each command as it runs
+sh -i                        use it by hand: history, Tab, jobs</pre>
+
+<h3 id="s5-4">5.4 joey, the editor</h3>
+<pre>joey FILE</pre>
+<table class="grid">
 <tr><th>key</th><th>what it does</th></tr>
-<tr><td>arrows</td><td>move the cursor; up and down go to the start of the line before or after</td></tr>
-<tr><td>Enter</td><td>a new line</td></tr>
-<tr><td>Backspace</td><td>delete the character before the cursor</td></tr>
-<tr><td><code>^S</code></td><td>save</td></tr>
-<tr><td><code>^X</code></td><td>quit, without asking: save first</td></tr>
+<tr><td>arrows</td><td>move</td></tr>
+<tr><td>Enter, Backspace</td><td>new line, delete back</td></tr>
+<tr><td>^S</td><td>save</td></tr>
+<tr><td>^X</td><td>quit, <b>without asking</b>: save first</td></tr>
 </table>
-<p>It is small on purpose, and it shows. It types plain ASCII only: Tab, and letters outside ASCII, do nothing. It does not scroll, so a file longer than the screen runs off the bottom. For more, install <code>vim</code> or <code>nano</code> with mag and set <code>EDITOR</code>.</p>
-<h2 id="s5-4">5.4 peek, the pager</h2>
-<p><code>peek</code> shows files, or what is piped to it, a screen at a time. It is <code>PAGER</code> in the base, in place of <code>less</code>, so <code>man</code> and <code>git log</code> go through it.</p>
-<table>
+<p>It is small on purpose, and it shows: plain ASCII only, and it does not scroll, so a file longer than the screen runs
+off the bottom. <code>vi</code> is in the base for real work, and <code>vim</code>, <code>nano</code>, <code>mg</code> and
+the rest are packages.</p>
+
+<h3 id="s5-5">5.5 peek, the pager</h3>
+<table class="grid">
 <tr><th>key</th><th>what it does</th></tr>
-<tr><td><code>j</code> <code>k</code>, Enter, the arrows</td><td>a line down, up</td></tr>
-<tr><td>Space or <code>f</code>, <code>b</code>, Page Down and Up</td><td>a screen down, up</td></tr>
-<tr><td><code>g</code> <code>G</code></td><td>the top, the end</td></tr>
-<tr><td><code>/</code> <code>n</code></td><td>search, the next match</td></tr>
-<tr><td><code>q</code></td><td>quit</td></tr>
+<tr><td>j k, Enter, arrows</td><td>a line down, up</td></tr>
+<tr><td>Space or f, b, Page Down, Page Up</td><td>a screen down, up</td></tr>
+<tr><td>g G</td><td>the top, the end</td></tr>
+<tr><td>/ then n</td><td>search, the next match</td></tr>
+<tr><td>q</td><td>quit</td></tr>
 </table>
-<h2 id="s5-5">5.5 Building</h2>
-<p>The <code>rifle</code> package has it built. From the sources:</p>
-<pre>cd $HOME/src/rifle
-./build.sh</pre>
-<p>builds <code>rifle</code> with clang and lld (<code>CC</code> overrides <code>cc</code>) and makes the links in <code>bin/</code>. To put the links anywhere:</p>
-<pre>rifle --install /usr/bin
-rifle --list                   the names it knows</pre>
-<h2 id="s5-6">5.6 Tests</h2>
-<pre>tests/run.sh                   all the cases
-tests/run.sh sort              the cases that have `sort` in them</pre>
-<p>Each case in <code>tests/cases</code> runs once under GNU coreutils and once under rifle, and what they print and how they exit are compared. The machine that runs the tests therefore has GNU coreutils for the comparison; the installed system does not. <code>./build.sh</code> has to have run first. A case that starts with <code>@ro</code> runs with the whole file system read-only under <code>bwrap</code>, and is skipped when <code>bwrap</code> is missing.</p>
-<hr>
-<p><a href="handbook-mag.html">&larr; mag</a> | <a href="docs.html">Contents</a> | <a href="handbook-base.html">The base system &rarr;</a></p>
+<p>It takes colour codes out of what is piped into it. To make it the pager of git and man, put
+<code>export PAGER=peek</code> in <code>~/.profile</code>.</p>
+
+<h3 id="s5-6">5.6 make</h3>
+<p><code>make</code> speaks GNU make's language, with <code>-j</code>, its functions, pattern rules and messages, so
+Makefiles from Linux projects work, and <code>gmake</code> is the same program. The jobserver, <code>vpath</code> and
+<code>.ONESHELL</code> are not there yet. A Makefile written for BSD make needs <code>mag install bmake</code>. There is no
+compiler in the base: <code>mag install llvm19</code>.</p>
+
+<h3 id="s5-7">5.7 why and faraday</h3>
+<p>Two tools that need Noel.</p>
+<pre>why /etc/fstab               who made this file, when, and which processes led to it
+doas faraday on              every network interface off, no new USB devices
+doas faraday off
+faraday status</pre>
+<p><code>why</code> knows files made since Noel has been the kernel; the ones copied by the installer say it was the
+installer.</p>
+
+<h3 id="s5-8">5.8 Building and testing it</h3>
+<pre>git clone https://github.com/tortr-rs/rifle
+cd rifle
+./build.sh                   needs clang and lld; the links are in bin/
+tests/run.sh sort            compares with GNU's sort, where GNU's tools are installed</pre>
 </main>
 
 <hr>
@@ -115,9 +129,8 @@ tests/run.sh sort              the cases that have `sort` in them</pre>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

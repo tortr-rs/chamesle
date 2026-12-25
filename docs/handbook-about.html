@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Chamesle - Chamesle</title>
-<meta name="description" content="Chamesle is a small Linux distribution on musl, installed from the ISO. Nothing is compiled: chamesle-bootstrap puts">
+<meta name="description" content="What Chamesle 1 is, what it is made of and how it is laid out.">
 <link rel="canonical" href="https://chamesle.org/handbook-about.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="About Chamesle - Chamesle">
-<meta property="og:description" content="Chamesle is a small Linux distribution on musl, installed from the ISO. Nothing is compiled: chamesle-bootstrap puts">
+<meta property="og:description" content="What Chamesle 1 is, what it is made of and how it is laid out.">
 <meta property="og:url" content="https://chamesle.org/handbook-about.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,67 +31,73 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="docs.html">Contents</a> | <a href="handbook-preparing.html">Preparing &rarr;</a></p>
 <h2>1. About Chamesle</h2>
-<h2 id="s1-1">1.1 What it is</h2>
-<p>Chamesle is a small Linux distribution on musl, installed from the ISO. Nothing is compiled: <code>chamesle-bootstrap</code> puts the base into an empty root with the package manager. <code>chamesle-install</code> does the whole install from a few questions, or you do it by hand, writing the fstab, the password and the boot entry yourself. This handbook goes through every step.</p>
-<p>The parts:</p>
-<table>
+<h3 id="s1-1">1.1 What it is</h3>
+<p>Chamesle is a complete operating system: a kernel, a C library, a shell and tools, an init, a package manager and an
+installer. It starts as a text login with almost nothing running, and everything past that is a
+<code>mag install</code> away.</p>
+<table class="grid">
 <tr><th>part</th><th>what it is</th></tr>
-<tr><td>kernel</td><td>a prebuilt Linux LTS kernel with its modules</td></tr>
-<tr><td>musl</td><td>the C library</td></tr>
-<tr><td>mag</td><td>the package manager, binary packages only, in one C file</td></tr>
-<tr><td>rifle</td><td>the coreutils, all in one C file; <code>cat</code>, <code>ls</code>, <code>cp</code> and the rest are links to one program</td></tr>
-<tr><td>mksh</td><td>the login shell; <code>/bin/sh</code> is busybox's ash</td></tr>
-<tr><td>init</td><td>OpenRC, the services come with their packages</td></tr>
-<tr><td>limine</td><td>the boot loader, BIOS and UEFI</td></tr>
+<tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
+<tr><td>c.h</td><td>the C library. <code>/lib/libc-chamesle.so</code> is the shared one, and its own dynamic linker</td></tr>
+<tr><td>rifle</td><td>the shell and the everyday tools in one C file; <code>cat</code>, <code>ls</code>, <code>sh</code> and the rest are links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
+<tr><td>mag</td><td>the package manager in one C file (<a href="handbook-mag.html">chapter 4</a>)</td></tr>
+<tr><td>winchester</td><td>the init and the service manager. It is inside mag: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
 </table>
-<p>Chamesle is made to be the most UNIX distribution possible, and to run on almost anything: the same base goes on a new laptop and on a Pentium 4 with 256 MB of memory. It is a system for the tty first. Anything else is a <code>mag install</code> away.</p>
-<h2 id="s1-2">1.2 Where the packages come from</h2>
-<p>mag reads two kinds of repository, both signed:</p>
-<ul>
-<li>Chamesle's own, at <code>https://chamesle.org/repo</code>: <code>chamesle-base</code> (the files in <code>/etc</code>, the tools of this book and the keys), <code>mag</code> and <code>rifle</code></li>
-<li>a large musl repository with everything else: the kernel, the firmware, the libraries, editors, compilers, X, about 28,000 packages for x86_64</li>
-</ul>
-<p>Both are in <code>/etc/mag/repos</code>. A package is checked against the keys in <code>/etc/mag/keys</code> before anything of it is unpacked.</p>
-<h2 id="s1-3">1.3 The glibc Chamesle</h2>
-<p>There is a second Chamesle on glibc, for what musl cannot run: NVIDIA's driver, Steam, programs that only come built for glibc. It is the same idea on other packages. mag, rifle, the tools and OpenRC are the same; the packages are Artix's and Arch's, about 25,000, and anything else comes from the AUR, built here. <code>chamesle-install</code> asks which one you want, <code>chamesle-bootstrap -l glibc</code> makes it by hand (3.12).</p>
-<table>
-<tr><th>part</th><th>musl Chamesle</th><th>glibc Chamesle</th></tr>
-<tr><td>kernel</td><td>Linux LTS</td><td>Linux, latest (<code>linux-lts</code> and <code>linux-zen</code> are there too)</td></tr>
-<tr><td>initramfs</td><td>mkinitfs</td><td>mkinitcpio</td></tr>
-<tr><td>file systems</td><td>ZFS, btrfs, ext4</td><td>btrfs, ext4</td></tr>
-<tr><td>login shell</td><td>mksh</td><td>bash</td></tr>
-<tr><td>packages</td><td>~28,000</td><td>~25,000, and the AUR</td></tr>
+<p>What Chamesle does not have its own of comes from FreeBSD: the loader, and the tools that talk to hardware, such as
+<code>ifconfig</code>, <code>gpart</code>, <code>newfs</code>, <code>wpa_supplicant</code>, <code>sshd</code>, and
+<code>vi</code>, <code>awk</code>, <code>tar</code> and <code>less</code>.</p>
+
+<h3 id="s1-2">1.2 Where the packages come from</h3>
+<p>FreeBSD's repository is the main one: its packages run on Noel as they are, and Chamesle's C library answers for
+FreeBSD's. Linux programs come from Arch and Alpine, each into a directory of its own under <code>/compat</code>.
+<a href="handbook-mag.html#s4-4">4.4</a> has the whole list.</p>
+
+<h3 id="s1-3">1.3 It used to be Linux</h3>
+<p>Up to r36, of December 20, 2026, Chamesle was a small Linux distribution on musl or glibc. Chamesle 1 keeps rifle,
+mag and the idea, and replaces the rest. There is no upgrade from one to the other.</p>
+<table class="grid">
+<tr><th></th><th>until r36</th><th>Chamesle 1</th></tr>
+<tr><td>kernel</td><td>Linux LTS</td><td>Noel</td></tr>
+<tr><td>C library</td><td>musl or glibc</td><td>its own</td></tr>
+<tr><td><code>/bin/sh</code></td><td>busybox</td><td>rifle</td></tr>
+<tr><td>init</td><td>OpenRC</td><td>winchester</td></tr>
+<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's and Alpine's in <code>/compat</code></td></tr>
+<tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS</td></tr>
+<tr><td>boot loader</td><td>limine or GRUB</td><td>FreeBSD's loader</td></tr>
+<tr><td>32-bit PCs</td><td>yes</td><td>no</td></tr>
 </table>
-<p>On glibc, coreutils owns <code>/usr/bin/ls</code> and the rest, so rifle's links are in <code>/usr/lib/rifle/bin</code>, which a login shell puts first in PATH (<code>/etc/profile.d/rifle.sh</code>).</p>
-<h2 id="s1-4">1.4 The layout of the system</h2>
-<pre>/bin /sbin /lib     /lib holds the musl loader and the firmware
-/usr/bin /usr/sbin  programs, /usr/lib libraries, /usr/share data
-/usr/local/bin      yours, first in PATH
-/boot               kernel, initramfs, limine.conf (on the EFI partition)
-/etc                configuration; /etc/mag is mag&#x27;s
-/lib/modules        kernel modules, one directory per kernel version
-/lib/firmware       firmware for the hardware
+
+<h3 id="s1-4">1.4 The layout of the system</h3>
+<pre>/bin /sbin          what the system needs to start
+/usr/bin /usr/sbin  the rest of the base; most of /usr/bin is links to rifle
+/lib /usr/lib       libraries; libc.so.7 and ld-elf.so.1 are Chamesle's own
+/usr/local          everything mag installs, with its settings in /usr/local/etc
+/compat/arch        Arch's packages, a root of their own; /compat/alpine likewise
+/boot               the loader, its settings, and the kernel in /boot/noel
+/etc                the base system's settings
+/etc/dinit.d        its services
 /var/lib/mag        which package owns which file
-/var/cache/mag      downloaded indexes and packages
-/run /tmp           tmpfs, made new at every boot</pre>
-<h2 id="s1-5">1.5 Where the sources are</h2>
-<table>
-<tr><th>directory</th><th>what is in it</th></tr>
-<tr><td><code>system/</code></td><td><code>tools/</code> (<code>chamesle-bootstrap</code>, <code>chamesle-disk</code>, <code>chamesle-boot</code>, and <code>mkapk</code>, <code>mkrepo</code>, <code>mkpkgs</code> for the repo), <code>files/</code> (init, rc and the services), <code>pkg/</code>, <code>keys/</code>, <code>iso/</code>, this handbook</td></tr>
-<tr><td><code>mag/</code></td><td><code>mag.c</code>, <code>c.h</code>, <code>build.sh</code></td></tr>
-<tr><td><code>rifle/</code></td><td><code>rifle.c</code>, <code>build.sh</code>, <code>tests/run.sh</code></td></tr>
+/var/log/winchester what the services say
+/home               you</pre>
+<p>The line between the base and the packages is the one FreeBSD draws: what came with the system is in
+<code>/usr</code>, what you added is in <code>/usr/local</code>.</p>
+
+<h3 id="s1-5">1.5 Where the sources are</h3>
+<p>On <a href="https://git.chamesle.org/">git.chamesle.org</a> and
+<a href="https://github.com/tortr-rs">GitHub</a>:</p>
+<table class="grid">
+<tr><th>repository</th><th>what is in it</th></tr>
+<tr><td>noel</td><td>the kernel in <code>sys/</code>, Wine in <code>wine/</code>, the release scripts in <code>tools/</code>, the installer and the system's own files in <code>live/</code></td></tr>
+<tr><td>c</td><td><code>c.h</code> and the shared C library</td></tr>
+<tr><td>rifle</td><td><code>rifle.c</code> and its tests</td></tr>
+<tr><td>mag</td><td><code>mag.c</code>, winchester included</td></tr>
 </table>
-<p>They are on github.com/tortr-rs.</p>
-<hr>
-<p><a href="docs.html">Contents</a> | <a href="handbook-preparing.html">Preparing &rarr;</a></p>
 </main>
 
 <hr>
@@ -102,9 +105,8 @@
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

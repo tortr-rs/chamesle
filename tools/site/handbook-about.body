@@ -1,0 +1,64 @@
+<!-- Handbook|About Chamesle|What Chamesle 1 is, what it is made of and how it is laid out. -->
+<h2>1. About Chamesle</h2>
+<h3 id="s1-1">1.1 What it is</h3>
+<p>Chamesle is a complete operating system: a kernel, a C library, a shell and tools, an init, a package manager and an
+installer. It starts as a text login with almost nothing running, and everything past that is a
+<code>mag install</code> away.</p>
+<table class="grid">
+<tr><th>part</th><th>what it is</th></tr>
+<tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
+<tr><td>c.h</td><td>the C library. <code>/lib/libc-chamesle.so</code> is the shared one, and its own dynamic linker</td></tr>
+<tr><td>rifle</td><td>the shell and the everyday tools in one C file; <code>cat</code>, <code>ls</code>, <code>sh</code> and the rest are links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
+<tr><td>mag</td><td>the package manager in one C file (<a href="handbook-mag.html">chapter 4</a>)</td></tr>
+<tr><td>winchester</td><td>the init and the service manager. It is inside mag: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
+</table>
+<p>What Chamesle does not have its own of comes from FreeBSD: the loader, and the tools that talk to hardware, such as
+<code>ifconfig</code>, <code>gpart</code>, <code>newfs</code>, <code>wpa_supplicant</code>, <code>sshd</code>, and
+<code>vi</code>, <code>awk</code>, <code>tar</code> and <code>less</code>.</p>
+
+<h3 id="s1-2">1.2 Where the packages come from</h3>
+<p>FreeBSD's repository is the main one: its packages run on Noel as they are, and Chamesle's C library answers for
+FreeBSD's. Linux programs come from Arch and Alpine, each into a directory of its own under <code>/compat</code>.
+<a href="handbook-mag.html#s4-4">4.4</a> has the whole list.</p>
+
+<h3 id="s1-3">1.3 It used to be Linux</h3>
+<p>Up to r36, of December 20, 2026, Chamesle was a small Linux distribution on musl or glibc. Chamesle 1 keeps rifle,
+mag and the idea, and replaces the rest. There is no upgrade from one to the other.</p>
+<table class="grid">
+<tr><th></th><th>until r36</th><th>Chamesle 1</th></tr>
+<tr><td>kernel</td><td>Linux LTS</td><td>Noel</td></tr>
+<tr><td>C library</td><td>musl or glibc</td><td>its own</td></tr>
+<tr><td><code>/bin/sh</code></td><td>busybox</td><td>rifle</td></tr>
+<tr><td>init</td><td>OpenRC</td><td>winchester</td></tr>
+<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's and Alpine's in <code>/compat</code></td></tr>
+<tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS</td></tr>
+<tr><td>boot loader</td><td>limine or GRUB</td><td>FreeBSD's loader</td></tr>
+<tr><td>32-bit PCs</td><td>yes</td><td>no</td></tr>
+</table>
+
+<h3 id="s1-4">1.4 The layout of the system</h3>
+<pre>/bin /sbin          what the system needs to start
+/usr/bin /usr/sbin  the rest of the base; most of /usr/bin is links to rifle
+/lib /usr/lib       libraries; libc.so.7 and ld-elf.so.1 are Chamesle's own
+/usr/local          everything mag installs, with its settings in /usr/local/etc
+/compat/arch        Arch's packages, a root of their own; /compat/alpine likewise
+/boot               the loader, its settings, and the kernel in /boot/noel
+/etc                the base system's settings
+/etc/dinit.d        its services
+/var/lib/mag        which package owns which file
+/var/log/winchester what the services say
+/home               you</pre>
+<p>The line between the base and the packages is the one FreeBSD draws: what came with the system is in
+<code>/usr</code>, what you added is in <code>/usr/local</code>.</p>
+
+<h3 id="s1-5">1.5 Where the sources are</h3>
+<p>On <a href="https://git.chamesle.org/">git.chamesle.org</a> and
+<a href="https://github.com/tortr-rs">GitHub</a>:</p>
+<table class="grid">
+<tr><th>repository</th><th>what is in it</th></tr>
+<tr><td>noel</td><td>the kernel in <code>sys/</code>, Wine in <code>wine/</code>, the release scripts in <code>tools/</code>, the installer and the system's own files in <code>live/</code></td></tr>
+<tr><td>c</td><td><code>c.h</code> and the shared C library</td></tr>
+<tr><td>rifle</td><td><code>rifle.c</code> and its tests</td></tr>
+<tr><td>mag</td><td><code>mag.c</code>, winchester included</td></tr>
+</table>

@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preparing - Chamesle</title>
-<meta name="description" content="The CPU can be x86_64, or a 32-bit x86 one from the Pentium 4 on (section 3.10).">
+<meta name="description" content="What you need to install Chamesle, starting from the stick, and getting on the network.">
 <link rel="canonical" href="https://chamesle.org/handbook-preparing.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Preparing - Chamesle">
-<meta property="og:description" content="The CPU can be x86_64, or a 32-bit x86 one from the Pentium 4 on (section 3.10).">
+<meta property="og:description" content="What you need to install Chamesle, starting from the stick, and getting on the network.">
 <meta property="og:url" content="https://chamesle.org/handbook-preparing.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,43 +31,49 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="handbook-about.html">&larr; About Chamesle</a> | <a href="docs.html">Contents</a> | <a href="handbook-installing.html">Installing &rarr;</a></p>
 <h2>2. Preparing</h2>
-<h2 id="s2-1">2.1 What you need</h2>
+<h3 id="s2-1">2.1 What you need</h3>
 <ul>
-<li>the ISO, from chamesle.org, written to a stick or a disc (chapter 8). It has everything chapter 3 uses</li>
-<li>a network connection: the packages come from the repositories</li>
-<li>about 1 GB of disk for a base system with a kernel, more for what you add</li>
-<li>256 MB of memory is enough to install and to run</li>
+<li>the image from the <a href="download.html">download page</a>, on a USB stick of 2 GB or more</li>
+<li>a 64-bit PC, with UEFI or BIOS</li>
+<li>1 GB of memory, more for a desktop</li>
+<li>a disk of 6 GB or more that may be erased</li>
 </ul>
-<p>The CPU can be x86_64, or a 32-bit x86 one from the Pentium 4 on (section 3.10).</p>
-<h2 id="s2-2">2.2 From another Linux</h2>
-<p>The ISO is the easy way, but any Linux machine can install Chamesle. It needs <code>mag</code>, the keys and the repos:</p>
-<pre>curl -LO https://chamesle.org/repo/x86_64/mag-0.7.5.apk
-tar -xzf mag-0.7.5.apk usr/bin/mag
-mkdir -p /etc/mag
-cp -R keys /etc/mag/keys
-cp pkg/chamesle-base/repos /etc/mag/repos
-install -m755 usr/bin/mag /usr/local/bin/mag</pre>
-<p><code>keys/</code> and <code>pkg/chamesle-base/repos</code> are in <code>system/</code> of the sources. The <code>tar</code> line warns about the signature and control parts it does not know; the program comes out all the same. mag is static, so it runs on any distribution. From there chapter 3 is the same, without the live system.</p>
-<h2 id="s2-3">2.3 Getting on the network</h2>
-<p>On the live system a cable works by itself: <code>dhcpcd</code> runs at boot. Check it with</p>
-<pre>ip addr
+<p>The install copies the stick, so it needs no network. Adding packages afterwards does.</p>
+
+<h3 id="s2-2">2.2 Starting from the stick</h3>
+<p>Open the computer's boot menu when it starts, usually with F12, F11, F10 or Esc, and choose the stick. With UEFI,
+Secure Boot has to be off: Chamesle's loader is not signed by Microsoft.</p>
+<p>The Chamesle menu waits three seconds and starts by itself. Then there is a root shell on the first console and a
+login on the others (Alt+F2, Alt+F3), where <code>root</code> has no password. That is the stick only: an installed system
+has no root login at all.</p>
+
+<h3 id="s2-3">2.3 Getting on the network</h3>
+<p>A cable works by itself. For Wi-Fi, run</p>
+<pre>chamesle-wifi</pre>
+<p>which lists the networks, asks for the password and joins. What it wrote to <code>/etc/wpa_supplicant.conf</code> goes
+along to the installed system. To see where you are:</p>
+<pre>ifconfig                 every interface; "status: associated" is a joined Wi-Fi, "inet" an address
 ping -c 3 chamesle.org</pre>
-<p>For wireless, <code>iwctl</code> (iwd runs at boot on the ISO):</p>
-<pre>iwctl device list
-iwctl station wlan0 scan
-iwctl station wlan0 get-networks
-iwctl station wlan0 connect NAME</pre>
-<p>It asks for the passphrase. dhcpcd gives the interface an address once it is connected.</p>
-<hr>
-<p><a href="handbook-about.html">&larr; About Chamesle</a> | <a href="docs.html">Contents</a> | <a href="handbook-installing.html">Installing &rarr;</a></p>
+<p>A phone on USB with tethering turned on shows up as <code>ue0</code>. It gets an address with
+<code>dhclient ue0</code>.</p>
+
+<h3 id="s2-4">2.4 Which disk is which</h3>
+<pre>sysctl -n kern.disks     their names
+geom disk list           their sizes and models
+gpart show               what is on them</pre>
+<table class="grid">
+<tr><th>name</th><th>what</th><th>on Linux</th></tr>
+<tr><td><code>nda0</code></td><td>the first NVMe disk</td><td><code>nvme0n1</code></td></tr>
+<tr><td><code>ada0</code></td><td>the first SATA disk</td><td><code>sda</code></td></tr>
+<tr><td><code>da0</code></td><td>the first USB disk or stick</td><td><code>sdb</code></td></tr>
+<tr><td><code>mmcsd0</code></td><td>an SD card or eMMC</td><td><code>mmcblk0</code></td></tr>
+</table>
+<p>Partitions are <code>nda0p1</code>, <code>nda0p2</code> on a GPT disk, and slices, <code>da0s1</code>, on an MBR one.</p>
 </main>
 
 <hr>
@@ -78,9 +81,8 @@ iwctl station wlan0 connect NAME</pre>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

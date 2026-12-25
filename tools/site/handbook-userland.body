@@ -1,0 +1,131 @@
+<!-- Handbook|The userland|How Unix works: files, processes, pipes, permissions and the shell; Chamesle's C library; other Unixes. -->
+<h2>The userland</h2>
+<p><i>The shell, files, pipes and the tools you type every day: first how Unix works, then what Chamesle does its own
+way.</i></p>
+<p>Contents: <a href="#unix">How Unix works</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
+<a href="#files">Files and permissions</a> | <a href="#processes">Processes</a> | <a href="#scripts">A first script</a> |
+<a href="#libc">The C library</a> | <a href="#others">Other Unixes</a></p>
+
+<h2 id="unix">How Unix works</h2>
+<p>Three ideas carry the whole system:</p>
+<ol>
+<li><b>Everything is a file.</b> Documents, directories, disks (<code>/dev/nda0</code>) and the terminal
+(<code>/dev/tty</code>) all open, read and write the same way. One tree starts at <code>/</code>, and other disks are
+mounted onto directories of it.</li>
+<li><b>Programs are small and talk through text.</b> Each reads standard input, writes standard output and complains on
+standard error. The shell joins them into bigger tools.</li>
+<li><b>Processes make processes.</b> Every running program has a number, a parent, an owner and a current directory. The
+shell runs a command by making a copy of itself (<code>fork</code>), which turns into the program (<code>exec</code>).
+Process 1 is init, the ancestor of all.</li>
+</ol>
+<p>The kernel does the hardware, memory, files and processes. Everything else, the shell, <code>ls</code>, mag and the
+desktop, is userland: ordinary programs that ask the kernel for things through system calls. That is why Chamesle could
+put its own userland on a kernel that started as FreeBSD's.</p>
+
+<h2 id="shell">The shell</h2>
+<p>You log in to <code>oksh</code>, OpenBSD's Korn shell: POSIX sh with arrays, <code>[[ ]]</code>, history and command
+line editing. Scripts that start with <code>#!/bin/sh</code> run on <a href="handbook-rifle.html#s5-3">rifle's sh</a>, so
+keep those to POSIX.</p>
+<pre>set -o vi                    vi keys on the command line; emacs is the default
+fc -l                        what you typed
+cd -                         back to the directory before
+type ls                      what a name runs: alias, function, builtin or a file</pre>
+<p>Variables: <code>NAME=value</code> sets one for this shell, <code>export NAME</code> hands it to the programs the shell
+starts. <code>PATH</code> is where commands are looked for, in order.</p>
+<p>Quoting: <code>'single'</code> keeps everything as it is, <code>"double"</code> still expands <code>$VAR</code> and
+<code>$(command)</code>, a backslash quotes one character. Always write <code>"$var"</code> when it may hold spaces.</p>
+<p>To use another shell, <code>doas mag install zsh</code>, then
+<code>doas pw usermod alice -s /usr/local/bin/zsh</code>.</p>
+
+<h2 id="pipes">Pipes and redirection</h2>
+<p>Every process starts with three open files: 0 standard input, 1 standard output, 2 standard error. The shell can point
+them anywhere before it runs the command:</p>
+<table class="grid">
+<tr><th>you write</th><th>what happens</th></tr>
+<tr><td><code>cmd &gt; file</code></td><td>output into file, emptied first</td></tr>
+<tr><td><code>cmd &gt;&gt; file</code></td><td>output added to the end</td></tr>
+<tr><td><code>cmd &lt; file</code></td><td>input from file</td></tr>
+<tr><td><code>cmd &gt; file 2&gt;&amp;1</code></td><td>output and errors into file. The order matters: 2 goes where 1 points now</td></tr>
+<tr><td><code>cmd 2&gt;/dev/null</code></td><td>errors thrown away</td></tr>
+<tr><td><code>a | b</code></td><td>a's output is b's input; both run at once</td></tr>
+<tr><td><code>cmd &lt;&lt;'END'</code></td><td>the lines up to <code>END</code> are the input</td></tr>
+<tr><td><code>$(cmd)</code></td><td>the output of cmd, put into the command line</td></tr>
+<tr><td><code>a &amp;&amp; b</code>, <code>a || b</code></td><td>b only if a succeeded, only if it failed</td></tr>
+<tr><td><code>cmd &amp;</code></td><td>run in the background; <code>jobs</code>, <code>fg</code>, <code>wait</code></td></tr>
+</table>
+<pre>du -s * | sort -n | tail -5                   the five biggest things here
+grep -rn TODO src | wc -l                     how many TODOs
+find . -name '*.o' | xargs rm                 delete object files
+dmesg | peek                                  read the kernel log a screen at a time
+tr -s ' ' '\n' &lt; essay.txt | sort | uniq -c | sort -rn | head    the commonest words</pre>
+<p><code>$?</code> holds how the last command ended: 0 is success, anything else a failure.</p>
+
+<h2 id="files">Files and permissions</h2>
+<p>A file has an owner, a group, and three sets of read, write and execute bits: for the owner, the group and the rest. On
+a directory, r lists it, w makes and deletes names in it, x lets you go through it.</p>
+<pre>$ ls -l /etc/doas.conf
+-rw------- 1 root wheel 70 Dec 25 14:21 /etc/doas.conf
+ ^^^ owner  ^^^ group  ^^^ others</pre>
+<pre>chmod 644 file                 rw-r--r--   (4 read, 2 write, 1 execute, added up)
+chmod u+x script               the owner may run it
+doas chown alice:alice file    a new owner and group
+umask                          the bits taken away from new files; 022 here</pre>
+<p>Special bits: setuid runs a program as its owner, which is how <code>doas</code> becomes root. The sticky bit on
+<code>/tmp</code> lets only a file's owner delete it.</p>
+<p>A <b>hard link</b> (<code>ln a b</code>) is a second name for the same file. A <b>symbolic link</b>
+(<code>ln -s a b</code>) is a small file that points at a path.</p>
+<p>Chamesle keeps one thing more about each file: <a href="handbook-rifle.html#s5-7"><code>why FILE</code></a> says who made
+it, when, and from what.</p>
+
+<h2 id="processes">Processes</h2>
+<pre>ps aux                         everything that runs
+top                            the same, live; q quits
+pgrep -l ssh                   find by name
+kill 1234                      ask process 1234 to stop
+kill -9 1234                   end it outright
+pkill firefox                  by name
+nice -n 10 make                run with lower priority
+nohup job &amp;                    keep running after you log out
+timeout 10 cmd                 stop cmd after 10 seconds
+procstat -f 1234               the files it has open</pre>
+<p>Signals are how processes are told things: TERM (15) to stop, KILL (9) cannot be caught, HUP (1) often means "read
+your settings again", INT (2) is Ctrl+C, TSTP is Ctrl+Z, after which <code>fg</code> brings it back.</p>
+
+<h2 id="scripts">A first script</h2>
+<pre>#!/bin/sh
+# backup: my documents, with the date in the name
+set -e
+d=$(date +%F)
+tar -czf "$HOME/backup-$d.tar.gz" -C "$HOME" Documents
+echo "made backup-$d.tar.gz"</pre>
+<pre>chmod +x backup
+./backup</pre>
+<p><code>set -e</code> stops it at the first thing that fails. <code>sh -n backup</code> checks it without running it.</p>
+
+<h2 id="libc">The C library</h2>
+<p>A C library is what programs call to open files, print and allocate memory; it turns that into system calls.
+Chamesle's is <code>c.h</code>, and it comes in two forms:</p>
+<ul>
+<li>a header that a program carries inside. mag, rifle and the shell are built that way: one file, and no library is needed to
+run them</li>
+<li><code>/lib/libc-chamesle.so</code>, for everything else. It is the C library, the threads library, the maths library
+and the dynamic linker in one file, and answers to the names of FreeBSD's, so FreeBSD's packages run on it</li>
+</ul>
+<pre>LD_TRACE_LOADED_OBJECTS=1 vim            the libraries a program loads, as ldd shows
+LD_CHAMESLE_DEBUG=1 program              the same, and every function that is missing</pre>
+<p>It is young. Sorting by language, dates in other languages, CJK character sets and the Capsicum sandbox are not there
+yet. If a package stops with the name of a missing function, that line is exactly what we want on the
+<a href="board.html">board</a>.</p>
+
+<h2 id="others">The same thing on other Unixes</h2>
+<table class="grid">
+<tr><th>task</th><th>Chamesle</th><th>GNU/Linux</th><th>FreeBSD</th><th>OpenBSD</th></tr>
+<tr><td>everyday tools</td><td>rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
+<tr><td>login shell</td><td>oksh</td><td>bash</td><td>sh</td><td>ksh</td></tr>
+<tr><td>sed in place</td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i ''</code></td><td><code>sed -i</code></td></tr>
+<tr><td>become root</td><td>doas</td><td>sudo</td><td>su</td><td>doas</td></tr>
+<tr><td>packages</td><td>mag</td><td>apt, dnf, pacman</td><td>pkg</td><td>pkg_add</td></tr>
+<tr><td>services</td><td>svc</td><td>systemctl</td><td>service</td><td>rcctl</td></tr>
+<tr><td>network</td><td>ifconfig</td><td>ip</td><td>ifconfig</td><td>ifconfig</td></tr>
+<tr><td>C library</td><td>c.h</td><td>glibc or musl</td><td>its own</td><td>its own</td></tr>
+</table>

@@ -2,55 +2,99 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Install - Chamesle</title>
-<link rel="stylesheet" href="plain.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing, in short - Chamesle</title>
+<meta name="description" content="Start Chamesle from a stick, join the network, and install it with chamesle-install.">
+<link rel="canonical" href="https://chamesle.org/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Installing, in short - Chamesle">
+<meta property="og:description" content="Start Chamesle from a stick, join the network, and install it with chamesle-install.">
+<meta property="og:url" content="https://chamesle.org/install.html">
+<link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>
-<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> Installing Chamesle</h1>
-<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
-<hr>
+
+<div id="page">
+
+<div id="top">
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<b>Handbook</b> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>Installing, in short</h2>
+<p><i>The five-minute version. Every step by hand is in <a href="handbook-installing.html">chapter 3</a>.</i></p>
+
 <h2>1. Start from the stick</h2>
-<p>Put the stick in, turn the computer on, and open its boot menu, usually F12, F11, F10 or Esc. Choose the stick. If it is not listed, look for Secure Boot in the firmware's settings and turn it off.</p>
+<p>Put the stick in, turn the computer on, and open its boot menu, usually F12, F11, F10 or Esc. Choose the stick. If
+it is not listed or refuses to start, turn Secure Boot off in the firmware's settings.</p>
 <p>After the Chamesle menu you get a root prompt that says what to type. Nothing on your disk has been touched.</p>
 
 <h2>2. Join the network</h2>
 <p>A cable works by itself. For Wi-Fi:</p>
 <pre>chamesle-wifi</pre>
-<p>Choose your network and type its password. The installed system will know it too. You can also install without a network.</p>
+<p>Choose your network and type its password. The installed system will know it too. You can also install without a
+network.</p>
 
 <h2>3. Install</h2>
 <pre>chamesle-install</pre>
 <p>It asks for:</p>
 <ol>
-<li>your keyboard
-<li>the disk. <b>Everything on it is erased</b>, other systems too, so save what you want to keep first
-<li>your time zone
-<li>your name, a user name and a password
-<li>a name for the computer
+<li>your keyboard</li>
+<li>the disk. <b>Everything on it is erased</b>, other systems too, so save what you want to keep first</li>
+<li>your time zone</li>
+<li>your name, a user name and a password</li>
+<li>a name for the computer</li>
 </ol>
-<p>It shows it all again and only starts when you say so. It takes a minute or a few, depending on the stick. Take the stick out when it restarts.</p>
+<p>Then it shows all of it again, and only starts when you say so. Take the stick out when it restarts.</p>
 
 <h2>4. After that</h2>
-<p>Log in with your user name. To install programs:</p>
+<p>Log in with your user name. Root has no password and cannot log in: <code>doas</code> runs a command as root and
+asks for yours.</p>
 <pre>doas mag update
 mag search editor
 doas mag install vim</pre>
-<p><code>doas</code> asks for your password and runs a command as root. To keep the system up to date:</p>
-<pre>doas mag update
-doas mag upgrade</pre>
-<p>The first <code>mag update</code> takes some minutes: it gets the lists of every repository in <code>/etc/mag/repos</code>. Put a <code>#</code> before the ones you do not want.</p>
-<p>For a graphical system, see <a href="desktop.html">A desktop</a>.</p>
+<p>The first <code>mag update</code> takes some minutes: it gets the lists of every repository in
+<code>/etc/mag/repos</code> and <code>/compat</code>. Put a <code>#</code> before the ones you do not want
+(<a href="handbook-mag.html#s4-4">4.4</a>).</p>
+<p>For something graphical, see <a href="desktop.html">A desktop</a>.</p>
 
 <h2>If something goes wrong</h2>
 <dl>
-<dt>The screen goes black after <code>svc enable gpu</code>
-<dd>In the Chamesle menu press 3 for the loader prompt, and type <code>set chamesle.safe_graphics=YES</code>, then <code>boot</code>. X then uses the firmware's own screen mode.
-<dt>There is no Wi-Fi
-<dd>Your card may not have a driver yet. A cable, or a phone's USB tethering, gets you online.
-<dt>The install failed
-<dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Please send it to us with your computer's model.
+<dt>There is no Wi-Fi</dt>
+<dd>Your card may not have a driver yet. A cable, or a phone's USB tethering, gets you online.</dd>
+<dt>The install failed</dt>
+<dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Please put it on the <a href="board.html">board</a>
+with your computer's model.</dd>
+<dt>Anything else</dt>
+<dd><a href="handbook-troubleshooting.html">Troubleshooting</a>.</dd>
 </dl>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="#" id="edit-link">Edit text</a><br>
+Chamesle 1, 2026-12-25
+</div>
+
+</div>
+
+<script src="edit.js"></script>
 </body>
 </html>

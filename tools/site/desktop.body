@@ -1,11 +1,16 @@
-<p>Chamesle does not choose a desktop for you. This is how to get Xfce with a login screen; another desktop goes the same way with its own packages.</p>
+<!-- Handbook|A desktop|How to put a desktop or a window manager on Chamesle. -->
+<h2>A desktop</h2>
+<p><i>Chamesle does not choose one for you. This is the short way to Xfce with a login screen, and to a plain window
+manager. <a href="handbook-desktop.html">Chapter 10</a> explains the parts.</i></p>
 
 <h2>1. The graphics driver</h2>
 <pre>doas mag install gpu-firmware-kmod
-doas svc enable gpu</pre>
-<p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. With anything else, X uses the screen mode the firmware set.</p>
+doas svc enable gpu
+doas svc start gpu</pre>
+<p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. With anything else, X uses the
+screen mode the firmware set.</p>
 
-<h2>2. The desktop</h2>
+<h2>2. Xfce, with a login screen</h2>
 <pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb \
     dejavu noto-basic dbus xfce lightdm lightdm-gtk-greeter
 doas svc enable lightdm
@@ -13,16 +18,22 @@ doas reboot</pre>
 <p>Log in, and Xfce starts.</p>
 
 <h2>Without a login screen</h2>
-<p>Leave out <code>lightdm</code>, and start X yourself after logging in:</p>
+<p>Leave out the two <code>lightdm</code> packages, and start X yourself after logging in:</p>
 <pre>doas mag install xinit
-echo 'exec startxfce4' > ~/.xinitrc
+echo 'exec startxfce4' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A window manager</h2>
 <p>The same, with less:</p>
-<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu i3 dmenu xterm
-echo 'exec i3' > ~/.xinitrc
+<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu dwm dmenu sterm
+echo 'exec dwm' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A browser</h2>
 <pre>doas mag install firefox</pre>
+
+<h2>If the screen goes black</h2>
+<p>In the Chamesle menu press 3 for the loader prompt, and type</p>
+<pre>set chamesle.safe_graphics=YES
+boot</pre>
+<p>X then uses the firmware's own screen mode for that one start.</p>

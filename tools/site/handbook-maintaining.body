@@ -1,0 +1,48 @@
+<!-- Handbook|Maintaining|Updating, cleaning up, configuration files, backups, and failures you will see. -->
+<h2>9. Maintaining</h2>
+<h3 id="s9-1">9.1 Updating the packages</h3>
+<pre>doas mag update
+mag -n upgrade               what would change
+doas mag upgrade</pre>
+<p>This covers the system's packages and those of every Linux family.</p>
+
+<h3 id="s9-2">9.2 Updating the base</h3>
+<p>The base (Noel, the C library, rifle, mag and the hardware tools) is not made of packages, so
+<code>mag upgrade</code> does not touch it: it comes with each release of Chamesle. <a href="new.html">News</a> says what a
+release changes. To change one part sooner, build it from its <a href="source.html">source</a>:</p>
+<table class="grid">
+<tr><th>part</th><th>goes to</th></tr>
+<tr><td>rifle</td><td><code>/usr/bin/rifle</code>; <code>doas</code> is a copy of its own, setuid root</td></tr>
+<tr><td>mag</td><td><code>/usr/bin/mag</code> and <code>/sbin/init</code></td></tr>
+<tr><td>the C library</td><td><code>/lib/libc-chamesle.so</code></td></tr>
+<tr><td>Noel</td><td><code>/boot/noel</code>, with its modules (<a href="handbook-kernel.html#s7-5">keep the old one</a>)</td></tr>
+</table>
+<p>Copy the new file next to the old one and rename it over (<code>mv</code>), never <code>cp</code> onto it: everything that
+runs uses these files. And have the stick at hand.</p>
+
+<h3 id="s9-3">9.3 Cleaning up</h3>
+<pre>doas mag autoremove                      dependencies nothing needs any more
+doas rm -rf /var/cache/mag/pkg/*         downloaded packages
+du -sh /var/* /usr/local /compat/*       where the space went</pre>
+
+<h3 id="s9-4">9.4 Configuration files</h3>
+<p>A file in an <code>etc</code> directory that you changed is never written over. When a package brings a new one it lands
+next to yours:</p>
+<pre>find /etc /usr/local/etc -name '*.new'
+diff -u FILE FILE.new</pre>
+
+<h3 id="s9-5">9.5 Backups</h3>
+<p>Your files, the settings, and the list of packages are enough to make the machine again:</p>
+<pre>mag list &gt; ~/packages.txt
+doas tar -czf /mnt/backup.tar.gz /home /etc /usr/local/etc /boot/loader.conf</pre>
+
+<h3 id="s9-6">9.6 Failures you will see</h3>
+<table class="grid">
+<tr><th>what you see</th><th>why, and what to do</th></tr>
+<tr><td>mag finds no package of that name</td><td><code>doas mag update</code>, then <code>mag search</code></td></tr>
+<tr><td>a sum that does not match</td><td>the list is older than the repository: <code>doas mag update</code> and again</td></tr>
+<tr><td>NAME wants FILE, which OTHER has</td><td>two packages want the same file. <code>-f</code> writes over it, if you are sure</td></tr>
+<tr><td>NAME wants FILE, which is there already and is different</td><td>usually an install that was interrupted. <code>-f</code> finishes it</td></tr>
+<tr><td>a service does not stay up</td><td><code>svc logs NAME</code></td></tr>
+<tr><td>something worse</td><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td></tr>
+</table>

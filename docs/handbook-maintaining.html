@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maintaining - Chamesle</title>
-<meta name="description" content="The first gets the indexes, the second says what would change, the third does it.">
+<meta name="description" content="Updating, cleaning up, configuration files, backups, and failures you will see.">
 <link rel="canonical" href="https://chamesle.org/handbook-maintaining.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Maintaining - Chamesle">
-<meta property="og:description" content="The first gets the indexes, the second says what would change, the third does it.">
+<meta property="og:description" content="Updating, cleaning up, configuration files, backups, and failures you will see.">
 <meta property="og:url" content="https://chamesle.org/handbook-maintaining.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,40 +31,57 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="handbook-iso.html">&larr; The live ISO</a> | <a href="docs.html">Contents</a> | <a href="handbook-desktop.html">The desktop &rarr;</a></p>
 <h2>9. Maintaining</h2>
-<h2 id="s9-1">9.1 Updating</h2>
-<pre>mag update
-mag -n upgrade
-mag upgrade</pre>
-<p>The first gets the indexes, the second says what would change, the third does it.</p>
-<h2 id="s9-2">9.2 Cleaning up</h2>
-<pre>mag autoremove                 dependencies nothing needs any more
-rm -rf /var/cache/mag/pkg      downloaded packages; they are fetched again when needed</pre>
-<h2 id="s9-3">9.3 Configuration files</h2>
-<p>A changed file under <code>/etc</code> is never written over. When a package brings a new one, it lands next to yours as <code>NAME.new</code>. Look for them after an upgrade and merge by hand:</p>
-<pre>find /etc -name &#x27;*.new&#x27;</pre>
-<h2 id="s9-4">9.4 Failures you will see</h2>
-<table>
-<tr><th>what you see</th><th>why, and what to do</th></tr>
-<tr><td><code>no package NAME</code></td><td>not in any repo; <code>mag search</code>, and <code>mag update</code></td></tr>
-<tr><td>a signature or hash that does not match</td><td>the download or the index is not what the repo signed; <code>mag update</code> and try again, check <code>/etc/mag/keys</code></td></tr>
-<tr><td><code>NAME wants FILE, which OTHER has</code></td><td>two packages want the same file; <code>-f</code> writes over it if you are sure</td></tr>
-<tr><td>"root device not found" at boot</td><td>the initramfs cannot see the disk or the file system: check <code>root=</code> and <code>modules=</code> in <code>limine.conf</code></td></tr>
-<tr><td>the machine boots to a limine prompt</td><td><code>limine.conf</code> is not found, or its <code>path:</code> does not name a file in <code>/boot</code>; check with <code>ls /boot</code></td></tr>
-<tr><td>a BIOS machine does not boot</td><td><code>limine bios-install /dev/sda</code> was not run, or <code>limine-bios.sys</code> is not in <code>/boot</code></td></tr>
-<tr><td>a UEFI machine does not boot</td><td><code>EFI/BOOT/BOOTX64.EFI</code> is not on the EFI partition, or the partition is not of type EFI System</td></tr>
-<tr><td>no wireless interface</td><td>the firmware is missing (7.4); <code>dmesg</code> names the file</td></tr>
-<tr><td>no devices in <code>/dev</code></td><td>udev did not start; <code>rc-service udev status</code></td></tr>
+<h3 id="s9-1">9.1 Updating the packages</h3>
+<pre>doas mag update
+mag -n upgrade               what would change
+doas mag upgrade</pre>
+<p>This covers the system's packages and those of every Linux family.</p>
+
+<h3 id="s9-2">9.2 Updating the base</h3>
+<p>The base (Noel, the C library, rifle, mag and the hardware tools) is not made of packages, so
+<code>mag upgrade</code> does not touch it: it comes with each release of Chamesle. <a href="new.html">News</a> says what a
+release changes. To change one part sooner, build it from its <a href="source.html">source</a>:</p>
+<table class="grid">
+<tr><th>part</th><th>goes to</th></tr>
+<tr><td>rifle</td><td><code>/usr/bin/rifle</code>; <code>doas</code> is a copy of its own, setuid root</td></tr>
+<tr><td>mag</td><td><code>/usr/bin/mag</code> and <code>/sbin/init</code></td></tr>
+<tr><td>the C library</td><td><code>/lib/libc-chamesle.so</code></td></tr>
+<tr><td>Noel</td><td><code>/boot/noel</code>, with its modules (<a href="handbook-kernel.html#s7-5">keep the old one</a>)</td></tr>
 </table>
-<hr>
-<p><a href="handbook-iso.html">&larr; The live ISO</a> | <a href="docs.html">Contents</a> | <a href="handbook-desktop.html">The desktop &rarr;</a></p>
+<p>Copy the new file next to the old one and rename it over (<code>mv</code>), never <code>cp</code> onto it: everything that
+runs uses these files. And have the stick at hand.</p>
+
+<h3 id="s9-3">9.3 Cleaning up</h3>
+<pre>doas mag autoremove                      dependencies nothing needs any more
+doas rm -rf /var/cache/mag/pkg/*         downloaded packages
+du -sh /var/* /usr/local /compat/*       where the space went</pre>
+
+<h3 id="s9-4">9.4 Configuration files</h3>
+<p>A file in an <code>etc</code> directory that you changed is never written over. When a package brings a new one it lands
+next to yours:</p>
+<pre>find /etc /usr/local/etc -name '*.new'
+diff -u FILE FILE.new</pre>
+
+<h3 id="s9-5">9.5 Backups</h3>
+<p>Your files, the settings, and the list of packages are enough to make the machine again:</p>
+<pre>mag list &gt; ~/packages.txt
+doas tar -czf /mnt/backup.tar.gz /home /etc /usr/local/etc /boot/loader.conf</pre>
+
+<h3 id="s9-6">9.6 Failures you will see</h3>
+<table class="grid">
+<tr><th>what you see</th><th>why, and what to do</th></tr>
+<tr><td>mag finds no package of that name</td><td><code>doas mag update</code>, then <code>mag search</code></td></tr>
+<tr><td>a sum that does not match</td><td>the list is older than the repository: <code>doas mag update</code> and again</td></tr>
+<tr><td>NAME wants FILE, which OTHER has</td><td>two packages want the same file. <code>-f</code> writes over it, if you are sure</td></tr>
+<tr><td>NAME wants FILE, which is there already and is different</td><td>usually an install that was interrupted. <code>-f</code> finishes it</td></tr>
+<tr><td>a service does not stay up</td><td><code>svc logs NAME</code></td></tr>
+<tr><td>something worse</td><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td></tr>
+</table>
 </main>
 
 <hr>
@@ -75,9 +89,8 @@ rm -rf /var/cache/mag/pkg      downloaded packages; they are fetched again when 
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

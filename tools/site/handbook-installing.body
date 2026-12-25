@@ -1,0 +1,104 @@
+<!-- Handbook|Installing|chamesle-install, and the same install by hand, step by step. -->
+<h2>3. Installing</h2>
+<p><code>chamesle-install</code> asks a few questions and does this whole chapter. The rest of the chapter is the same
+install by hand, for when you want another layout, or to know what it did.</p>
+
+<h3 id="s3-1">3.1 chamesle-install</h3>
+<p>Run it as root on the stick. It asks for the keyboard, the disk, the time zone, your name, a user name, a password and
+the computer's name, shows all of it, and changes nothing before you agree. Then it</p>
+<ol>
+<li>makes four partitions: the BIOS boot code, the EFI partition, swap (as much as you have memory, 8 GB at most, 1 GB on a
+disk under 40 GB) and UFS on the rest</li>
+<li>copies the stick's system onto it</li>
+<li>writes <code>/etc/fstab</code>, the host name, the time zone and the keyboard, for the console and for X</li>
+<li>makes your user, in the groups <code>wheel</code> (may use doas), <code>operator</code> (may mount sticks and use the
+disks) and <code>video</code> (may use the graphics card)</li>
+<li>locks root's password: from then on <code>doas</code> is the way to be root</li>
+<li>adds a "Chamesle" entry to the firmware's boot list, on UEFI</li>
+</ol>
+<p>The log is <code>/var/log/chamesle-install.log</code>, and a copy is kept on the new system.</p>
+
+<h3 id="s3-2">3.2 By hand: the partitions</h3>
+<p>Everything from here on is typed as root on the stick, and <b>erases the disk</b>. The disk is <code>nda0</code>; put
+yours.</p>
+<pre>gpart destroy -F nda0                             the old table, if there is one
+gpart create -s gpt nda0
+gpart add -t freebsd-boot -a 4k -s 512k nda0      p1, for BIOS
+gpart add -t efi -a 1m -s 260m nda0               p2, for UEFI
+gpart add -t freebsd-swap -a 1m -s 4g nda0        p3
+gpart add -t freebsd-ufs -a 1m nda0               p4, the rest
+gpart bootcode -b /boot/pmbr -p /boot/gptboot -i 1 nda0
+gpart show nda0</pre>
+<p>With both p1 and p2 the disk starts on any PC. The last command but one writes the BIOS boot code; on a machine with
+UEFI it does no harm.</p>
+
+<h3 id="s3-3">3.3 The file systems</h3>
+<pre>newfs_msdos -F 32 -c 1 -L CHAMESLE /dev/nda0p2
+newfs -U -j -L root /dev/nda0p4
+mount -o noatime /dev/nda0p4 /mnt</pre>
+<p><code>-U</code> is soft updates and <code>-j</code> their journal: after a crash the check takes seconds.
+<code>-L root</code> gives the file system a name, so it is <code>/dev/ufs/root</code> whichever port the disk is on. Pick
+another name if a disk in the machine has a <code>root</code> already.</p>
+
+<h3 id="s3-4">3.4 The system</h3>
+<p>The stick runs the same system it installs, so installing is a copy without what is only the stick's:</p>
+<pre>tar -C / --one-file-system -cf - --exclude ./mnt --exclude ./tmp --exclude ./var/tmp \
+    --exclude ./var/run --exclude ./var/cache/mag/pkg --exclude ./boot/efi . | tar -C /mnt -xpf -
+cd /mnt
+mkdir -p mnt var/run boot/efi home dev proc sys run
+mkdir -p -m 1777 tmp var/tmp</pre>
+
+<h3 id="s3-5">3.5 The loader</h3>
+<pre>mount -t msdosfs /dev/nda0p2 /mnt/boot/efi
+mkdir -p /mnt/boot/efi/EFI/BOOT /mnt/boot/efi/EFI/chamesle
+cp /boot/loader.efi /mnt/boot/efi/EFI/BOOT/BOOTX64.EFI
+cp /boot/loader.efi /mnt/boot/efi/EFI/chamesle/loader.efi
+efibootmgr -c -a -L Chamesle -l /mnt/boot/efi/EFI/chamesle/loader.efi</pre>
+<p>The first copy is where every firmware looks by itself, the second is what the boot list entry names. Skip
+<code>efibootmgr</code> on BIOS. Then edit <code>/mnt/boot/loader.conf</code>: take out the line
+<code>chamesle.live="YES"</code> and point the root at the new file system:</p>
+<pre>vfs.root.mountfrom="ufs:/dev/ufs/root"</pre>
+
+<h3 id="s3-6">3.6 fstab, name, time and keyboard</h3>
+<pre>cat &gt; /mnt/etc/fstab &lt;&lt;'X'
+/dev/ufs/root  /     ufs   rw,noatime  1 1
+/dev/nda0p3    none  swap  sw          0 0
+X
+echo mybox &gt; /mnt/etc/hostname
+printf '127.0.0.1\tlocalhost mybox\n::1\t\tlocalhost mybox\n' &gt; /mnt/etc/hosts
+ln -sfn /usr/share/zoneinfo/Europe/Paris /mnt/etc/localtime
+echo fr &gt; /mnt/etc/keymap</pre>
+<p>The names for the keyboard are the files in <code>/usr/share/vt/keymaps</code>, without <code>.kbd</code>.</p>
+
+<h3 id="s3-7">3.7 A login, and your user</h3>
+<p>The stick starts a root shell on the first console. The login to replace it with is beside it, and so is the
+greeting:</p>
+<pre>cd /mnt/etc
+mv dinit.d/getty-ttyv0.login dinit.d/getty-ttyv0
+mv motd.login motd
+rm -f hostid machine-id ../var/lib/dbus/machine-id        the new system makes its own
+pw -R /mnt useradd alice -c "Alice" -m -k /etc/skel -s /usr/local/bin/oksh -G wheel,operator,video -h 0
+pw -R /mnt usermod root -h -                              no root password works</pre>
+<p><code>-h 0</code> reads the password from the keyboard, and shows it while you type. <b>Do not skip the last line</b>:
+on the stick root has an empty password.</p>
+
+<h3 id="s3-8">3.8 First start</h3>
+<pre>cd /
+umount /mnt/boot/efi /mnt
+svc reboot</pre>
+<p>Take the stick out when the screen goes black. Log in as your user, then go on with
+<a href="handbook-mag.html">mag</a>.</p>
+
+<h3 id="s3-9">3.9 Next to another system</h3>
+<p>The installer always takes a whole disk. By hand, Chamesle can go in free space on a GPT disk of a UEFI machine. Make
+a backup, make the space with the other system's own tools (Windows' Disk Management shrinks its partition), and turn
+off Windows' fast startup and BitLocker first. Then, on the stick:</p>
+<ol>
+<li><code>gpart show nda0</code>, and note the EFI partition's number. Make no new table and no new EFI partition: add only
+<code>freebsd-swap</code> and <code>freebsd-ufs</code> (3.2) in the free space.</li>
+<li>Go on with 3.3 and 3.4, with the numbers <code>gpart</code> gave you, and <b>without</b>
+<code>newfs_msdos</code>.</li>
+<li>In 3.5 mount the EFI partition that is there, and copy only to <code>EFI/chamesle/</code>.
+<code>EFI/BOOT/BOOTX64.EFI</code> may be the other system's.</li>
+</ol>
+<p>The firmware's boot menu then has both. This has had less testing than the whole-disk way.</p>

@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Installing - Chamesle</title>
-<meta name="description" content="The live system has chamesle-install, which asks for the disk, the file system (ZFS, btrfs or ext4), the bootloader">
+<meta name="description" content="chamesle-install, and the same install by hand, step by step.">
 <link rel="canonical" href="https://chamesle.org/handbook-installing.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Installing - Chamesle">
-<meta property="og:description" content="The live system has chamesle-install, which asks for the disk, the file system (ZFS, btrfs or ext4), the bootloader">
+<meta property="og:description" content="chamesle-install, and the same install by hand, step by step.">
 <meta property="og:url" content="https://chamesle.org/handbook-installing.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,173 +31,113 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="handbook-preparing.html">&larr; Preparing</a> | <a href="docs.html">Contents</a> | <a href="handbook-mag.html">mag &rarr;</a></p>
 <h2>3. Installing</h2>
-<p>The live system has <code>chamesle-install</code>, which asks for the disk, the file system (ZFS, btrfs or ext4), the bootloader (limine or GRUB), the firmware (what the machine has is ticked), wifi, the host name, the root password and a user, and then does this chapter on the whole disk. The log is <code>/var/log/chamesle-install.log</code>, and a copy is kept on the new system. The rest of the chapter is the same install by hand, for another layout or to know what it did.</p>
-<p>Follow the BIOS or the UEFI variant where they differ. The disk here is <code>/dev/sda</code>; change it to yours. Everything below is run as root on the live system, and it erases the disk.</p>
-<p>There are two ways through 3.1 and 3.2: <code>chamesle-disk</code> does the partitioning and the file systems, or you do both yourself. From 3.3 on the steps are the same, and they are yours: <code>chamesle-disk</code> is only a helper.</p>
-<h2 id="s3-1">3.1 chamesle-disk</h2>
-<pre>chamesle-disk /dev/sda
-chamesle-disk -t btrfs /dev/sda
-chamesle-disk -t ext4 -y /dev/sda</pre>
-<p><code>-t</code> is the file system of the root: <code>zfs</code> (the default), <code>btrfs</code> or <code>ext4</code>. btrfs gets the subvolumes <code>@</code> for <code>/</code> and <code>@home</code> for <code>/home</code>, mounted with <code>compress=zstd</code>. <code>-y</code> asks nothing and lays out the whole disk as in the table below.</p>
-<p>It lists the disk and asks you to type its name before it touches anything. Then it starts <code>cfdisk</code> so you lay out the partitions. Three of them work for BIOS and UEFI both:</p>
-<table>
-<tr><th>partition</th><th>size</th><th>type</th><th>use</th></tr>
-<tr><td>1</td><td>1M</td><td>BIOS boot</td><td>limine's BIOS code, not used on UEFI</td></tr>
-<tr><td>2</td><td>512M</td><td>EFI System</td><td><code>/boot</code>, FAT32</td></tr>
-<tr><td>3</td><td>the rest</td><td>Linux filesystem</td><td><code>/</code>, ZFS</td></tr>
-</table>
-<p>Write the table and quit cfdisk. chamesle-disk lists the partitions and asks which one is the boot partition and which is the root. Then it does, in this order:</p>
-<pre>mkfs.fat -F32 BOOT
-zpool create -f -o ashift=12 -O compression=zstd -O acltype=posixacl -O xattr=sa -O mountpoint=none -R /mnt rpool ROOT
-zfs create -o mountpoint=/ -o canmount=noauto rpool/root
-zfs mount rpool/root
-zfs create -o mountpoint=/home rpool/home
-zfs create -o mountpoint=/var rpool/var
-zpool set bootfs=rpool/root rpool</pre>
-<p>and mounts <code>rpool/root</code>, <code>rpool/home</code> and <code>rpool/var</code> under <code>/mnt</code> and the boot partition on <code>/mnt/boot</code>. It also writes <code>/mnt/etc/fstab</code> with the boot partition by UUID and the <code>proc</code>, <code>sysfs</code> and <code>tmpfs</code> lines. It writes nothing else.</p>
-<p>ZFS mounts its own datasets, so the fstab does not list them. limine cannot read ZFS: the kernel, the initramfs and <code>limine.conf</code> live on the FAT partition, which is <code>/boot</code>.</p>
-<p>ZFS on a machine with little memory is slow; on the 256 MB machine use ext4 (3.2).</p>
-<h2 id="s3-2">3.2 Partitioning and file systems by hand</h2>
-<p>For a root on ext4. The layout is the one in 3.1, <code>sda1</code> to <code>sda3</code>:</p>
-<pre>sfdisk /dev/sda &lt;&lt;P
-label: gpt
-size=1M, type=21686148-6449-6E6F-744E-656564454649
-size=512M, type=U
-type=L
-P</pre>
-<p>On an NVMe disk the partitions are <code>/dev/nvme0n1p1</code> and so on. Replace <code>sda1</code>, <code>sda2</code> and <code>sda3</code> throughout.</p>
-<pre>mkfs.fat -F32 /dev/sda2
-mkfs.ext4 /dev/sda3
-mount /dev/sda3 /mnt
-mkdir /mnt/boot
-mount /dev/sda2 /mnt/boot</pre>
-<p>The FAT partition is <code>/boot</code>. The kernel and <code>limine.conf</code> end up there, where limine looks for them on both BIOS and UEFI.</p>
-<h2 id="s3-3">3.3 chamesle-bootstrap</h2>
-<pre>chamesle-bootstrap /mnt</pre>
-<p>That is the whole base. It copies <code>/etc/mag/repos</code> and <code>/etc/mag/keys</code> of the live system into <code>/mnt</code>, runs <code>mag update</code> there, and installs <code>chamesle-base</code>, the kernel (<code>linux-lts</code>) and its firmware with everything they need. The kernel package writes <code>vmlinuz-lts</code> and <code>initramfs-lts</code> into <code>/mnt/boot</code>. It takes as long as the download, a few minutes.</p>
-<pre>chamesle-bootstrap [-a ARCH] [-n HOSTNAME] [-k KERNEL] [-f FIRMWARE] TARGET [PACKAGE]...</pre>
-<table>
-<tr><th>option</th><th>what</th></tr>
-<tr><td><code>-n</code></td><td>the host name, <code>chamesle</code> if not given</td></tr>
-<tr><td><code>-f</code></td><td>the firmware package. The default, <code>linux-firmware-none</code>, has no firmware; take the one your hardware needs (7.4)</td></tr>
-<tr><td><code>-k</code></td><td>the kernel package, <code>linux-lts</code> if not given</td></tr>
-<tr><td><code>-a</code></td><td>the architecture, the machine's own if not given (3.10)</td></tr>
-</table>
-<p>Packages after the target go in too. A ThinkPad with Intel wireless and graphics, with an editor:</p>
-<pre>chamesle-bootstrap -n t480 -f linux-firmware-intel /mnt vim</pre>
-<p>What <code>chamesle-base</code> brings: OpenRC and the files of chapter 6, mag, rifle, mksh, busybox for the tools rifle does not have, bash, <code>agetty</code>, eudev, kmod, dhcpcd, e2fsprogs, curl and <code>arch-chroot</code>.</p>
-<h2 id="s3-4">3.4 Working inside the new root</h2>
-<pre>arch-chroot /mnt
-arch-chroot /mnt passwd root</pre>
-<p><code>arch-chroot</code> is Arch's, the same script. It mounts <code>proc</code>, <code>sys</code>, <code>dev</code>, <code>dev/pts</code>, <code>dev/shm</code>, <code>run</code> and <code>tmp</code> under the directory, puts the live system's <code>/etc/resolv.conf</code> in it, and takes the mounts away again when the command ends. Without a command it starts bash. Inside, <code>mag install name</code> works as on the finished system.</p>
-<h2 id="s3-5">3.5 fstab</h2>
-<p>If you used chamesle-disk the file is written. Look at it: the boot partition by UUID on <code>/boot</code>, then <code>proc</code>, <code>sysfs</code> and <code>tmpfs</code>, and nothing for the ZFS datasets, because ZFS mounts them itself.</p>
-<p>By hand, <code>blkid</code> prints the UUIDs:</p>
-<pre>blkid /dev/sda2 /dev/sda3</pre>
-<p>Write <code>/mnt/etc/fstab</code>:</p>
-<pre>UUID=ROOT-UUID  /      ext4   defaults        0 1
-UUID=BOOT-UUID  /boot  vfat   defaults        0 2
-proc            /proc  proc   defaults        0 0
-sysfs           /sys   sysfs  defaults        0 0
-tmpfs           /tmp   tmpfs  nosuid,nodev    0 0</pre>
-<p>A root on ZFS gets no root line.</p>
-<h2 id="s3-6">3.6 Host name and password</h2>
-<p>The host name is in <code>/mnt/etc/hostname</code>, from <code>-n</code>. Set the root password:</p>
-<pre>arch-chroot /mnt passwd root</pre>
-<p>The hash goes into <code>/etc/shadow</code>. The login shell of root is mksh.</p>
-<h2 id="s3-7">3.7 The boot entry</h2>
-<pre>chamesle-boot /mnt
-chamesle-boot -b grub /mnt</pre>
-<p><code>-b grub</code> installs GRUB instead of limine, for UEFI and for BIOS, and writes <code>/boot/grub/grub.cfg</code> the same way.</p>
-<p>It looks at what is mounted on <code>/mnt</code> and <code>/mnt/boot</code> and</p>
-<ul>
-<li>installs <code>limine</code> into the new root, so its boot files and its <code>limine</code> are the same version</li>
-<li>for a root on ZFS, installs <code>zfs</code> and <code>zfs-lts</code>, adds <code>zfs</code> to the initramfs (7.5) and <code>zfs-import</code> and <code>zfs-mount</code> to the sysinit runlevel; for btrfs, installs <code>btrfs-progs</code>, adds <code>btrfs</code> to the initramfs and puts the subvolume on the kernel command line</li>
-<li>writes <code>/mnt/boot/limine.conf</code> with an entry for every kernel in <code>/mnt/boot</code>, the root by UUID, or by dataset on ZFS</li>
-<li>copies <code>BOOTX64.EFI</code> to <code>EFI/BOOT/</code> on the boot partition, for UEFI</li>
-<li>runs <code>limine bios-install</code> on the disk, for BIOS; on a GPT disk only when it has a BIOS boot partition, else it says the disk boots by UEFI only</li>
-</ul>
-<p>An old <code>limine.conf</code> is kept as <code>limine.conf.old</code>. If <code>/boot</code> is not FAT, limine cannot read it; chamesle-boot then writes nothing and prints an entry for the GRUB of the system already on the machine (3.11).</p>
-<p>What it does by hand follows; skip to 3.8 if it said nothing went wrong.</p>
-<pre>ls /mnt/boot
-System.map-7.3.5-0-lts  config-7.3.5-0-lts  initramfs-lts  vmlinuz-lts</pre>
-<p>The names stay the same when the kernel is updated, so <code>limine.conf</code> is written once. <code>/mnt/boot/limine.conf</code>, with the UUID of the root partition:</p>
-<pre>timeout: 3
+<p><code>chamesle-install</code> asks a few questions and does this whole chapter. The rest of the chapter is the same
+install by hand, for when you want another layout, or to know what it did.</p>
 
-/Chamesle
-    protocol: linux
-    path: boot():/vmlinuz-lts
-    module_path: boot():/initramfs-lts
-    cmdline: root=UUID=ROOT-UUID modules=sd-mod,usb-storage,nvme,ext4 rootfstype=ext4 quiet</pre>
-<p><code>boot()</code> is the partition <code>limine.conf</code> is on, which is <code>/boot</code>. The initramfs finds the root, loads the modules on the command line and starts <code>/sbin/init</code>. Take <code>quiet</code> out to see the kernel's messages. For a serial console add <code>console=ttyS0,115200</code>.</p>
-<p>A root on ZFS names the dataset; the initramfs needs the zfs module, which is section 7.5:</p>
-<pre>    cmdline: root=ZFS=rpool/root rootfstype=zfs quiet</pre>
-<p>Install limine into the new root, and use its files, not the ones of the live system; the two can differ in version, and limine's BIOS stage only works with a <code>limine-bios.sys</code> of its own version:</p>
-<pre>arch-chroot /mnt mag install limine</pre>
-<h3 id="bios">BIOS</h3>
-<pre>cp /mnt/usr/share/limine/limine-bios.sys /mnt/boot/
-arch-chroot /mnt limine bios-install /dev/sda</pre>
-<p><code>limine bios-install</code> writes the loader to the start of the disk and into the BIOS boot partition, which a GPT disk needs (3.1). <code>limine-bios.sys</code> on the FAT partition is the part it loads.</p>
-<h3 id="uefi">UEFI</h3>
-<pre>mkdir -p /mnt/boot/EFI/BOOT
-cp /mnt/usr/share/limine/BOOTX64.EFI /mnt/boot/EFI/BOOT/</pre>
-<p>The firmware starts <code>EFI/BOOT/BOOTX64.EFI</code> of the EFI System partition by itself.</p>
-<p>Do both and the disk boots either way.</p>
-<h2 id="s3-8">3.8 First boot</h2>
-<pre>umount -R /mnt
-zpool export rpool
-reboot</pre>
-<p>Leave out <code>zpool export</code> if the root is not on ZFS.</p>
-<p>Take out the installation medium. limine shows the entry for three seconds and boots the kernel. OpenRC mounts the file systems, starts the services of the runlevels and puts a login on the ttys. Log in as root. <code>dhcpcd</code> brings up a cable at boot; for wireless see section 6.8.</p>
-<h2 id="s3-9">3.9 What to install next</h2>
-<pre>mag install vim htop tmux
-mag search irc</pre>
-<p>Chapter 4 has the rest, chapter 10 a graphical desktop.</p>
-<h2 id="s3-10">3.10 32-bit machines</h2>
-<p>On a 32-bit PC (Pentium 4, Athlon XP and the like) boot the ISO on another machine, or install from any Linux there (2.2), and give the architecture:</p>
-<pre>chamesle-bootstrap -a x86 /mnt</pre>
-<p>The x86 repository has the same packages, built for i686 with SSE2. <code>-a x86</code> is written to <code>/mnt/etc/mag/arch</code>, and mag keeps to it from then on. <code>rifle</code> is only built for x86_64, so on x86 busybox gives the coreutils. limine boots 32-bit BIOS machines as well; the entry is the same.</p>
-<h2 id="s3-11">3.11 Next to another system</h2>
-<p>To keep a Linux that is already on the disk, Chamesle goes on a partition of its own and the other system's GRUB boots both. The other system is not changed, except for one GRUB entry. Make a backup first; shrinking a file system that is in use is not possible, so it is done from the ISO.</p>
-<p>Say the disk has an EFI partition <code>nvme0n1p1</code> and the other system's ext4 root <code>nvme0n1p2</code>, 238G with 100G free. Shrink it to 170G and make the file system fit its partition again:</p>
-<pre>e2fsck -f /dev/nvme0n1p2
-resize2fs /dev/nvme0n1p2 170G
-cfdisk /dev/nvme0n1</pre>
-<p>In cfdisk resize <code>nvme0n1p2</code> to 171G (a little more than the file system, never less), make <code>nvme0n1p3</code> in the free space, write and quit. Then</p>
-<pre>resize2fs /dev/nvme0n1p2
-mkfs.ext4 /dev/nvme0n1p3
-mount /dev/nvme0n1p3 /mnt</pre>
-<p>Leave the EFI partition alone and do not mount anything on <code>/mnt/boot</code>: the kernel stays in <code>/boot</code> on the ext4 root, where GRUB reads it. Go on with 3.3 to 3.6. <code>chamesle-boot /mnt</code> then prints a GRUB entry; boot the other system, put the entry at the end of its <code>/etc/grub.d/40_custom</code> and run <code>grub-mkconfig -o /boot/grub/grub.cfg</code>.</p>
-<p>To use the same home in both, mount the other root in Chamesle and bind its <code>/home</code>, in <code>/etc/fstab</code>:</p>
-<pre>UUID=OTHER-ROOT-UUID /old ext4 defaults 0 2
-/old/home /home none bind 0 0</pre>
-<p>and make your user with the same name, user number and group number as there (<code>id</code> on the other system says them):</p>
-<pre>mkdir /old
-addgroup -g 1000 alice
-adduser -H -u 1000 -G alice alice</pre>
-<p><code>-H</code> makes no home, since the other system's is used: the files, the dotfiles and the settings of the programs are the same in both systems.</p>
-<h2 id="s3-12">3.12 The glibc Chamesle</h2>
-<p>The install is the same, with <code>-l glibc</code> for chamesle-bootstrap. ZFS is not there: neither Artix nor Arch carries it, so the root is btrfs or ext4.</p>
-<pre>chamesle-disk -t btrfs -y /dev/sda
-chamesle-bootstrap -l glibc -n box -f &quot;linux-firmware-intel linux-firmware-realtek&quot; /mnt networkmanager networkmanager-openrc</pre>
-<p>The repos and keyrings come from <code>/usr/share/chamesle/glibc</code> on the live system. <code>-k</code> is the kernel (<code>linux-lts</code>, or <code>linux</code>, <code>linux-zen</code>); <code>-f</code> the firmware, split by vendor as in Arch (<code>linux-firmware-amdgpu</code>, <code>-nvidia</code>, <code>-atheros</code>, <code>-broadcom</code>, <code>-mediatek</code>, or <code>linux-firmware</code> for all of it). For an NVIDIA card, add <code>nvidia-open-lts nvidia-utils</code> (<code>nvidia-open</code> with <code>linux</code>). Users are made with <code>useradd</code>, services have their names from Artix (<code>NetworkManager</code>, <code>iwd</code>):</p>
-<pre>echo root:PASSWORD | arch-chroot /mnt chpasswd
-arch-chroot /mnt useradd -m -G wheel,video,input,audio alice
-arch-chroot /mnt passwd alice
-arch-chroot /mnt rc-update del dhcpcd default
-arch-chroot /mnt rc-update add NetworkManager default
-chamesle-boot /mnt</pre>
-<p>chamesle-boot sees the glibc system and writes the entries for mkinitcpio's <code>initramfs-linux-lts.img</code>. The base keeps the name Chamesle where Artix's packages would put theirs: os-release, the release files, GRUB's menu and the line OpenRC boots with (<code>/usr/lib/chamesle/brand</code>, run again by a hook when those packages come).</p>
-<hr>
-<p><a href="handbook-preparing.html">&larr; Preparing</a> | <a href="docs.html">Contents</a> | <a href="handbook-mag.html">mag &rarr;</a></p>
+<h3 id="s3-1">3.1 chamesle-install</h3>
+<p>Run it as root on the stick. It asks for the keyboard, the disk, the time zone, your name, a user name, a password and
+the computer's name, shows all of it, and changes nothing before you agree. Then it</p>
+<ol>
+<li>makes four partitions: the BIOS boot code, the EFI partition, swap (as much as you have memory, 8 GB at most, 1 GB on a
+disk under 40 GB) and UFS on the rest</li>
+<li>copies the stick's system onto it</li>
+<li>writes <code>/etc/fstab</code>, the host name, the time zone and the keyboard, for the console and for X</li>
+<li>makes your user, in the groups <code>wheel</code> (may use doas), <code>operator</code> (may mount sticks and use the
+disks) and <code>video</code> (may use the graphics card)</li>
+<li>locks root's password: from then on <code>doas</code> is the way to be root</li>
+<li>adds a "Chamesle" entry to the firmware's boot list, on UEFI</li>
+</ol>
+<p>The log is <code>/var/log/chamesle-install.log</code>, and a copy is kept on the new system.</p>
+
+<h3 id="s3-2">3.2 By hand: the partitions</h3>
+<p>Everything from here on is typed as root on the stick, and <b>erases the disk</b>. The disk is <code>nda0</code>; put
+yours.</p>
+<pre>gpart destroy -F nda0                             the old table, if there is one
+gpart create -s gpt nda0
+gpart add -t freebsd-boot -a 4k -s 512k nda0      p1, for BIOS
+gpart add -t efi -a 1m -s 260m nda0               p2, for UEFI
+gpart add -t freebsd-swap -a 1m -s 4g nda0        p3
+gpart add -t freebsd-ufs -a 1m nda0               p4, the rest
+gpart bootcode -b /boot/pmbr -p /boot/gptboot -i 1 nda0
+gpart show nda0</pre>
+<p>With both p1 and p2 the disk starts on any PC. The last command but one writes the BIOS boot code; on a machine with
+UEFI it does no harm.</p>
+
+<h3 id="s3-3">3.3 The file systems</h3>
+<pre>newfs_msdos -F 32 -c 1 -L CHAMESLE /dev/nda0p2
+newfs -U -j -L root /dev/nda0p4
+mount -o noatime /dev/nda0p4 /mnt</pre>
+<p><code>-U</code> is soft updates and <code>-j</code> their journal: after a crash the check takes seconds.
+<code>-L root</code> gives the file system a name, so it is <code>/dev/ufs/root</code> whichever port the disk is on. Pick
+another name if a disk in the machine has a <code>root</code> already.</p>
+
+<h3 id="s3-4">3.4 The system</h3>
+<p>The stick runs the same system it installs, so installing is a copy without what is only the stick's:</p>
+<pre>tar -C / --one-file-system -cf - --exclude ./mnt --exclude ./tmp --exclude ./var/tmp \
+    --exclude ./var/run --exclude ./var/cache/mag/pkg --exclude ./boot/efi . | tar -C /mnt -xpf -
+cd /mnt
+mkdir -p mnt var/run boot/efi home dev proc sys run
+mkdir -p -m 1777 tmp var/tmp</pre>
+
+<h3 id="s3-5">3.5 The loader</h3>
+<pre>mount -t msdosfs /dev/nda0p2 /mnt/boot/efi
+mkdir -p /mnt/boot/efi/EFI/BOOT /mnt/boot/efi/EFI/chamesle
+cp /boot/loader.efi /mnt/boot/efi/EFI/BOOT/BOOTX64.EFI
+cp /boot/loader.efi /mnt/boot/efi/EFI/chamesle/loader.efi
+efibootmgr -c -a -L Chamesle -l /mnt/boot/efi/EFI/chamesle/loader.efi</pre>
+<p>The first copy is where every firmware looks by itself, the second is what the boot list entry names. Skip
+<code>efibootmgr</code> on BIOS. Then edit <code>/mnt/boot/loader.conf</code>: take out the line
+<code>chamesle.live="YES"</code> and point the root at the new file system:</p>
+<pre>vfs.root.mountfrom="ufs:/dev/ufs/root"</pre>
+
+<h3 id="s3-6">3.6 fstab, name, time and keyboard</h3>
+<pre>cat &gt; /mnt/etc/fstab &lt;&lt;'X'
+/dev/ufs/root  /     ufs   rw,noatime  1 1
+/dev/nda0p3    none  swap  sw          0 0
+X
+echo mybox &gt; /mnt/etc/hostname
+printf '127.0.0.1\tlocalhost mybox\n::1\t\tlocalhost mybox\n' &gt; /mnt/etc/hosts
+ln -sfn /usr/share/zoneinfo/Europe/Paris /mnt/etc/localtime
+echo fr &gt; /mnt/etc/keymap</pre>
+<p>The names for the keyboard are the files in <code>/usr/share/vt/keymaps</code>, without <code>.kbd</code>.</p>
+
+<h3 id="s3-7">3.7 A login, and your user</h3>
+<p>The stick starts a root shell on the first console. The login to replace it with is beside it, and so is the
+greeting:</p>
+<pre>cd /mnt/etc
+mv dinit.d/getty-ttyv0.login dinit.d/getty-ttyv0
+mv motd.login motd
+rm -f hostid machine-id ../var/lib/dbus/machine-id        the new system makes its own
+pw -R /mnt useradd alice -c "Alice" -m -k /etc/skel -s /usr/local/bin/oksh -G wheel,operator,video -h 0
+pw -R /mnt usermod root -h -                              no root password works</pre>
+<p><code>-h 0</code> reads the password from the keyboard, and shows it while you type. <b>Do not skip the last line</b>:
+on the stick root has an empty password.</p>
+
+<h3 id="s3-8">3.8 First start</h3>
+<pre>cd /
+umount /mnt/boot/efi /mnt
+svc reboot</pre>
+<p>Take the stick out when the screen goes black. Log in as your user, then go on with
+<a href="handbook-mag.html">mag</a>.</p>
+
+<h3 id="s3-9">3.9 Next to another system</h3>
+<p>The installer always takes a whole disk. By hand, Chamesle can go in free space on a GPT disk of a UEFI machine. Make
+a backup, make the space with the other system's own tools (Windows' Disk Management shrinks its partition), and turn
+off Windows' fast startup and BitLocker first. Then, on the stick:</p>
+<ol>
+<li><code>gpart show nda0</code>, and note the EFI partition's number. Make no new table and no new EFI partition: add only
+<code>freebsd-swap</code> and <code>freebsd-ufs</code> (3.2) in the free space.</li>
+<li>Go on with 3.3 and 3.4, with the numbers <code>gpart</code> gave you, and <b>without</b>
+<code>newfs_msdos</code>.</li>
+<li>In 3.5 mount the EFI partition that is there, and copy only to <code>EFI/chamesle/</code>.
+<code>EFI/BOOT/BOOTX64.EFI</code> may be the other system's.</li>
+</ol>
+<p>The firmware's boot menu then has both. This has had less testing than the whole-disk way.</p>
 </main>
 
 <hr>
@@ -208,9 +145,8 @@ chamesle-boot /mnt</pre>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

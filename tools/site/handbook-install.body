@@ -1,0 +1,78 @@
+<!-- Handbook|Disks and booting|Partition tables, UEFI and BIOS, file systems, the loader and its menu, and rescuing a system from the stick. -->
+<h2>Disks and booting</h2>
+<p><i>Disks, partitions, file systems and loaders: what they are, and how Chamesle sets them up. The steps are in
+<a href="handbook-installing.html">chapter 3</a>.</i></p>
+
+<h2 id="tables">Disks and partition tables</h2>
+<p>A disk is a row of blocks, nothing more. A partition table at its start cuts the row into partitions, and each holds
+one file system, or swap. There are two kinds of table:</p>
+<table class="grid">
+<tr><th>table</th><th>what it is</th><th>who starts from it</th></tr>
+<tr><td>GPT</td><td>the current one: 128 partitions, each with a type, disks past 2 TB, a copy at the end of the disk</td><td>UEFI, and BIOS with a small boot partition. Chamesle uses it always</td></tr>
+<tr><td>MBR</td><td>the old one: 4 partitions, 2 TB at most. FreeBSD calls them slices: <code>da0s1</code></td><td>BIOS; most sticks from the shop have it</td></tr>
+</table>
+<pre>gpart show                   the tables of every disk
+gpart show -l nda0           with names
+geom disk list               sizes and models</pre>
+
+<h2 id="firmware">UEFI and BIOS</h2>
+<p>The firmware is what runs before anything on the disk. UEFI reads a FAT partition, the EFI partition, and starts a
+program from it. BIOS reads the first 512 bytes of the disk and jumps into them, and those load the rest. Machines from
+about 2012 on have UEFI. Chamesle's disks have both ways in.</p>
+<pre>sysctl machdep.bootmethod    UEFI or BIOS: how this machine started
+doas efibootmgr              the firmware's boot list, on UEFI
+doas efibootmgr -n -b 0003   start entry 0003 next time, once</pre>
+<p>Secure Boot lets only signed loaders run. Chamesle's is not signed, so it has to be off.</p>
+
+<h2 id="filesystems">File systems</h2>
+<table class="grid">
+<tr><th>file system</th><th>what it is good at</th><th>on Chamesle</th></tr>
+<tr><td>UFS</td><td>the BSDs' own, plain and proven. With soft updates and their journal it is right again seconds after a crash</td><td>what the installer makes</td></tr>
+<tr><td>ZFS</td><td>pools of disks, checksums on every block, snapshots, compression; wants memory</td><td>works, for data disks and by hand; not offered by the installer</td></tr>
+<tr><td>FAT</td><td>what every system and every firmware reads</td><td>the EFI partition, sticks</td></tr>
+<tr><td>ext4</td><td>Linux's</td><td>reads and writes it, without its journal</td></tr>
+<tr><td>NTFS, exFAT</td><td>Windows' disks, big sticks</td><td>with a package (<a href="handbook-base.html#s6-9">6.9</a>)</td></tr>
+</table>
+<p>A file system is made with <code>newfs</code> (<code>mkfs</code> on Linux), checked with <code>fsck</code>, and mounted
+with <code>mount</code>. A new data disk, from nothing:</p>
+<pre>doas gpart create -s gpt ada1
+doas gpart add -t freebsd-ufs -a 1m ada1
+doas newfs -U -j -L data /dev/ada1p1
+doas mkdir /data
+doas mount /dev/ufs/data /data</pre>
+
+<h2 id="loader">The loader and its menu</h2>
+<p>The loader is FreeBSD's, with Chamesle's menu. It finds the kernel, loads it with the modules that
+<code>/boot/loader.conf</code> names, and jumps. In the menu:</p>
+<table class="grid">
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>1, Enter</td><td>start</td></tr>
+<tr><td>2</td><td>start in single user mode: a root shell and nothing else running</td></tr>
+<tr><td>3</td><td>the loader prompt</td></tr>
+<tr><td>4</td><td>restart</td></tr>
+</table>
+<p>Below those it offers the kernels it found in <code>/boot</code> and some options. At the loader prompt:</p>
+<pre>show                         every setting
+set name=value               change one for this start
+ls /boot                     look around
+lsdev                        the disks it sees
+boot                         go</pre>
+<p>What you <code>set</code> there is forgotten after one start. To keep it, put it in <code>/boot/loader.conf</code>.</p>
+
+<h2 id="rescue">Rescue from the stick</h2>
+<p>When an installed system does not start, start the stick and step into it. <code>chroot</code> runs a shell whose
+<code>/</code> is the installed system, on the stick's kernel:</p>
+<pre>gpart show                               find the freebsd-ufs partition
+fsck_ffs -y /dev/nda0p4
+mount /dev/nda0p4 /mnt
+mount -t devfs devfs /mnt/dev
+cp /etc/resolv.conf /mnt/etc/
+chroot /mnt /bin/sh</pre>
+<p>Inside, things work as on the real system: <code>mag</code> installs and removes, <code>passwd alice</code> sets a new
+password, <code>vi /boot/loader.conf</code> and <code>/etc/fstab</code> fix what is wrong there. Leave with
+<code>exit</code>, then</p>
+<pre>umount /mnt/dev /mnt
+svc reboot</pre>
+<p>To put the loader back, mount the EFI partition and copy <code>loader.efi</code> again, as in
+<a href="handbook-installing.html#s3-5">3.5</a>; for BIOS, the <code>gpart bootcode</code> line of
+<a href="handbook-installing.html#s3-2">3.2</a>.</p>

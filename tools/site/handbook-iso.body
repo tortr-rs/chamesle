@@ -1,0 +1,43 @@
+<!-- Handbook|The stick|What is on the Chamesle image, how it starts, making your own, trying it in a virtual machine. -->
+<h2>8. The stick</h2>
+<h3 id="s8-1">8.1 What it is</h3>
+<p>The image is a whole Chamesle on a USB stick: the same files <code>chamesle-install</code> puts on a disk. It is a
+normal UFS file system and not a compressed one, so what you change on it is still there next time. It also makes a rescue
+stick (<a href="handbook-install.html#rescue">Rescue</a>).</p>
+<table class="grid">
+<tr><th></th><th>on the stick</th><th>installed</th></tr>
+<tr><td>first console</td><td>a root shell by itself</td><td>a login</td></tr>
+<tr><td>root</td><td>empty password</td><td>locked; <code>doas</code></td></tr>
+<tr><td>root file system</td><td>the one named <code>chamesle</code></td><td>a name of its own, <code>ch</code> and eight digits</td></tr>
+</table>
+
+<h3 id="s8-2">8.2 How it starts</h3>
+<ol>
+<li>UEFI runs <code>EFI/BOOT/BOOTX64.EFI</code> from the stick's FAT partition. BIOS runs the code in the first sector, then
+the <code>freebsd-boot</code> partition. Both end in the same loader.</li>
+<li>The loader reads <code>/boot/loader.conf</code>, shows the menu, and loads Noel.</li>
+<li>Noel mounts the file system named in <code>vfs.root.mountfrom</code> and starts <code>/sbin/init</code>, winchester.</li>
+</ol>
+
+<h3 id="s8-3">8.3 Making it</h3>
+<p>As root, on FreeBSD 15 or Chamesle, with <code>noel</code>, <code>c</code>, <code>rifle</code>, <code>mag</code> and a
+FreeBSD source tree next to each other, all four built:</p>
+<pre>doas sh noel/tools/release.sh</pre>
+<p>It runs <code>tools/liveroot.sh</code> four times:</p>
+<table class="grid">
+<tr><th>step</th><th>what it does</th></tr>
+<tr><td><code>base</code></td><td>the C library under every name programs look for, rifle and its links, mag, and FreeBSD's hardware tools</td></tr>
+<tr><td><code>pkgs</code></td><td>the few packages in <code>tools/base.pkgs</code>, by mag</td></tr>
+<tr><td><code>system</code></td><td>the kernel with its modules and Wine, and everything in <code>live/</code> over it</td></tr>
+<tr><td><code>image</code></td><td>the stick, for UEFI and BIOS</td></tr>
+</table>
+<p>To make a Chamesle of your own, add packages to <code>tools/base.pkgs</code> and files to <code>live/</code>.</p>
+
+<h3 id="s8-4">8.4 Trying it in a virtual machine</h3>
+<pre>truncate -s 24G disk.img
+qemu-system-x86_64 -m 2G -smp 2 -cpu max -enable-kvm \
+    -drive file=chamesle-1-amd64.img,format=raw \
+    -drive file=disk.img,format=raw</pre>
+<p>The stick is the first disk and the empty one the second. After the install, start it again without the first
+<code>-drive</code>. That is BIOS. For UEFI add your QEMU's firmware with <code>-bios</code>; its place differs between
+systems, often <code>/usr/share/qemu/edk2-x86_64-code.fd</code> or <code>/usr/share/ovmf/OVMF.fd</code>.</p>

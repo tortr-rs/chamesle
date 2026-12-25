@@ -2,37 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Chamesle</title>
-<link rel="stylesheet" href="plain.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chamesle, an operating system</title>
+<meta name="description" content="Chamesle is a free operating system for PCs with its own kernel, C library, shell, tools, init and package manager. It starts as a text login and you build up from there.">
+<link rel="canonical" href="https://chamesle.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Chamesle, an operating system">
+<meta property="og:description" content="Chamesle is a free operating system for PCs with its own kernel, C library, shell, tools, init and package manager. It starts as a text login and you build up from there.">
+<meta property="og:url" content="https://chamesle.org/">
+<link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>
-<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> Chamesle</h1>
-<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
-<hr>
-<p>Chamesle is a free, complete operating system for PCs. It has its own kernel, <a href="noel.html">Noel</a>, its own C library, its own tools and its own package manager.</p>
 
-<p>It is a system you put together yourself. It starts as a text login with the base and nothing else, and you add what you want: a server, <a href="desktop.html">a desktop</a>, or neither.</p>
+<div id="page">
 
-<p><b>Chamesle 1.0</b> is out. <a href="download.html">Download it</a>, write it to a USB stick, and try it without touching your disk.</p>
+<div id="top">
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+</div>
 
-<p><a href="img/console-1.0.png"><img src="img/console-1.0.png" width="640" height="360" alt="Chamesle 1.0 after logging in"></a></p>
+<div id="nav">
+<b>Home</b> |
+<a href="download.html">Download</a> |
+<a href="handbook.html">Handbook</a> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<a href="source.html">Source</a> |
+<a href="about.html">About</a>
+</div>
 
-<h2>What is in it</h2>
-<ul>
-<li><b>Noel</b>, the kernel. It started from FreeBSD's, and also runs programs built for Linux, OpenBSD, NetBSD and Windows (64-bit, with its own build of Wine).
-<li><b>mag</b>, the package manager. It installs FreeBSD's packages with their dependencies, Arch's and Alpine's in a place of their own, and <code>.deb</code> and <code>.rpm</code> files.
-<li><b>winchester</b>, the first process and the service manager, inside mag.
-<li><b>rifle</b>, the shell and the everyday tools: one C file, no GNU.
-<li><b>c.h</b>, the C library. Everything above runs on it, and so do FreeBSD's packages.
-</ul>
+<main>
+<div class="front">
+<div>
 
-<h2>News</h2>
-<dl>
-<dt>25 December 2026
-<dd>Chamesle 1.0. The first release on Noel.
+<div class="release">
+<p><b>Chamesle 1</b>, 2026-12-25</p>
+<p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">none.xz</a> (unknown), for 64-bit PCs. <a href="download.html">How to write it to a stick</a></p>
+</div>
+
+<h2 id="what">What is Chamesle</h2>
+
+<p>Chamesle is a free, complete operating system for PCs. The kernel is <a href="noel.html">Noel</a>, which started
+from FreeBSD's. The C library, the shell, the everyday tools, the init and the package manager are Chamesle's own, each
+one C file. It boots to a text login and nothing else is running, and you build up from there: a server, a window
+manager, a whole desktop, or none of it.</p>
+
+<figure class="shot"><a href="img/console-1.png"><img src="img/console-1.png" width="720" height="405" alt="Chamesle 1 after logging in, with svc status"></a>
+<figcaption>Chamesle 1 after the first login. This is all of it.</figcaption></figure>
+
+<figure class="shot"><a href="img/install-1.png"><img src="img/install-1.png" width="720" height="405" alt="chamesle-install asking for the last time"></a>
+<figcaption>chamesle-install, just before it writes anything.</figcaption></figure>
+
+<h2 id="parts">Components</h2>
+
+<table class="grid">
+<tr><th>part</th><th>what it is</th></tr>
+<tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's and Windows' through a layer for each</td></tr>
+<tr><td><a href="handbook-userland.html#libc">c.h</a></td><td>the C library, and the dynamic linker. FreeBSD's packages run on it</td></tr>
+<tr><td><a href="handbook-rifle.html">rifle</a></td><td>the shell and more than 150 tools, one C file, no GNU</td></tr>
+<tr><td><a href="handbook-mag.html">mag</a></td><td>the package manager, one C file. FreeBSD's packages, Arch's and Alpine's in a place of their own, .deb and .rpm files</td></tr>
+<tr><td><a href="handbook-base.html">winchester</a></td><td>the init and service manager, inside mag. It reads dinit, OpenRC, runit and systemd services</td></tr>
+<tr><td>oksh</td><td>the login shell, OpenBSD's Korn shell</td></tr>
+<tr><td>hardware tools</td><td>FreeBSD's: ifconfig, gpart, wpa_supplicant and the like</td></tr>
+</table>
+
+<h2 id="install">Install</h2>
+
+<p>Write the image to a stick, start the computer from it, and run</p>
+
+<pre>chamesle-install</pre>
+
+<p>It asks for the keyboard, the disk, the time zone, your name, a password and a name for the computer, and takes the
+whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
+
+<h2 id="news">News</h2>
+
+<dl class="news">
+<dt>2026-12-25</dt>
+<dd><a href="new.html#1">Chamesle 1</a>: a system of its own, on the Noel kernel. No longer a Linux distribution.</dd>
+<dt>2026-12-20</dt>
+<dd><a href="new.html#r36">r36</a>: the last Linux Chamesle. winchester, the service manager, in mag 0.9.</dd>
+<dt>2026-12-19</dt>
+<dd><a href="new.html#r35">r35</a>: rifle 0.4.1 with joey, peek and ptx, and reach in the repo.</dd>
+<dt>2026-11-29</dt>
+<dd><a href="new.html#r31">r31</a>: a BIOS whole-disk install uses a dos disk.</dd>
 </dl>
-<p><a href="new.html">Older news</a>, from when Chamesle was a Linux distribution.</p>
+<p><a href="new.html">All news</a></p>
+
+<h2 id="questions">Questions</h2>
+
+<dl>
+<dt>Is it Linux?</dt>
+<dd>Not any more. Until r36 it was. Linux programs still run, from Arch's and Alpine's packages.</dd>
+<dt>Is it FreeBSD?</dt>
+<dd>The kernel started there and most of its code still is FreeBSD's, and so are the hardware tools and the packages.
+The C library, the shell, the tools, the init, the package manager and the installer are not.</dd>
+<dt>Can I keep Windows, or my other system, on the same disk?</dt>
+<dd>Not with the installer: it takes a whole disk. By hand you can (<a href="handbook-installing.html#s3-9">3.9</a>).</dd>
+<dt>Is there a 32-bit one?</dt>
+<dd>Not of Chamesle 1.</dd>
+<dt>Where is the code?</dt>
+<dd>On <a href="source.html">git.chamesle.org and GitHub</a>.</dd>
+</dl>
+
+<h2 id="contact">Contact</h2>
+
+<p>Questions and bug reports go on the <a href="board.html">board</a>. For a quick talk there is the
+<a href="chat.html">chat</a> (Discord and IRC, <code>#chamesle</code> on Libera.Chat).</p>
+</div>
+
+<div class="side">
+<div class="sbox">
+<h3>Latest</h3>
+<div><span class="ver">Chamesle 1</span><br>2026-12-25<br>x86_64, UEFI and BIOS</div>
+</div>
+<div class="sbox">
+<h3>Download</h3>
+<ul>
+<li><a href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">none.xz</a></li>
+<li><a href="download.html">Writing it to a stick</a></li>
+</ul>
+</div>
+<div class="sbox">
+<h3>Documentation</h3>
+<ul>
+<li><a href="handbook.html">Handbook</a></li>
+<li><a href="install.html">Installing, in short</a></li>
+<li><a href="desktop.html">A desktop</a></li>
+<li><a href="handbook-mag.html">mag</a></li>
+<li><a href="handbook-rifle.html">rifle</a></li>
+<li><a href="noel.html">Noel</a></li>
+<li><a href="handbook-troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</div>
+<div class="sbox">
+<h3>Elsewhere</h3>
+<ul>
+<li><a href="https://git.chamesle.org/">git</a></li>
+<li><a href="https://x22.chamesle.org/">X22</a></li>
+<li><a href="chat.html">Chat</a> (#chamesle, Libera)</li>
+<li><a href="chess.html">Chess</a></li>
+<li><a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></li>
+</ul>
+</div>
+<div class="sbox">
+<h3>Endorsed</h3>
+<div><img src="yaoming.jpg" width="222" height="148" alt="Yao Ming, disappointed"><br>
+Yao Ming, pride of China, was disappointed with the current state of UNIX and Linux distros, until he tried Chamesle.</div>
+</div>
+</div>
+</div>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="#" id="edit-link">Edit text</a><br>
+Chamesle 1, 2026-12-25
+</div>
+
+</div>
+
+<script src="edit.js"></script>
 </body>
 </html>

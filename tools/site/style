@@ -1,6 +1,0 @@
-body { max-width: 46em; margin: 1em auto; padding: 0 1em; background: #fff; color: #000; font-family: serif; line-height: 1.4; }
-h1 { font-size: 1.6em; } h2 { font-size: 1.2em; margin-top: 1.5em; color: #003366; }
-a { color: #0033cc; } a:visited { color: #551a8b; }
-img { max-width: 100%; height: auto; border: 0; } #logo { vertical-align: middle; }
-pre { background: #eee; padding: .5em; overflow-x: auto; } td { padding: .1em 1em .1em 0; vertical-align: top; }
-dt { font-weight: bold; } dd { margin-bottom: .6em; }

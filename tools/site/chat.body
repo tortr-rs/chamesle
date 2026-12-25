@@ -1,0 +1,35 @@
+<!-- Chat|Chat|Chat with the people who make Chamesle and the people who use it. -->
+<h2>Chat</h2>
+<p><i>Chat with the people who make Chamesle and the people who use it, on Discord or on IRC.</i></p>
+
+<p><a class="button" href="https://discord.gg/gExvnDDrXD">Join the Discord</a>
+<a class="button" href="https://web.libera.chat/#chamesle">Join #chamesle on IRC</a></p>
+
+<h2>What it's for</h2>
+<p>Quick questions, help getting something working, showing off your desktop, and talking about what Chamesle
+should do next. New releases get announced on Discord first.</p>
+
+<h2>IRC</h2>
+<p>The channel is <b>#chamesle</b> on <a href="https://libera.chat">Libera.Chat</a>, the network most free software
+projects use. The button above opens it in your browser: pick a nickname and you're in, no account needed.</p>
+<p>In an IRC app (HexChat, WeeChat, irssi...), connect to <code>irc.libera.chat</code>, port <code>6697</code> with
+TLS, and join <code>#chamesle</code>.</p>
+<p>IRC doesn't keep messages from while you were away. If nobody answers right away, stay connected a while, or ask
+on the <a href="board.html">Board</a>.</p>
+
+<h2>Where to go for what</h2>
+<ul>
+  <li><b>A quick question or a chat:</b> Discord or IRC, whichever you like.</li>
+  <li><b>A question others might have too:</b> the <a href="board.html">Board</a>. Answers there stay findable,
+  and you don't need a Discord account.</li>
+  <li><b>Something is broken:</b> <a href="https://github.com/tortr-rs/chamesle/issues">open an issue on GitHub</a>,
+  with what you did and what happened. That's where bugs get tracked and fixed.</li>
+  <li><b>How do I...:</b> the <a href="handbook.html">handbook</a> might already have it.</li>
+</ul>
+
+<h2>Be decent</h2>
+<p>Everyone started somewhere. No question is too basic, and nobody gets told to "just read the wiki". Keep it
+friendly, keep it on topic, no spam.</p>
+<!-- end -->
+</body>
+</html>

@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The kernel and firmware - Chamesle</title>
-<meta name="description" content="Nobody builds a kernel in Chamesle. linux-lts is the newest Linux LTS kernel with a generic configuration that runs on">
+<meta name="description" content="Noel: its files, modules, firmware, Linux layer, and how to build it.">
 <link rel="canonical" href="https://chamesle.org/handbook-kernel.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="The kernel and firmware - Chamesle">
-<meta property="og:description" content="Nobody builds a kernel in Chamesle. linux-lts is the newest Linux LTS kernel with a generic configuration that runs on">
+<meta property="og:description" content="Noel: its files, modules, firmware, Linux layer, and how to build it.">
 <meta property="og:url" content="https://chamesle.org/handbook-kernel.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,51 +31,62 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
-<p><a href="handbook-base.html">&larr; The base system</a> | <a href="docs.html">Contents</a> | <a href="handbook-iso.html">The live ISO &rarr;</a></p>
 <h2>7. The kernel and firmware</h2>
-<h2 id="s7-1">7.1 The kernel package</h2>
-<p>Nobody builds a kernel in Chamesle. <code>linux-lts</code> is the newest Linux LTS kernel with a generic configuration that runs on most machines, and it installs</p>
-<pre>/boot/vmlinuz-lts
-/boot/config-VERSION
-/boot/System.map-VERSION
-/lib/modules/VERSION/</pre>
-<p><code>linux-virt</code> is a smaller one for virtual machines. Give it to chamesle-bootstrap with <code>-k</code>, and name its files in <code>limine.conf</code> (<code>vmlinuz-virt</code>, <code>initramfs-virt</code>).</p>
-<h2 id="s7-2">7.2 Updating</h2>
-<pre>mag update
-mag upgrade</pre>
-<p>A new <code>linux-lts</code> replaces <code>vmlinuz-lts</code> and makes <code>initramfs-lts</code> again, so <code>limine.conf</code> needs no change. Reboot to run it; <code>uname -r</code> says what runs. Keep the ISO at hand in case a new kernel does not boot.</p>
-<h2 id="s7-3">7.3 Modules</h2>
-<p>Modules are files in <code>/lib/modules/VERSION</code>. <code>lsmod</code> shows what is loaded, <code>modprobe name</code> loads a module with what it needs, <code>modinfo name</code> describes it. udev loads the ones the hardware asks for. Modules belong to one kernel build: after an upgrade of the kernel, reboot before loading any.</p>
-<h2 id="s7-4">7.4 Firmware</h2>
-<p>The firmware is split by vendor, so a machine takes only what it uses:</p>
-<table>
-<tr><th>package</th><th>for</th></tr>
-<tr><td><code>linux-firmware-intel</code></td><td>Intel wireless (iwlwifi), Bluetooth and the rest of the intel folder</td></tr>
-<tr><td><code>linux-firmware-i915</code></td><td>Intel graphics</td></tr>
-<tr><td><code>linux-firmware-amdgpu</code>, <code>linux-firmware-radeon</code></td><td>AMD graphics</td></tr>
-<tr><td><code>linux-firmware-rtlwifi</code>, <code>linux-firmware-rtw88</code>, <code>linux-firmware-rtw89</code>, <code>linux-firmware-rtl_nic</code></td><td>Realtek wireless and ethernet</td></tr>
-<tr><td><code>linux-firmware-ath10k</code>, <code>linux-firmware-ath11k</code>, <code>linux-firmware-ath9k_htc</code></td><td>Qualcomm Atheros wireless</td></tr>
-<tr><td><code>linux-firmware-brcm</code></td><td>Broadcom wireless</td></tr>
-<tr><td><code>linux-firmware</code></td><td>all of them, over 500 MB</td></tr>
-<tr><td><code>linux-firmware-none</code></td><td>none</td></tr>
+<h3 id="s7-1">7.1 What is in /boot/noel</h3>
+<pre>/boot/noel/kernel            Noel
+/boot/noel/*.ko              its modules: drivers and file systems
+/boot/noel/wine.tar          its Wine, mounted on /boot/noel/wine at boot
+/boot/noel/linker.hints      which module is for which device</pre>
+<pre>uname -v                     the version, and the commit it was built from
+sysctl kern.osreldate        the FreeBSD version it answers for</pre>
+
+<h3 id="s7-2">7.2 Modules</h3>
+<pre>kldstat                      what is loaded
+doas kldload if_wg           load one, with what it needs
+doas kldunload if_wg</pre>
+<p><code>devd</code> loads the driver of a device that has one. To load a module at every boot, put
+<code>NAME_load="YES"</code> in <code>/boot/loader.conf</code>.</p>
+<p>The file names say what they are: <code>if_*</code> are network cards, <code>snd_*</code> sound,
+<code>*kms</code> graphics. FreeBSD's manual page of the same name (<code>iwm(4)</code> for <code>if_iwm</code>) lists the
+hardware each one is for.</p>
+
+<h3 id="s7-3">7.3 Firmware</h3>
+<p>Many devices run a program of their own that the driver hands them. The image has it for Intel, Atheros, MediaTek and
+Realtek Wi-Fi, in <code>/boot/firmware</code>, and Intel's processor microcode, which the loader applies. For graphics it
+is a package:</p>
+<pre>doas mag install gpu-firmware-kmod</pre>
+<p>When something is missing, <code>dmesg | grep -i firmware</code> names the file.</p>
+
+<h3 id="s7-4">7.4 Linux's, OpenBSD's, NetBSD's and Windows' programs</h3>
+<p>The kernel looks at each program's file and picks the layer. Nothing has to be turned on:</p>
+<table class="grid">
+<tr><th>from</th><th>its libraries are looked for in</th><th>get them with</th></tr>
+<tr><td>Linux</td><td>the family's root</td><td><code>mag install arch:NAME</code> (<a href="handbook-mag.html#s4-5">4.5</a>)</td></tr>
+<tr><td>OpenBSD</td><td><code>/compat/openbsd</code></td><td>their base set, unpacked there by hand</td></tr>
+<tr><td>NetBSD</td><td><code>/compat/netbsd</code></td><td>their base set, unpacked there by hand</td></tr>
+<tr><td>Windows</td><td>Noel's Wine</td><td>nothing: run the <code>.exe</code></td></tr>
 </table>
-<p><code>mag search linux-firmware</code> lists them. If <code>dmesg</code> says a firmware file failed to load, <code>mag owns</code> is no help yet, since it is not installed; the name of the file says the vendor.</p>
-<h2 id="s7-5">7.5 The initramfs</h2>
-<p>The kernel package makes <code>/boot/initramfs-lts</code> with <code>mkinitfs</code> whenever the kernel is installed or updated. What goes into it is set in <code>/etc/mkinitfs/mkinitfs.conf</code>:</p>
-<pre>features=&quot;ata base cdrom ext4 keymap kms mmc nvme raid scsi usb virtio&quot;</pre>
-<p>For a root on ZFS add <code>zfs</code> to the list, install <code>zfs</code> and <code>zfs-lts</code>, and make it again:</p>
-<pre>mag install zfs zfs-lts
-mkinitfs $(ls /lib/modules)</pre>
-<p>The initramfs reads <code>root=</code>, <code>rootfstype=</code> and <code>modules=</code> from the command line, mounts the root and starts <code>/sbin/init</code>. If it cannot, it says why and gives a shell.</p>
-<p>The live ISO has its own initramfs, made by <code>iso/mkinitramfs</code>, which mounts the squashfs (chapter 8).</p>
-<hr>
-<p><a href="handbook-base.html">&larr; The base system</a> | <a href="docs.html">Contents</a> | <a href="handbook-iso.html">The live ISO &rarr;</a></p>
+<p>If an OpenBSD or NetBSD program stops at a system call that is not there,
+<code>doas sysctl compat.bsdpers.debug=1</code> names it in <code>dmesg</code>. That is a bug report we want.</p>
+
+<h3 id="s7-5">7.5 Choosing a kernel in the menu</h3>
+<p>The loader finds every directory in <code>/boot</code> with a <code>kernel</code> in it, and the Chamesle menu has a line to
+choose between them. So keep the old one when you put in a new one:</p>
+<pre>doas cp -Rp /boot/noel /boot/noel.old</pre>
+
+<h3 id="s7-6">7.6 Building Noel</h3>
+<p>It builds with clang and FreeBSD's source tree for the build tools. On Chamesle or FreeBSD:</p>
+<pre>git clone https://github.com/tortr-rs/noel
+cd noel/sys/amd64/conf
+config -d ~/obj NOEL-HOST
+cd ~/obj
+make -j8 SRCTOP=/usr/src MAKESYSPATH=/usr/src/share/mk SYSDIR=$HOME/noel/sys</pre>
+<p><code>config</code> and FreeBSD's <code>make</code> are not in Chamesle's base, and <code>/usr/src</code> is a checkout of
+FreeBSD's <code>stable/15</code>. The README in the repository has the details, and the way to build it on Linux.</p>
 </main>
 
 <hr>
@@ -86,9 +94,8 @@ mkinitfs $(ls /lib/modules)</pre>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

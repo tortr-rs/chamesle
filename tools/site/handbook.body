@@ -1,0 +1,49 @@
+<!-- Handbook|Handbook|The Chamesle handbook: how a Unix system works from the disk up, and how Chamesle does each part. -->
+<h2>The handbook</h2>
+<p><i>How a Unix system works, from the disk up, and how Chamesle does each part.</i></p>
+<p>Every guide starts from the idea underneath: what a partition table is, what init does, how a packet gets out, how a
+picture reaches the screen. Then it shows the commands on Chamesle, and where Linux or the BSDs do it differently.</p>
+
+<h2 id="start">Quick start</h2>
+<ol>
+<li><a href="download.html">Download</a> the image and write it to a stick.</li>
+<li>Start the computer from it. You land in a root shell. A cable works by itself, <code>chamesle-wifi</code> does Wi-Fi.</li>
+<li>Run <code>chamesle-install</code> (<a href="install.html">in short</a>, <a href="handbook-installing.html">in full</a>).</li>
+<li>Restart, log in, then <code>doas mag update</code> (<a href="handbook-mag.html">mag</a>).</li>
+<li>Add what you want: <a href="handbook-desktop.html">a desktop</a>, <a href="handbook-system.html#sound">sound</a>, <a href="handbook-base.html#s6-2">services</a>.</li>
+</ol>
+<p>When something breaks: <a href="handbook-troubleshooting.html">Troubleshooting</a>.</p>
+
+<h2 id="guides">The guides</h2>
+<table class="grid">
+<tr><th>guide</th><th>what it covers</th></tr>
+<tr><td><a href="handbook-install.html">Disks and booting</a></td><td>disks, partition tables, UEFI and BIOS, file systems, the loader and its menu, rescuing a system from the stick</td></tr>
+<tr><td><a href="handbook-userland.html">The userland</a></td><td>files, processes, pipes and the shell; the C library; the same things on other Unixes</td></tr>
+<tr><td><a href="handbook-system.html">The system</a></td><td>from power on to login, networking from nothing, the firewall, ssh, sound, doas and users, power</td></tr>
+<tr><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td><td>where to look, dmesg, a system that will not boot, no network, no graphics, no sound</td></tr>
+</table>
+
+<h2 id="chapters">The chapters</h2>
+<ol>
+<li><a href="handbook-about.html">About Chamesle</a>: what it is and what it is made of</li>
+<li><a href="handbook-preparing.html">Preparing</a>: what you need, the network on the stick</li>
+<li><a href="handbook-installing.html">Installing</a>: the installer, and every step by hand</li>
+<li><a href="handbook-mag.html">mag</a>: packages, repositories, Linux families, .deb and .rpm</li>
+<li><a href="handbook-rifle.html">rifle</a>: the shell and the tools, joey and peek</li>
+<li><a href="handbook-base.html">The base system</a>: init, services, /etc, users, devices, disks, kernel settings</li>
+<li><a href="handbook-kernel.html">The kernel and firmware</a>: Noel, its modules, building it</li>
+<li><a href="handbook-iso.html">The stick</a>: how the image starts, and making your own</li>
+<li><a href="handbook-maintaining.html">Maintaining</a>: updates, cleaning up, configuration files</li>
+<li><a href="handbook-desktop.html">The desktop</a>: graphics, X, window managers, Wayland, Windows programs</li>
+<li><a href="handbook-files.html">File reference</a>: every file that matters, every command in short</li>
+</ol>
+<p>The <a href="docs.html">full contents</a> list every section.</p>
+
+<h2 id="read">How to read it</h2>
+<table class="grid">
+<tr><th>written</th><th>means</th></tr>
+<tr><td><code>doas cmd</code></td><td>run as root: <code>doas</code> on Chamesle and OpenBSD, <code>sudo</code> on most other systems. On the stick you are root already and can leave it out</td></tr>
+<tr><td><code>nda0</code>, <code>NAME</code></td><td>put your own disk or name there</td></tr>
+<tr><td>Linux, FreeBSD, OpenBSD</td><td>where another system does it differently, it says so</td></tr>
+</table>
+<p>This is the handbook of Chamesle 1. The Linux Chamesle before it, up to r36, worked differently in nearly every chapter.</p>

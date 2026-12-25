@@ -1,20 +1,52 @@
+<!-- Download|Download|Chamesle 1 for 64-bit PCs: a USB stick image that runs live and installs. -->
+<h2>Download</h2>
+<p>Chamesle 1 is one image for a USB stick. It starts without touching your disk, and installs from there with
+<code>chamesle-install</code>.</p>
+
+<p><a class="button" href="@URL@">Download @FILE@ (@SIZE@)</a></p>
+
 <table>
-<tr><td><b>File</b><td><a href="@URL@">@FILE@</a>
-<tr><td><b>Size</b><td>@SIZE@, @RAW@ once unpacked
-<tr><td><b>For</b><td>64-bit PCs, UEFI or BIOS
+<tr><td>File</td><td>@FILE@</td></tr>
+<tr><td>Size</td><td>@SIZE@, @RAW@ once unpacked</td></tr>
+<tr><td>Machines</td><td>64-bit PCs, UEFI and BIOS</td></tr>
+<tr><td>Kernel</td><td>Noel 1.0.0</td></tr>
+<tr><td>Date</td><td>@DATE@</td></tr>
 </table>
 
 <h2>What you need</h2>
 <ul>
-<li>a USB stick of 2 GB or more. Everything on it is erased
-<li>1 GB of memory, more for a desktop
-<li>to install: a disk of 6 GB or more, 20 GB for a desktop. It takes all of it. Chamesle 1.0 does not share a disk with another system
+<li>a USB stick of 2 GB or more. Everything on it is erased</li>
+<li>1 GB of memory, more for a desktop</li>
+<li>to install: a disk of 6 GB or more, 20 GB for a desktop. The installer takes the whole disk</li>
+<li>a network for adding packages. The install itself needs none</li>
 </ul>
 
 <h2>Write it to a stick</h2>
-<p>On <b>Windows or a Mac</b>, <a href="https://etcher.balena.io/">balenaEtcher</a> writes the file as it is, without unpacking it.</p>
-<p>On <b>Linux</b>, find the stick's name with <code>lsblk</code>, then:</p>
-<pre>xz -dc @FILE@ | sudo dd of=/dev/sdX bs=4M status=progress</pre>
-<p>On <b>FreeBSD or Chamesle</b>, it is in <code>gpart show</code>:</p>
-<pre>xz -dc @FILE@ | doas dd of=/dev/daX bs=1m</pre>
-<p>Then start the computer from the stick. With UEFI, turn Secure Boot off first. <a href="install.html">Installing</a> says the rest.</p>
+<h3>Windows and Mac</h3>
+<p><a href="https://etcher.balena.io/">balenaEtcher</a> writes the .xz file as it is, without unpacking it.</p>
+<h3>Linux</h3>
+<p>Find the stick with <code>lsblk</code> and use its name, not a partition's.</p>
+<pre>xz -dc @FILE@ | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+<h3>FreeBSD and Chamesle</h3>
+<p>The stick is in <code>dmesg</code> when you plug it in, usually <code>da0</code>.</p>
+<pre>xz -dc @FILE@ | doas dd of=/dev/da0 bs=1m</pre>
+<p>Chamesle has no <code>xz</code> of its own: <code>doas mag install xz</code> if it is not there.</p>
+
+<h2>What is on it</h2>
+<p>All of Chamesle, the same as what gets installed: Noel with its drivers and its own Wine, the C library, rifle, mag,
+winchester, the hardware tools, firmware for Intel, Atheros, MediaTek and Realtek Wi-Fi, ssh, vi and curl. It logs in
+as root by itself. What you change on it stays on the stick.</p>
+
+<h2>Try it in a virtual machine first</h2>
+<pre>xz -dk @FILE@
+qemu-system-x86_64 -m 2G -cpu max -enable-kvm -drive file=chamesle-1-amd64.img,format=raw</pre>
+<p>Leave out <code>-enable-kvm</code> where there is no KVM. To go through an install, give it a second disk; see
+<a href="handbook-iso.html#s8-4">8.4</a>.</p>
+
+<h2>Then</h2>
+<p><a href="install.html">Installing, in short</a>, or <a href="handbook-installing.html">chapter 3 of the
+handbook</a> for every step.</p>
+
+<h2>Older Chamesles</h2>
+<p>r36 and everything before it were Linux distributions. They get no updates from now on, and Chamesle 1 does not
+upgrade them: it is a different system, and goes on a disk of its own.</p>

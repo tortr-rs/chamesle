@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handbook - Chamesle</title>
-<meta name="description" content="The Chamesle handbook: how a Unix system works from the disk up, and how Chamesle does each part. Useful on any Linux or BSD.">
+<meta name="description" content="The Chamesle handbook: how a Unix system works from the disk up, and how Chamesle does each part.">
 <link rel="canonical" href="https://chamesle.org/handbook.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Handbook - Chamesle">
-<meta property="og:description" content="The Chamesle handbook: how a Unix system works from the disk up, and how Chamesle does each part. Useful on any Linux or BSD.">
+<meta property="og:description" content="The Chamesle handbook: how a Unix system works from the disk up, and how Chamesle does each part.">
 <meta property="og:url" content="https://chamesle.org/handbook.html">
-<link rel="stylesheet" href="style.css?29">
-<link rel="icon" href="img/logo.png?35">
+<link rel="stylesheet" href="style.css?100">
+<link rel="icon" href="img/c.svg">
 </head>
 <body>
 
 <div id="page">
 
-<div id="links"><a href="https://git.chamesle.org/">git</a> | <a href="packages.html">pkg</a> | <a href="https://x22.chamesle.org/">x22</a> | <a href="chat.html">irc</a> | <a href="https://ko-fi.com/L6N725GI1V">ko-fi</a> |</div>
-
-
 <div id="top">
-<h1><a href="./"><img src="img/banner-dark.png?35" alt="Chamesle Linux" width="306" height="72"></a></h1>
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
@@ -34,67 +31,58 @@
 <a href="board.html">Board</a> |
 <a href="chat.html">Chat</a> |
 <a href="source.html">Source</a> |
-<a href="https://x22.chamesle.org/">X22</a> |
-<a href="https://github.com/tortr-rs/mag">mag</a> |
 <a href="about.html">About</a>
 </div>
 
 <main>
 <h2>The handbook</h2>
 <p><i>How a Unix system works, from the disk up, and how Chamesle does each part.</i></p>
-<p>Every guide starts from the idea underneath: what a partition table is, what init does, how a packet gets out,
-how a picture reaches the screen. Then it shows the commands, Chamesle's first, then the same thing on other Linux
-systems and on the BSDs where they differ. Most of it is useful on any Unix.</p>
+<p>Every guide starts from the idea underneath: what a partition table is, what init does, how a packet gets out, how a
+picture reaches the screen. Then it shows the commands on Chamesle, and where Linux or the BSDs do it differently.</p>
 
 <h2 id="start">Quick start</h2>
 <ol>
-<li><a href="download.html">Download</a> the ISO and write it to a stick: <code>dd if=chamesle.iso of=/dev/sdX bs=4M conv=fsync</code>.</li>
-<li>Boot it. You land in a root shell with the network up on a cable; <code>iwctl</code> does wireless (<a href="handbook-system.html#net-wifi">Wireless</a>).</li>
-<li>Run <code>chamesle-install</code>: it asks for the disk, the file system, the boot loader and musl or glibc (<a href="handbook-install.html#chamesle-install">the installer</a>).</li>
-<li>Reboot, log in, then <code>doas mag update</code> and <code>doas mag upgrade</code> (<a href="handbook-mag.html#s4-1">mag</a>).</li>
-<li>Add a user, a desktop and sound: <a href="handbook-system.html#doas">doas and users</a>, <a href="handbook-desktop.html">the desktop</a>, <a href="handbook-system.html#audio">audio</a>.</li>
+<li><a href="download.html">Download</a> the image and write it to a stick.</li>
+<li>Start the computer from it. You land in a root shell. A cable works by itself, <code>chamesle-wifi</code> does Wi-Fi.</li>
+<li>Run <code>chamesle-install</code> (<a href="install.html">in short</a>, <a href="handbook-installing.html">in full</a>).</li>
+<li>Restart, log in, then <code>doas mag update</code> (<a href="handbook-mag.html">mag</a>).</li>
+<li>Add what you want: <a href="handbook-desktop.html">a desktop</a>, <a href="handbook-system.html#sound">sound</a>, <a href="handbook-base.html#s6-2">services</a>.</li>
 </ol>
 <p>When something breaks: <a href="handbook-troubleshooting.html">Troubleshooting</a>.</p>
 
 <h2 id="guides">The guides</h2>
-<table>
+<table class="grid">
 <tr><th>guide</th><th>what it covers</th></tr>
-<tr><td><a href="handbook-install.html">Installing</a></td><td>disks, partition tables, GPT and MBR, UEFI and BIOS, file systems (ext4, btrfs, ZFS, and xfs and UFS on other systems), <code>chamesle-install</code> and its parts, Limine and GRUB, rescuing a system from a chroot</td></tr>
-<tr><td><a href="handbook-mag.html">mag</a></td><td>the package manager: repositories, musl and glibc, Debian and Fedora packages, recipes from Gentoo, pkgsrc and the BSD ports, priority, running it twice</td></tr>
-<tr><td><a href="handbook-userland.html">The userland</a></td><td>processes, files, pipes and the shell; rifle's 151 tools, joey and peek; reach; c.h</td></tr>
-<tr><td><a href="handbook-system.html">The system</a></td><td>booting, init and OpenRC, networking from nothing, firmware, audio, doas and users</td></tr>
-<tr><td><a href="handbook-desktop.html">The desktop</a></td><td>the framebuffer, X11 and Wayland, Window Maker, dwm and Hyprland, NVIDIA, 32-bit libraries, Steam and Proton</td></tr>
-<tr><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td><td>dmesg, /proc and /sys, a system that will not boot, missing firmware, permissions, kernel updates</td></tr>
+<tr><td><a href="handbook-install.html">Disks and booting</a></td><td>disks, partition tables, UEFI and BIOS, file systems, the loader and its menu, rescuing a system from the stick</td></tr>
+<tr><td><a href="handbook-userland.html">The userland</a></td><td>files, processes, pipes and the shell; the C library; the same things on other Unixes</td></tr>
+<tr><td><a href="handbook-system.html">The system</a></td><td>from power on to login, networking from nothing, the firewall, ssh, sound, doas and users, power</td></tr>
+<tr><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td><td>where to look, dmesg, a system that will not boot, no network, no graphics, no sound</td></tr>
 </table>
 
 <h2 id="chapters">The chapters</h2>
-<p>The handbook began as chapters you read in order to build and run Chamesle, and they are all still here: the
-guides point into them where they go deeper.</p>
 <ol>
-<li><a href="handbook-about.html">About Chamesle</a>: what it is, where the packages come from, the glibc Chamesle</li>
-<li><a href="handbook-preparing.html">Preparing</a>: what you need, installing from another Linux, the network on the ISO</li>
-<li><a href="handbook-installing.html">Installing</a>: every step by hand</li>
-<li><a href="handbook-mag.html">mag</a></li>
-<li><a href="handbook-rifle.html">rifle</a>: the coreutils, joey and peek</li>
-<li><a href="handbook-base.html">The base system</a>: init, services, /etc, users, udev, network, disks, sysctl</li>
-<li><a href="handbook-kernel.html">The kernel and firmware</a></li>
-<li><a href="handbook-iso.html">The live ISO</a></li>
+<li><a href="handbook-about.html">About Chamesle</a>: what it is and what it is made of</li>
+<li><a href="handbook-preparing.html">Preparing</a>: what you need, the network on the stick</li>
+<li><a href="handbook-installing.html">Installing</a>: the installer, and every step by hand</li>
+<li><a href="handbook-mag.html">mag</a>: packages, repositories, Linux families, .deb and .rpm</li>
+<li><a href="handbook-rifle.html">rifle</a>: the shell and the tools, joey and peek</li>
+<li><a href="handbook-base.html">The base system</a>: init, services, /etc, users, devices, disks, kernel settings</li>
+<li><a href="handbook-kernel.html">The kernel and firmware</a>: Noel, its modules, building it</li>
+<li><a href="handbook-iso.html">The stick</a>: how the image starts, and making your own</li>
 <li><a href="handbook-maintaining.html">Maintaining</a>: updates, cleaning up, configuration files</li>
-<li><a href="handbook-desktop.html">The desktop</a></li>
-<li><a href="handbook-files.html">File reference</a></li>
+<li><a href="handbook-desktop.html">The desktop</a>: graphics, X, window managers, Wayland, Windows programs</li>
+<li><a href="handbook-files.html">File reference</a>: every file that matters, every command in short</li>
 </ol>
-<p><a href="docs.html">The full contents</a> lists every section of every chapter.</p>
+<p>The <a href="docs.html">full contents</a> list every section.</p>
 
-<h2 id="conventions">How to read it</h2>
-<table>
+<h2 id="read">How to read it</h2>
+<table class="grid">
 <tr><th>written</th><th>means</th></tr>
-<tr><td><code>doas cmd</code></td><td>run as root: <code>doas</code> on Chamesle and OpenBSD, <code>sudo</code> on most other systems</td></tr>
-<tr><td><code>/dev/sdX</code>, <code>NAME</code></td><td>put your own disk or name there</td></tr>
-<tr><td>musl, glibc</td><td>the two Chamesles (<a href="handbook-about.html#s1-3">1.3</a>): musl on Alpine's packages, glibc on Artix's and Arch's</td></tr>
-<tr><td>Linux, BSD</td><td>where another system does it differently, it says so</td></tr>
+<tr><td><code>doas cmd</code></td><td>run as root: <code>doas</code> on Chamesle and OpenBSD, <code>sudo</code> on most other systems. On the stick you are root already and can leave it out</td></tr>
+<tr><td><code>nda0</code>, <code>NAME</code></td><td>put your own disk or name there</td></tr>
+<tr><td>Linux, FreeBSD, OpenBSD</td><td>where another system does it differently, it says so</td></tr>
 </table>
-<hr>
-<p><a href="docs.html">Contents</a> | <a href="handbook-install.html">Installing &rarr;</a></p>
+<p>This is the handbook of Chamesle 1. The Linux Chamesle before it, up to r36, worked differently in nearly every chapter.</p>
 </main>
 
 <hr>
@@ -102,9 +90,8 @@ guides point into them where they go deeper.</p>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
-<a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a><br>
 <a href="#" id="edit-link">Edit text</a><br>
-$Date: 2026-12-19 $
+Chamesle 1, 2026-12-25
 </div>
 
 </div>

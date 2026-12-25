@@ -1,0 +1,61 @@
+<!-- |Play chess|Play chess against Stockfish in your browser. -->
+<h2>Play chess</h2>
+<p><i>You against Stockfish, the strongest chess program there is. It runs in your browser, on your computer, so nothing about your game leaves it.</i></p>
+
+<form class="chessbar" onsubmit="return false">
+<label>Level
+<select id="level">
+  <option value="0">1, just learning</option>
+  <option value="1" selected>2, casual</option>
+  <option value="2">3, club player</option>
+  <option value="3">4, strong</option>
+  <option value="4">5, full Stockfish</option>
+</select></label>
+<label>You play
+<select id="side">
+  <option value="w" selected>white</option>
+  <option value="b">black</option>
+</select></label>
+<label>Promote to
+<select id="promo">
+  <option value="q" selected>queen</option>
+  <option value="r">rook</option>
+  <option value="b">bishop</option>
+  <option value="n">knight</option>
+</select></label>
+<button type="button" id="new">New game</button>
+<button type="button" id="undo">Take back</button>
+<button type="button" id="flip">Turn the board</button>
+</form>
+
+<div class="chess">
+<div>
+<div id="board" class="board" role="grid" aria-label="Chess board"></div>
+<p id="status" class="status" aria-live="polite">Loading Stockfish...</p>
+</div>
+<div class="moves">
+<b>Moves</b>
+<ol id="moves"></ol>
+</div>
+</div>
+<noscript><p><b>The board needs JavaScript.</b> Everything else on this site works without it.</p></noscript>
+
+<p class="small">Click a piece, then the square it goes to. Pawns that reach the end become whatever's picked
+under "Promote to".</p>
+
+<h2>On your own computer</h2>
+<p>Stockfish is free software and runs anywhere. On Chamesle, <code>doas mag install stockfish</code>.</p>
+
+<h2>Who made what</h2>
+<p><a href="https://stockfishchess.org/">Stockfish</a> is by the Stockfish developers, under the
+<a href="chess/COPYING-stockfish.txt">GPL, version 3</a>. The version here is
+<a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> 19.0.1, Nathan Rugg's build for browsers,
+the lite one with the small network; its source is on that page and in
+<a href="https://github.com/official-stockfish/Stockfish">Stockfish's own repo</a>. The rules of chess come from
+<a href="https://github.com/jhlywa/chess.js">chess.js</a> 1.4.0 by Jeff Hlywa
+(<a href="chess/LICENSE-chess.js.txt">BSD license</a>). The pieces are
+<a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces">Cburnett's</a>, the ones on Wikipedia, under
+<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The board is ours, in
+<a href="chess/play.js">play.js</a>.</p>
+<!-- end -->
+<script type="module" src="chess/play.js?9"></script>

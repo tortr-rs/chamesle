@@ -2,23 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noel - Chamesle</title>
-<link rel="stylesheet" href="plain.css">
+<meta name="description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD and Windows programs.">
+<link rel="canonical" href="https://chamesle.org/noel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamesle">
+<meta property="og:title" content="Noel - Chamesle">
+<meta property="og:description" content="Noel is Chamesle's kernel. It started from FreeBSD's and runs FreeBSD, Linux, OpenBSD, NetBSD and Windows programs.">
+<meta property="og:url" content="https://chamesle.org/noel.html">
+<link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>
-<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> Noel</h1>
-<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
-<hr>
-<p>Noel is Chamesle's kernel. It started from the kernel of FreeBSD 15, and most of its code is still FreeBSD's, by the people of the <a href="https://www.freebsd.org/">FreeBSD Project</a>. What Noel adds is mostly about running other systems' programs:</p>
-<table>
-<tr><td><b>FreeBSD</b><td>natively, with its packages
-<tr><td><b>Linux</b><td>FreeBSD's Linux layer
-<tr><td><b>OpenBSD, NetBSD</b><td>bsdpers: their system calls, signals and threads
-<tr><td><b>Windows</b><td>.exe files start by themselves, with a Wine that comes with the kernel
+
+<div id="page">
+
+<div id="top">
+<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+</div>
+
+<div id="nav">
+<a href="./">Home</a> |
+<a href="download.html">Download</a> |
+<a href="handbook.html">Handbook</a> |
+<a href="packages.html">Packages</a> |
+<a href="new.html">News</a> |
+<a href="board.html">Board</a> |
+<a href="chat.html">Chat</a> |
+<b>Source</b> |
+<a href="about.html">About</a>
+</div>
+
+<main>
+<h2>Noel</h2>
+<p><i>Chamesle's kernel.</i></p>
+<p>Noel started from the kernel of FreeBSD 15, and most of its code is still FreeBSD's, by the people of the
+<a href="https://www.freebsd.org/">FreeBSD Project</a>. What Noel adds is mostly about running other systems' programs,
+and a few things no other kernel has.</p>
+
+<h2>Whose programs it runs</h2>
+<table class="grid">
+<tr><th>system</th><th>how</th></tr>
+<tr><td>FreeBSD</td><td>natively, with its packages</td></tr>
+<tr><td>Linux</td><td>FreeBSD's Linux layer; their libraries come from Arch or Alpine, in <code>/compat</code></td></tr>
+<tr><td>OpenBSD, NetBSD</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
+known by the note in its ELF file. Programs that are not static need that system's libraries in <code>/compat/openbsd</code> or
+<code>/compat/netbsd</code>. <code>pledge</code> and <code>unveil</code> say yes and enforce nothing</td></tr>
+<tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, with a Wine that comes with the kernel. 64-bit</td></tr>
 </table>
-<p>The graphics drivers are Linux's, by way of FreeBSD's drm-kmod: Intel and AMD. NVIDIA's cards use the firmware's screen mode for now.</p>
-<p><a href="https://git.chamesle.org/noel/log.html">The source</a> says where each part came from.</p>
+
+<h2>What is only Noel's</h2>
+<dl>
+<dt><code>why FILE</code></dt>
+<dd>says which user, when, and which chain of processes made a file. The kernel notes it on every file it creates.
+<code>sysctl kern.chamesle.origin=0</code> stops that.</dd>
+<dt><code>faraday on</code></dt>
+<dd>turns every network interface off, radios too, and refuses new USB devices, until <code>faraday off</code>.</dd>
+<dt>Wine in the kernel's directory</dt>
+<dd><code>/boot/noel/wine.tar</code> is mounted read-only beside the kernel at boot, so Wine and the kernel are always of the same build.</dd>
+</dl>
+
+<h2>Drivers</h2>
+<p>Network, sound, disks and USB are FreeBSD's. The graphics drivers are Linux's, by way of FreeBSD's drm-kmod: i915 for
+Intel, amdgpu and radeon for AMD. NVIDIA's cards use the firmware's screen mode for now.</p>
+
+<h2>More</h2>
+<p><a href="handbook-kernel.html">Chapter 7</a> has the modules, the firmware and how to build it.
+<a href="https://git.chamesle.org/">The source</a> says where each part came from.</p>
+</main>
+
+<hr>
+<div id="foot">
+Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
+Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
+<a href="#" id="edit-link">Edit text</a><br>
+Chamesle 1, 2026-12-25
+</div>
+
+</div>
+
+<script src="edit.js"></script>
 </body>
 </html>

@@ -1,0 +1,53 @@
+<!-- Handbook|The kernel and firmware|Noel: its files, modules, firmware, Linux layer, and how to build it. -->
+<h2>7. The kernel and firmware</h2>
+<h3 id="s7-1">7.1 What is in /boot/noel</h3>
+<pre>/boot/noel/kernel            Noel
+/boot/noel/*.ko              its modules: drivers and file systems
+/boot/noel/wine.tar          its Wine, mounted on /boot/noel/wine at boot
+/boot/noel/linker.hints      which module is for which device</pre>
+<pre>uname -v                     the version, and the commit it was built from
+sysctl kern.osreldate        the FreeBSD version it answers for</pre>
+
+<h3 id="s7-2">7.2 Modules</h3>
+<pre>kldstat                      what is loaded
+doas kldload if_wg           load one, with what it needs
+doas kldunload if_wg</pre>
+<p><code>devd</code> loads the driver of a device that has one. To load a module at every boot, put
+<code>NAME_load="YES"</code> in <code>/boot/loader.conf</code>.</p>
+<p>The file names say what they are: <code>if_*</code> are network cards, <code>snd_*</code> sound,
+<code>*kms</code> graphics. FreeBSD's manual page of the same name (<code>iwm(4)</code> for <code>if_iwm</code>) lists the
+hardware each one is for.</p>
+
+<h3 id="s7-3">7.3 Firmware</h3>
+<p>Many devices run a program of their own that the driver hands them. The image has it for Intel, Atheros, MediaTek and
+Realtek Wi-Fi, in <code>/boot/firmware</code>, and Intel's processor microcode, which the loader applies. For graphics it
+is a package:</p>
+<pre>doas mag install gpu-firmware-kmod</pre>
+<p>When something is missing, <code>dmesg | grep -i firmware</code> names the file.</p>
+
+<h3 id="s7-4">7.4 Linux's, OpenBSD's, NetBSD's and Windows' programs</h3>
+<p>The kernel looks at each program's file and picks the layer. Nothing has to be turned on:</p>
+<table class="grid">
+<tr><th>from</th><th>its libraries are looked for in</th><th>get them with</th></tr>
+<tr><td>Linux</td><td>the family's root</td><td><code>mag install arch:NAME</code> (<a href="handbook-mag.html#s4-5">4.5</a>)</td></tr>
+<tr><td>OpenBSD</td><td><code>/compat/openbsd</code></td><td>their base set, unpacked there by hand</td></tr>
+<tr><td>NetBSD</td><td><code>/compat/netbsd</code></td><td>their base set, unpacked there by hand</td></tr>
+<tr><td>Windows</td><td>Noel's Wine</td><td>nothing: run the <code>.exe</code></td></tr>
+</table>
+<p>If an OpenBSD or NetBSD program stops at a system call that is not there,
+<code>doas sysctl compat.bsdpers.debug=1</code> names it in <code>dmesg</code>. That is a bug report we want.</p>
+
+<h3 id="s7-5">7.5 Choosing a kernel in the menu</h3>
+<p>The loader finds every directory in <code>/boot</code> with a <code>kernel</code> in it, and the Chamesle menu has a line to
+choose between them. So keep the old one when you put in a new one:</p>
+<pre>doas cp -Rp /boot/noel /boot/noel.old</pre>
+
+<h3 id="s7-6">7.6 Building Noel</h3>
+<p>It builds with clang and FreeBSD's source tree for the build tools. On Chamesle or FreeBSD:</p>
+<pre>git clone https://github.com/tortr-rs/noel
+cd noel/sys/amd64/conf
+config -d ~/obj NOEL-HOST
+cd ~/obj
+make -j8 SRCTOP=/usr/src MAKESYSPATH=/usr/src/share/mk SYSDIR=$HOME/noel/sys</pre>
+<p><code>config</code> and FreeBSD's <code>make</code> are not in Chamesle's base, and <code>/usr/src</code> is a checkout of
+FreeBSD's <code>stable/15</code>. The README in the repository has the details, and the way to build it on Linux.</p>

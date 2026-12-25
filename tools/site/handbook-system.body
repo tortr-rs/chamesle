@@ -1,0 +1,133 @@
+<!-- Handbook|The system|From power on to login, logs and time, networking, the firewall, ssh, sound, doas, the console, power. -->
+<h2>The system</h2>
+<p><i>How the machine starts and runs. First what each part is, then how Chamesle does it.</i></p>
+<p>Contents: <a href="#boot">From power on to login</a> | <a href="#logs">Logs and time</a> | <a href="#net">Networking</a> |
+<a href="#net-wifi">Wi-Fi</a> | <a href="#dns">Names</a> | <a href="#firewall">The firewall</a> | <a href="#ssh">ssh</a> |
+<a href="#sound">Sound</a> | <a href="#doas">doas and root</a> | <a href="#keyboard">The console</a> | <a href="#power">Power</a></p>
+
+<h2 id="boot">From power on to login</h2>
+<ol>
+<li>The firmware starts the loader (<a href="handbook-install.html#firmware">UEFI and BIOS</a>).</li>
+<li>The loader reads <code>/boot/loader.conf</code>, shows the menu, loads Noel and the modules named there.</li>
+<li>Noel finds its devices, mounts the root file system, mounts its Wine, and starts <code>/sbin/init</code>.</li>
+<li>That is winchester. It runs the <code>system</code> service first, then every other one that is on, as many at once as
+their order allows.</li>
+<li>A <code>getty</code> on each console asks for a name and hands it to <code>login</code>, which checks the password and
+starts your shell.</li>
+</ol>
+<p>Alt+F1 to F4 switch between the consoles; from X it is Ctrl+Alt+F1 to F4. <a href="handbook-base.html#s6-2">6.2</a> has
+the services.</p>
+
+<h2 id="logs">Logs and time</h2>
+<pre>dmesg | peek                 what the kernel said since it started
+svc logs net                 what a service said
+svc logs -f sshd             follow it</pre>
+<p>Each service has a file in <code>/var/log/winchester</code>. There is no syslog daemon in the base; if a program needs
+one, <code>metalog</code> and <code>rsyslog</code> are packages.</p>
+<p><code>ntpd</code> sets the clock from the network. The time zone is a link:</p>
+<pre>doas ln -sfn /usr/share/zoneinfo/Europe/Paris /etc/localtime
+date</pre>
+
+<h2 id="net">Networking</h2>
+<p>A machine has interfaces: <code>lo0</code> is itself, <code>em0</code>, <code>re0</code> or <code>igc0</code> a cable,
+<code>wlan0</code> Wi-Fi, <code>ue0</code> a USB adapter or a phone. Each has to be up and have an address, and the machine
+needs a default route (the way out, usually your router) and a name server. DHCP asks the router for all of that, and the
+<code>net</code> service does it for every interface.</p>
+<pre>ifconfig                     interfaces, and their addresses
+netstat -rn                  the routes; "default" is the way out
+ping -c 3 1.1.1.1            is there a way out
+ping -c 3 chamesle.org       and do names work
+netstat -an | grep LISTEN    what waits for connections</pre>
+<p>A fixed address is in <a href="handbook-base.html#s6-7">6.7</a>.</p>
+
+<h2 id="net-wifi">Wi-Fi</h2>
+<pre>doas chamesle-wifi</pre>
+<p>A Wi-Fi card (<code>iwm0</code>, <code>rtwn0</code>) does not carry traffic itself: a <code>wlan0</code> is made on top of
+it, and <code>wpa_supplicant</code> joins the network there. <code>sysctl net.wlan.devices</code> names the cards that
+have a driver. Empty means yours does not have one, or its firmware is missing: <code>dmesg</code> says which.</p>
+
+<h2 id="dns">Names</h2>
+<p>Names become addresses through the servers in <code>/etc/resolv.conf</code>, which <code>dhclient</code> writes from what
+the router says. <code>/etc/hosts</code> is read first. To keep servers of your own, add to
+<code>/etc/dhclient.conf</code>:</p>
+<pre>supersede domain-name-servers 9.9.9.9, 1.1.1.1;</pre>
+<p>and <code>doas svc restart net</code>.</p>
+
+<h2 id="firewall">The firewall</h2>
+<p>A new Chamesle has no service that listens for strangers, and no firewall running. The kernel has OpenBSD's
+<code>pf</code>. A good start: let nothing in that was not asked for, except ssh and ping. <code>/etc/pf.conf</code>:</p>
+<pre>set skip on lo
+block in all
+pass out all keep state
+pass in proto tcp to port 22
+pass in inet proto icmp icmp-type echoreq
+pass in inet6 proto icmp6</pre>
+<p>and a service for it, <code>/etc/dinit.d/pf</code>:</p>
+<pre>type = scripted
+command = /bin/sh -c "kldload -n pf; pfctl -q -e -f /etc/pf.conf"
+stop-command = /sbin/pfctl -q -d
+after = system</pre>
+<pre>doas kldload -n pf
+doas pfctl -nf /etc/pf.conf          check the file, change nothing
+doas svc start pf
+doas svc enable pf
+doas pfctl -s rules                  the rules in force</pre>
+<p>After editing the file, <code>doas pfctl -f /etc/pf.conf</code>.</p>
+
+<h2 id="ssh">ssh</h2>
+<p>To log in to this machine from another:</p>
+<pre>doas svc start sshd
+doas svc enable sshd</pre>
+<p>It makes the machine's keys the first time. Root cannot log in, because root has no password. Logging in with a key is
+better than with a password. On the machine you sit at:</p>
+<pre>ssh-keygen
+cat ~/.ssh/id_ed25519.pub | ssh alice@box 'mkdir -p -m 700 .ssh; cat &gt;&gt; .ssh/authorized_keys'</pre>
+<p>Then set <code>PasswordAuthentication no</code> and <code>KbdInteractiveAuthentication no</code> in
+<code>/etc/ssh/sshd_config</code> and <code>doas svc restart sshd</code>. Try it from a second terminal before you close
+the first.</p>
+
+<h2 id="sound">Sound</h2>
+<p>Sound is in the kernel, as OSS: programs write to <code>/dev/dsp</code>, several at once, with no daemon.</p>
+<pre>cat /dev/sndstat             the devices; "default" is the one in use
+mixer                        the volumes
+mixer vol=70%                set one
+mixer vol=+5%
+mixer vol.mute=^             mute, or unmute
+sysctl hw.snd.default_unit=1 use pcm1</pre>
+<p>A laptop often has one device for the speakers and another for the headphones or HDMI. A program that speaks no OSS
+wants a sound server: <code>sndio</code>, <code>pulseaudio</code> and <code>pipewire</code> are packages. Firefox takes
+<code>sndio</code>: install it, and make a service with <code>command = /usr/local/bin/sndiod -d</code>
+(<a href="handbook-base.html#s6-3">6.3</a>).</p>
+
+<h2 id="doas">doas and root</h2>
+<p>Root may do anything, everyone else only what the permissions allow. Working as root all the time makes every typo
+dangerous, so you log in as yourself and become root for one command. <code>/etc/doas.conf</code> says who may:</p>
+<pre>permit persist :wheel
+permit nopass :wheel as root cmd chamesle-wifi</pre>
+<p>Anyone in <code>wheel</code>, after typing their own password, which is then remembered for some minutes in that terminal
+(<code>persist</code>). The last line that matches decides.</p>
+<pre>doas -s                      a root shell
+doas -u bob ls ~bob          as another user
+doas -L                      forget the password now
+doas -C /etc/doas.conf       check the file</pre>
+<p>Keep the file root's own, mode 600, or doas refuses to use it. Check it before you log out: there is no root password to
+fall back on, only the <a href="handbook-install.html#rescue">stick</a>.</p>
+
+<h2 id="keyboard">The console</h2>
+<pre>doas kbdcontrol -l fr &lt; /dev/ttyv0        another keyboard, now
+echo fr | doas tee /etc/keymap             and at every boot
+ls /usr/share/vt/keymaps
+doas vidcontrol -f terminus-b32            a bigger font
+doas vidcontrol -f                         the usual one</pre>
+<p>Scroll Lock stops the screen, and then Page Up and Page Down scroll back through it.</p>
+
+<h2 id="power">Power</h2>
+<pre>acpiconf -i 0                the battery
+doas acpiconf -s 3           sleep
+sysctl dev.cpu.0.freq        the speed now, in MHz
+sysctl hw.acpi.thermal       temperatures</pre>
+<p>To sleep when the lid closes, put <code>hw.acpi.lid_switch_state=S3</code> in <code>/etc/sysctl.conf</code>. Try
+<code>acpiconf -s 3</code> by hand first, with your work saved: some machines do not wake up. New ones often have no S3 at
+all, and <code>sysctl hw.acpi.supported_sleep_state</code> says so.</p>
+<p>On a laptop with Intel graphics the screen's brightness is <code>/dev/backlight</code>, once <code>gpu</code> has run, and
+on ThinkPads the brightness keys work by themselves.</p>

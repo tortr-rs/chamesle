@@ -1,0 +1,13 @@
+<!-- About|The old desktops|The desktops Chamesle had when it was a Linux distribution. -->
+<h2>The old desktops</h2>
+<p>Chamesle has no desktop of its own. You <a href="desktop.html">put one together</a>. It was not always like that: up to
+0.7 it shipped Xfce, KDE Plasma, Cinnamon, MATE, GNOME, one for astronomy, a console one and a server one. They went with
+the system they were made for.</p>
+
+<h2>The Linux Chamesle on real machines</h2>
+<figure class="shot"><a href="img/t60.png"><img src="img/t60.png" width="720" height="540" alt="Window Maker on a ThinkPad T60"></a>
+<figcaption>Window Maker on a ThinkPad T60 from 2006, the 32-bit one.</figcaption></figure>
+<figure class="shot"><a href="img/t480.png"><img src="img/t480.png" width="720" height="405" alt="dwm on a ThinkPad T480"></a>
+<figcaption>dwm on a ThinkPad T480 from 2018, on musl. The same laptop runs Chamesle 1 now.</figcaption></figure>
+<figure class="shot"><a href="img/msi.png"><img src="img/msi.png" width="720" height="406" alt="KDE Plasma on an MSI Thin 15"></a>
+<figcaption>KDE Plasma on an MSI Thin 15 from 2023, on glibc.</figcaption></figure>
