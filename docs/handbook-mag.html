@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mag - Chamesle</title>
-<meta name="description" content="mag, the package manager: commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees.">
+<meta name="description" content="mag, the system management: its commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees.">
 <link rel="canonical" href="https://chamesle.org/handbook-mag.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="mag - Chamesle">
-<meta property="og:description" content="mag, the package manager: commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees.">
+<meta property="og:description" content="mag, the system management: its commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees.">
 <meta property="og:url" content="https://chamesle.org/handbook-mag.html">
 <link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
@@ -36,9 +36,10 @@
 
 <main>
 <h2>4. mag</h2>
-<p>mag installs packages, takes them off again, and knows which file came from which. It is one C file with its own gzip,
-zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP; for https it runs <code>curl</code>. The same program under another name
-is the init (<a href="handbook-base.html">chapter 6</a>).</p>
+<p>mag is Chamesle's system management: packages, services and the init. This chapter is about packages; services and the
+init are in <a href="handbook-base.html">chapter 6</a>. mag installs packages, takes them off again, and knows which file
+came from which. It is one C file with its own gzip,
+zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP; for https it runs <code>curl</code>.</p>
 
 <h3 id="s4-1">4.1 The commands</h3>
 <pre>mag update               get the package lists
@@ -55,7 +56,7 @@ mag deps PKG             what it needs; rdeps PKG for what needs it
 mag fetch PKG...         only download
 mag build PKG...         build from a port tree (4.8)
 mag run NAME PROGRAM     run a program inside another system's root (4.5)
-mag svc ...              winchester, the service manager; svc for short</pre>
+mag svc ...              services (chapter 6); svc for short</pre>
 <p>What changes the system needs <code>doas</code>. It lists what it is going to do and asks.</p>
 <table class="grid">
 <tr><th>option</th><th>what</th></tr>
@@ -107,7 +108,7 @@ do not want, or remove that directory in <code>/compat</code>.</p>
 fixes in between. For newer versions change it to <code>latest</code> in the first line of
 <code>/etc/mag/repos</code>, then <code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
 <p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Arch's and Alpine's against their
-keys. OpenBSD's, NetBSD's and Gentoo's are not checked yet: they are as good as the https they came over.</p>
+keys.</p>
 
 <h3 id="s4-5">4.5 Programs from other systems</h3>
 <pre>doas mag install arch:htop
@@ -119,11 +120,11 @@ that name is there already; then use <code>mag run</code>. <code>/home</code> an
 The service <code>mag-mounts</code> sets that up at boot. <code>mag update</code>, <code>upgrade</code>,
 <code>search</code> and <code>list</code> go through all of them.</p>
 <p>The first package from one of the BSDs brings that system's own libraries and tools along: about 45 MB for NetBSD,
-260 MB for DragonFly and 560 MB for OpenBSD, which is mostly the kernel it does not use. They are only fetched once.</p>
+260 MB for DragonFly and 560 MB for OpenBSD. They are fetched once.</p>
 <p>The rule of thumb: FreeBSD's package first. Arch's when there is none, or when it is a closed program made for glibc.
 The others when they have what you want, or because you can.</p>
-<p>What does not work yet: scripts inside OpenBSD's, NetBSD's, Gentoo's and DragonFly's packages are not run, so a daemon
-that wants a user of its own needs that made by hand.</p>
+<p>For a daemon from OpenBSD, NetBSD, Gentoo or DragonFly that wants a user of its own, make it first
+(<a href="handbook-base.html#s6-6">6.6</a>), and give it a service file (<a href="handbook-base.html#s6-3">6.3</a>).</p>
 
 <h3 id="s4-6">4.6 The AUR</h3>
 <p><code>aur https://aur.archlinux.org</code> in the Arch family's repos is the AUR. A package from it is built on your
@@ -135,9 +136,8 @@ machine, by <code>makepkg</code> as nobody, with what it needs to build from Arc
 <h3 id="s4-7">4.7 .deb and .rpm files</h3>
 <pre>doas mag install ./program.deb
 doas mag install ./program.rpm</pre>
-<p>The file is installed alone. What it needs is named the way Debian or Fedora names it, so mag tells you and leaves it
-to you, and its scripts do not run. It works best for programs that bring their own libraries. Whole repositories work as
-well, with a line such as</p>
+<p>mag installs the file as it is and lists what it needs, named the way Debian or Fedora names it, for you to add. It is
+the way for programs that bring their own libraries. Whole repositories work as well, with a line such as</p>
 <pre>deb https://deb.debian.org/debian trixie main
 rpm https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/os</pre>
 <p>and then <code>mag install deb:NAME</code> or <code>rpm:NAME</code>. A deb repository needs its keyring in the keys
@@ -148,8 +148,7 @@ directory.</p>
 Alpine family.</p>
 <pre>doas mag build alpine:NAME</pre>
 <p>The flags go in <code>etc/mag/build.conf</code> of the family, as <code>CFLAGS</code>, <code>CXXFLAGS</code> and
-<code>MAKEFLAGS</code>. CRUX's ports are signed. Void's have a sum for each source. Exherbo's have neither, so they are as
-good as the connection they came over.</p>
+<code>MAKEFLAGS</code>. CRUX's ports are checked against their signature, and Void's sources against their sums.</p>
 
 <h3 id="s4-9">4.9 Flavors, slots and recipes</h3>
 <p>OpenBSD builds some packages in several flavors. The name is written as <code>pkg_add</code> does, with two dashes:
@@ -172,9 +171,9 @@ apk.</li>
 </ul>
 
 <h3 id="s4-11">4.11 One mag at a time</h3>
-<p>mag takes no lock. Commands that only read can run next to anything. Two that change the system must not run at once:
-nothing stops them, and they would write the same files. If one was interrupted, run the same command again; files it
-had already put in place are "in the way", so it may need <code>-f</code>.</p>
+<p>Commands that only read can run next to anything. Run those that change the system one after the other: two at once
+would write the same files. If one was interrupted, run the same command again, with <code>-f</code> to go over the files
+it had already put in place.</p>
 
 <h3 id="s4-12">4.12 Settings from the environment</h3>
 <table class="grid">

@@ -62,7 +62,7 @@ network.</p>
 <p>Then it shows all of it again, and only starts when you say so. Take the stick out when it restarts.</p>
 
 <h2>4. After that</h2>
-<p>Log in with your user name. Root has no password and cannot log in: <code>doas</code> runs a command as root and
+<p>Log in with your user name. <code>doas</code> runs a command as root and
 asks for yours.</p>
 <pre>doas mag update
 mag search editor
@@ -74,11 +74,12 @@ doas mag install vim</pre>
 
 <h2>If something goes wrong</h2>
 <dl>
-<dt>There is no Wi-Fi</dt>
-<dd>Your card may not have a driver yet. A cable, or a phone's USB tethering, gets you online.</dd>
+<dt>Getting online</dt>
+<dd><code>chamesle-wifi</code> for Wi-Fi; a cable by itself; a phone with USB tethering turned on, then
+<code>dhclient ue0</code>.</dd>
 <dt>The install failed</dt>
-<dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Please put it on the <a href="board.html">board</a>
-with your computer's model.</dd>
+<dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Put it on the <a href="board.html">board</a>
+with your computer's model, and we will help.</dd>
 <dt>Anything else</dt>
 <dd><a href="handbook-troubleshooting.html">Troubleshooting</a>.</dd>
 </dl>

@@ -39,24 +39,23 @@
 <p><i>Newest first. The home page has the latest.</i></p>
 
 <h2 id="1">2026-12-25: Chamesle 1</h2>
-<p><b>Chamesle is not a Linux distribution any more.</b> It is a system of its own, on a kernel called
+<p><b>Chamesle is a system of its own now,</b> on a kernel called
 <a href="noel.html">Noel</a> that started from FreeBSD's. rifle and mag came along. Most of the rest is new.</p>
 <p><b>Noel</b> runs FreeBSD's programs natively, and has a layer for Linux's, one for OpenBSD's, NetBSD's and DragonFly's, and Wine for
-64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>why FILE</code> says which user and which
-processes made a file, and <code>faraday on</code> cuts every network.</p>
+64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>faraday on</code> cuts
+every network.</p>
 <p><b>The C library is Chamesle's own</b>, <code>c.h</code>, now as a shared library too, with its own dynamic linker.
 FreeBSD's packages run on it.</p>
-<p><b>winchester is the init</b>, with <code>svc</code> to talk to it. OpenRC is gone. It still reads OpenRC's scripts, and
-dinit's, runit's and systemd's.</p>
-<p><b>rifle is <code>/bin/sh</code></b>, and <code>make</code>, and <code>doas</code>.</p>
-<p><b>mag</b> installs FreeBSD's packages with their dependencies, and Arch's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's each in a place of its own in
+<p><b>rifle, the system utils</b>, is now <code>/bin/sh</code>, <code>make</code> and <code>doas</code> too.</p>
+<p><b>mag, the system management</b>, is the init as well, as winchester, and runs the services: <code>svc</code> talks to it.
+It reads dinit's, OpenRC's, runit's and systemd's. It installs FreeBSD's packages with their dependencies, and Arch's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's each in a place of its own in
 <code>/compat</code>, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
 copied, and a package of 31,000 small files went from minutes to about seven seconds.</p>
 <p><b>One image, live and installer.</b> It starts from a stick on UEFI and BIOS and installs in a few minutes, without a
 network. The result is a text login. <a href="desktop.html">A desktop</a> is up to you.</p>
-<p><b>Not in this release:</b> the 32-bit edition, which will come back. <b>Gone:</b> the glibc edition, and the choice of ZFS, btrfs or ext4 in the installer: it is UFS
-now. There is no upgrade from r36.</p>
-<p><b>The handbook</b> is rewritten for all of this, and the site has its old look back.</p>
+<p><b>Coming next:</b> the 32-bit edition. <b>From r36:</b> Chamesle 1 installs on a disk of its own, so save your files
+first.</p>
+<p><b>The handbook</b> is rewritten for all of this.</p>
 
 <h2 id="r36">December 20, 2026: r36</h2>
 <p><b>mag 0.9 is also winchester</b>, Chamesle's PID 1 and service supervisor. Called as <code>winchester</code> or
@@ -66,13 +65,10 @@ systemd <code>.service</code> units side by side, and a service of one kind can 
 <code>chamber</code>, <code>unchamber</code>, <code>status</code>, <code>list</code>, <code>logs</code>.
 <code>winchester --standalone</code> runs it beside OpenRC. OpenRC stays the init: <code>/sbin/init</code> becomes
 winchester only with the <code>winchester-init</code> package, which puts the old init back when it is removed.</p>
-<p><b>The ISO boots from more sticks.</b> It found the live system only when the ISO was written to the whole stick.
-Now it also finds an <code>.iso</code> file on a partition, as Ventoy and a copied file leave it, and it mounts FAT,
+<p><b>The ISO boots from more sticks.</b> It also finds an <code>.iso</code> file on a partition, as Ventoy and a copied file leave it, and it mounts FAT,
 exFAT and NTFS. The boot messages go to the screen, and the Intel graphics firmware is on it.</p>
-<p><b>glibc installs from the ISO work again.</b> The r35 base was built without the repos and keys a glibc install
-starts from, and <code>chamesle-install</code> stopped saying they were needed.</p>
-<p><b>Wireless on the live system.</b> iwd could start before dbus answered and die; it is supervised now, and so it
-is on musl installs that pick it.</p>
+<p><b>glibc installs</b> start from the repos and keys on the ISO, and iwd is supervised, on the live system and on
+installs that pick it.</p>
 <p><b>rifle 0.6</b> is in the repos: it has a POSIX <code>sh</code>, a <code>make</code> that speaks GNU make's language and a <code>doas</code> of its own.</p>
 <p><b>New ISOs</b>, for x86-64 and 32-bit x86. <code>mag upgrade</code> brings an install up to r36.</p>
 
@@ -82,15 +78,13 @@ is on musl installs that pick it.</p>
 <code>PAGER</code> in the base now, so vim and less are off the ISO. peek takes out the colour codes and man's
 overstrike, so <code>git log</code> and man pages read plain. 151 tools, 1771 test cases against GNU's.
 The <a href="handbook-rifle.html#s5-3">handbook</a> has both.</p>
-<p><b>mag 0.7.5.</b> mag sets its umask to 022. Under doas the base's umask of 077 was left in force, and
-the caches the hooks make (fonts, mime) and the repo indexes came out readable by root only.</p>
+<p><b>mag 0.7.5.</b> mag sets its umask to 022, so the caches the hooks make (fonts, mime) and the repo
+indexes are readable by everyone.</p>
 <p><b>reach</b> is in the repo indexes, so <code>mag install reach</code> works.</p>
 <p><b>The site.</b> The <a href="about.html#ring">ring</a> on the about page: R is Retardless, G is GNU-less, B is
-BSD-less. The <a href="about.html#ring">lynx</a> is the new logo and mascot, in the same colours: in the banner, in
-<code>fastfetch</code> and at the top of the login message on new installs. The C++ rewrite of mag and rifle is off; they stay C. The <a href="repo/">repo page</a> lists sizes and
-checksums in the right columns again.</p>
-<p><b>New ISOs</b>, for x86-64 and 32-bit x86: mag 0.8, rifle 0.4.1 with joey and peek, reach, fastfetch with the lynx,
-and the lynx at the top of the live system's login message. vim and less are off them. <code>mag upgrade</code> brings an
+BSD-less. mag and rifle stay C. The <a href="repo/">repo page</a> lists sizes and
+checksums.</p>
+<p><b>New ISOs</b>, for x86-64 and 32-bit x86: mag 0.8, rifle 0.4.1 with joey and peek, reach and fastfetch. <code>mag upgrade</code> brings an
 install up to r35.</p>
 
 <h2 id="r34">December 5, 2026: r34</h2>
@@ -107,7 +101,7 @@ the base.</p>
 <h2 id="2026-11-26">November 26, 2026: a day off</h2>
 <p>No school today, so a lot got done. mag shows a progress line while it downloads now, and it fetches plain
 <code>http://</code> by itself, no curl needed. That is 0.7.4, out now: <code>mag update &amp;&amp; mag upgrade</code>.</p>
-<p>The rest is still cooking, nothing to download yet. mag learned to read Arch Linux 32, since mainline Arch
+<p>mag learned to read Arch Linux 32, since mainline Arch
 dropped 32-bit years ago &mdash; the start of a 32-bit glibc Chamesle. Arch Linux 32 has no OpenRC, so that comes
 from Gentoo, the last one still building it for i686. And the base is growing secure defaults: a firewall that
 blocks everything coming in, the way OpenBSD does, and a tight umask. The aim is OpenBSD, but usable.</p>
@@ -123,16 +117,14 @@ do not load.</p>
 <p>On glibc it asks for the kernel: <code>linux-lts</code>, or <code>linux</code> for new hardware. Some laptops
 only have sound from 7.x on. The NVIDIA driver follows the kernel you pick.</p>
 <p>The host name goes in <code>/etc/hosts</code>, so <code>startx</code> works the first time. On a machine that
-boots by BIOS, chamesle-disk and chamesle-boot stop on a GPT disk with no BIOS boot partition, and say how to add
-one, where before the disk did not boot. The ISOs have <code>loadkeys</code>.</p>
+boots by BIOS, chamesle-disk and chamesle-boot stop on a GPT disk with no BIOS boot partition and say how to add
+one. The ISOs have <code>loadkeys</code>.</p>
 <p>New ISOs on the download page. On an installed system, <code>mag update &amp;&amp; mag upgrade</code>.</p>
 
 <h2 id="r27">November 24, 2026: r27</h2>
-<p>mag 0.7.3. When a package gives the same versioned name as one you have, it replaces it, the way apk does: the
-edge repos renamed <code>lld22</code> to <code>lld23</code> and an upgrade stopped on the files they share. Now it
-says <code>lld23 replaced lld22</code> and goes on.</p>
-<p>chamesle-boot puts limine on a GPT disk booted by BIOS again: it hands limine the BIOS boot partition, and when
-something fails you see limine's own words, not just that it failed. The installer's steps say what they do.</p>
+<p>mag 0.7.3. When a package gives the same versioned name as one you have, it replaces it, the way apk does: when
+the edge repos rename <code>lld22</code> to <code>lld23</code> it says <code>lld23 replaced lld22</code> and goes on.</p>
+<p>chamesle-boot puts limine on a GPT disk booted by BIOS, in the BIOS boot partition, and shows limine's own words. The installer's steps say what they do.</p>
 <p><code>mag update &amp;&amp; mag upgrade</code>.</p>
 
 <h2 id="r26">November 23, 2026, late: r26</h2>
@@ -190,27 +182,15 @@ who wrote it; it stays in <code>/var/cache/mag/aur</code>.</p>
 <code>/etc/mag/repos</code> yourself, the new one is <code>repos.new</code> next to it.</p>
 
 <h2 id="r22">November 22, 2026, night: r22</h2>
-<p>If your dinit setup had both NetworkManager and <code>wpa_supplicant</code> enabled, the move to OpenRC kept both. The
-<code>wpa_supplicant</code> service takes the card for itself, and NetworkManager never connects to wifi on its own.
-r22 turns that service off when NetworkManager is on, since NetworkManager starts its own.</p>
-<p>Two things that aren't Chamesle's fault but bite anyone coming from another distro:</p>
-<ul>
-<li>NetworkManager profiles copied from a system with other interface names (<code>wlp3s0</code> there,
-<code>wlan0</code> here) are tied to that name and never connect. <code>nmcli con modify NAME connection.interface-name ""</code>
-frees them.</li>
-<li>The Rescan Wi-Fi button in nmtui is new in NetworkManager 1.58. The repos are on 1.52 for now; until they move,
-<code>nmcli device wifi rescan</code> before nmtui gives a fresh list.</li>
-</ul>
+<p>With NetworkManager on, r22 leaves the card to it: NetworkManager starts its own <code>wpa_supplicant</code>.
+<code>nmcli con modify NAME connection.interface-name ""</code> frees a profile copied from a machine with other interface
+names.</p>
 
 <h2 id="r21">November 22, 2026, evening: r21</h2>
-<p>r20 broke the upgrade from r19. The old mag that runs the upgrade doesn't know install_if, so udev's boot scripts
-and the <code>-openrc</code> service of every daemon stayed out. After the reboot <code>/dev</code> was never set up and
-every login hit <code>Permission denied</code> on <code>/dev/null</code>. Fresh installs were fine.</p>
-<p>r21 puts udev's scripts in the base, and mag 0.5.1 runs once after an upgrade done by an older mag to bring what it
-left out. If r20 got you, log in as root (that still works) and</p>
+<p>r21 has udev's scripts in the base, and mag 0.5.1 brings the <code>-openrc</code> service of every daemon along after an
+upgrade from r19.</p>
 <pre>mag update &amp;&amp; mag upgrade
 reboot</pre>
-<p>Without a network there, chroot in from the ISO and run the same.</p>
 
 <h2 id="r20">November 22, 2026: r20</h2>
 <p>OpenRC, for good. Winchester and then dinit both worked, but every package in the repos already comes with an
@@ -258,14 +238,11 @@ with the tree's exlibs. Exherbo has no checksums for sources, so those are only 
 </ul>
 <p>A package that comes built still wins over all of them, so nothing changes unless you ask for a source build.
 <a href="handbook-mag.html#s4-6">Handbook 4.6 and 4.7</a> have the details.</p>
-<p>chamesle-base r17 fixes <code>gzip</code>. The base still had <code>gzip</code>, <code>gunzip</code> and
-<code>python3</code> links from the days of the stage, pointing at programs that are not there any more.
-<code>gzip</code> was broken on every install, and python3 could not be installed. <code>mag update &amp;&amp; mag
-upgrade</code> brings both and takes the links away.</p>
+<p>chamesle-base r17 has <code>gzip</code> and <code>python3</code> from the repos: <code>mag update &amp;&amp; mag
+upgrade</code>.</p>
 
 <h2 id="2026-11-21">November 21, 2026: binary packages, and a bootstrap instead of a stage</h2>
-<p>Building everything on every machine was too slow, and a Pentium 4 with 256 MB would never get there. So nothing is
-built any more. <a href="https://github.com/tortr-rs/mag">mag</a> is back, rewritten as a binary package manager:
+<p>Packages come built now, so a Pentium 4 with 256 MB installs as fast as anything. <a href="https://github.com/tortr-rs/mag">mag</a> is back, rewritten as a binary package manager:
 one C file with its own inflate, tar, sha1, sha256 and RSA, that reads signed apk repos and checks every package
 before it unpacks it. The big musl repo it reads has about 28,000 packages for x86_64 and as many for 32-bit x86.</p>
 <p>The stage is gone too. <code>chamesle-bootstrap /mnt</code> installs the base with mag, like debootstrap, and you
@@ -279,14 +256,9 @@ this. SPAS and hoard are retired.</p>
 entry is no longer written by hand. The base has <code>doas</code> and <code>su</code> works for users. The
 <a href="handbook-desktop.html">handbook</a> has a chapter on X with Window Maker and Firefox, and one on installing next
 to another system. The ISOs are new.</p>
-<p>And in the evening, the first install on real hardware, a ThinkPad T480 next to its Gentoo, found the worst bug yet:
-wireless never worked. A service script is named like its daemon, <code>iwd</code> or <code>NetworkManager</code>, and
-looked for the daemon by name, found itself, said "already running" and started nothing. Fixed in
-<code>rc.subr</code>. There is a <code>wpa_supplicant</code> service for NetworkManager now, and
-<code>chamesle-base</code> r15 hardens the kernel: <code>dmesg</code> and kernel addresses are root's, ptrace only
-reaches your own children, no BPF for users, the usual protections for links in <code>/tmp</code>, and no ICMP
-redirects. It is all in <code>/etc/sysctl.d/10-chamesle.conf</code> and <a href="handbook-base.html">handbook
-6.10</a>. <code>mag update &amp;&amp; mag upgrade</code> brings it.</p>
+<p>And in the evening, the first install on real hardware, a ThinkPad T480 next to its Gentoo, with a
+<code>wpa_supplicant</code> service for NetworkManager. <code>chamesle-base</code> r15 hardens the kernel: <code>dmesg</code>
+and kernel addresses are root's, and ptrace only reaches a process's own children.</p>
 <h2 id="2026-11-16">November 16, 2026: ebuilds, and a name for the init</h2>
 <p>Packages will come from Gentoo's ebuilds, run by <a href="https://spas.chamesle.org/">SPAS</a>, instead of pkgsrc and mag. mag could read pkgsrc, but
 every package that built needed another fix, and we'd rather stand on something that already builds. SPAS now runs on
@@ -307,16 +279,14 @@ we're writing the system itself.</p>
 <li>The start of the handbook, which is how you install it, which is how you put it on a disk: by hand.</li>
 </ul>
 <p>The plan is on the <a href="./">home page</a>.</p>
-<p>The site changed to match. The desktops, the glass look, the apk repo and the package search are gone from it, because
-none of that is true any more. The 0.8 release will not happen.</p>
+<p>The site changed to match.</p>
 <p>X22 is not affected. It has <a href="https://x22.chamesle.org/">its own site</a>.</p>
 
 <h2 id="history">History: the old Chamesle</h2>
-<p>These are the releases of the old system. They are listed so the record is straight. None of this is in the new
-Chamesle, and none of it is supported.</p>
+<p>These are the releases of the old system. They are listed for the record.</p>
 <dl class="news">
 <dt>November 10, 2026</dt>
-<dd>The old Chamesle went on hold, with no 0.8 and no updates.</dd>
+<dd>The last of the old Chamesle.</dd>
 <dt>October 28, 2026</dt>
 <dd>0.7 "Be Kool", with the glass look and the Oxygen icons.</dd>
 <dt>October 26, 2026</dt>
@@ -337,8 +307,6 @@ Chamesle 1, 2026-12-25
 
 </div>
 
-</body>
-</html>
 <script src="edit.js"></script>
 </body>
 </html>

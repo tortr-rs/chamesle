@@ -1,16 +1,16 @@
 <!-- Handbook|About Chamesle|What Chamesle 1 is, what it is made of and how it is laid out. -->
 <h2>1. About Chamesle</h2>
 <h3 id="s1-1">1.1 What it is</h3>
-<p>Chamesle is a complete operating system: a kernel, a C library, a shell and tools, an init, a package manager and an
+<p>Chamesle is a complete operating system: a kernel, a C library, system utils, system management and an
 installer. It starts as a text login with almost nothing running, and everything past that is a
 <code>mag install</code> away.</p>
 <table class="grid">
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
 <tr><td>c.h</td><td>the C library. <code>/lib/libc-chamesle.so</code> is the shared one, and its own dynamic linker</td></tr>
-<tr><td>rifle</td><td>the shell and the everyday tools in one C file; <code>cat</code>, <code>ls</code>, <code>sh</code> and the rest are links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
-<tr><td>mag</td><td>the package manager in one C file (<a href="handbook-mag.html">chapter 4</a>)</td></tr>
-<tr><td>winchester</td><td>the init and the service manager. It is inside mag: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>rifle</td><td>the system utils in one C file: the shell, the everyday commands, make, doas and net; <code>cat</code>, <code>ls</code>, <code>sh</code> and the rest are links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
+<tr><td>mag</td><td>the system management in one C file: packages (<a href="handbook-mag.html">chapter 4</a>), services and the init (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>winchester</td><td>the part of mag that is the init and runs the services: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
 </table>
 <p>What Chamesle does not have its own of comes from FreeBSD: the loader, and the tools that talk to hardware, such as
@@ -25,7 +25,7 @@ of their own under <code>/compat</code>.
 
 <h3 id="s1-3">1.3 It used to be Linux</h3>
 <p>Up to r36, of December 20, 2026, Chamesle was a small Linux distribution on musl or glibc. Chamesle 1 keeps rifle,
-mag and the idea, and replaces the rest. There is no upgrade from one to the other.</p>
+mag and the idea, and everything else is new. It installs on a disk of its own.</p>
 <table class="grid">
 <tr><th></th><th>until r36</th><th>Chamesle 1</th></tr>
 <tr><td>kernel</td><td>Linux LTS</td><td>Noel</td></tr>
@@ -35,7 +35,6 @@ mag and the idea, and replaces the rest. There is no upgrade from one to the oth
 <tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's, Alpine's, Gentoo's and the other BSDs' in <code>/compat</code></td></tr>
 <tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS</td></tr>
 <tr><td>boot loader</td><td>limine or GRUB</td><td>FreeBSD's loader</td></tr>
-<tr><td>32-bit PCs</td><td>yes</td><td>not in this release</td></tr>
 </table>
 
 <h3 id="s1-4">1.4 The layout of the system</h3>

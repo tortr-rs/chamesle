@@ -37,8 +37,7 @@
 <main>
 <h2>About</h2>
 <p><i>Chamesle is a small project, run by one person.</i></p>
-<p>Chamesle is pronounced <b>/tʃa.mes.le/</b>. It is small, so things move at that speed, though lately that has not been
-slow.</p>
+<p>Chamesle is pronounced <b>/tʃa.mes.le/</b>.</p>
 
 <h2>What it is now</h2>
 <p>A complete operating system that starts as a text login. Chamesle's own parts are</p>
@@ -46,9 +45,9 @@ slow.</p>
 <li><b><a href="noel.html">Noel</a></b>, the kernel, which started from FreeBSD's and runs the programs of FreeBSD, Linux,
 OpenBSD, NetBSD, DragonFly and Windows</li>
 <li><b>c.h</b>, the C library, one header for our own tools and a shared library for everyone else's</li>
-<li><b>rifle</b>, the shell and more than 150 tools, in one C file</li>
-<li><b>mag</b>, the package manager, in one C file with its own inflate, zstd, tar, sha256, RSA and OpenPGP</li>
-<li><b>winchester</b>, the init and service manager, inside mag</li>
+<li><b>rifle</b>, the system utils: the shell, more than 150 everyday commands, make, doas and net, in one C file</li>
+<li><b>mag</b>, the system management: packages, services and the init, in one C file with its own inflate, zstd, tar,
+sha256, RSA and OpenPGP. The init in it is called winchester</li>
 </ul>
 <p>The rest is other people's work, and we say whose: most of the kernel, the loader, the hardware tools and nearly all of
 the packages are FreeBSD's. OpenBSD made the login shell, and Wine runs the Windows programs.</p>
@@ -57,43 +56,41 @@ the packages are FreeBSD's. OpenBSD made the login shell, and Wine runs the Wind
 <dl>
 <dt>October 2026, versions 0.1 to 0.7</dt>
 <dd>A Linux desktop for people leaving Windows, put together from other systems' packages, with eight desktops and a glass
-look. We dropped all of it on November 14. It was a lot of work to keep up and not much of it was ours.</dd>
+look. On November 14 we started over, to make something of our own.</dd>
 <dt>November and December 2026, up to r36</dt>
-<dd>A small Linux distribution with a text login, rifle for the tools and mag for the packages, on musl or glibc.</dd>
+<dd>A small Linux distribution with a text login, rifle and mag, on musl or glibc.</dd>
 <dt>Chamesle 1</dt>
 <dd>rifle and mag stayed. The kernel, the C library, the shell and the init under and around them are new.</dd>
 </dl>
-<p>The old releases get no updates. Their code is still on GitHub, and the <a href="editions.html">old desktops</a> have a
+<p>Updates go to Chamesle 1. The code of the old ones is on GitHub, and the <a href="editions.html">old desktops</a> have a
 page.</p>
 
 <h2>The Rifle Shoots down the GNU</h2>
-<p>Unfortunately the GNU herd got so big the rifle doesn't have enough ammo to shoot all of it down. But there is no GNU in
-what you download: rifle in place of coreutils and make, clang in place of gcc, oksh in place of bash. What you install
+<p>The GNU herd is big, but there is no GNU in what you download: rifle in place of coreutils and make, clang in place of gcc, oksh in place of bash. What you install
 after that is your business.</p>
 
 <h2>KISBIS</h2>
 <p><b>Keep It Simple Because I'm Stupid.</b> Every part of Chamesle has to be small enough that one person can keep all of
 it in their head: one C file a tool, plain text for every setting, no daemon where a file does the job. If I can't
 understand it at 2 AM, it doesn't go in.</p>
-<p>The kernel is the exception. Nobody understands a whole kernel at 2 AM.</p>
 
 <h2 id="ring">The ring</h2>
 <p>The logo is a C made of three lines. The one before it was a ring cut in three colours, and each was a word:</p>
 <ul>
 <li><b>R is Retardless.</b> Not dumbed down: no wizard for every step, no hand-holding bloat piled on top. Not
-masochistic either: nobody here compiles their own browser on a Tuesday night to prove something. Still true.</li>
-<li><b>G is GNU-less.</b> Truer than before.</li>
-<li><b>B was BSD-less.</b> We take that one back. The kernel came from FreeBSD, and it is good.</li>
+masochistic either: nobody here compiles their own browser on a Tuesday night to prove something.</li>
+<li><b>G is GNU-less.</b> Now down to the shell and the C library.</li>
+<li><b>B was BSD-less.</b> Now it is the other way round: Noel runs the programs of all four BSDs.</li>
 </ul>
 
 <h2>What is next</h2>
-<p>More hardware tried, more of what the C library is missing, and more Linux programs that start. There are no dates.
+<p>The 32-bit Chamesle, and more programs from more systems.
 <a href="https://x22.chamesle.org/">X22</a>, our X server, is a project of its own.</p>
 
 <h2>Help out</h2>
 <ul>
 <li>Say hello and ask things on the <a href="board.html">board</a> or in the <a href="chat.html">chat</a>.</li>
-<li>Start the stick on whatever you have and tell us what works and what does not. It does not touch your disk.</li>
+<li>Start the stick on whatever you have and tell us about it. It does not touch your disk.</li>
 <li>Chip in on <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a>. It pays for hosting and test machines.</li>
 </ul>
 <p>cheers <a href="https://github.com/tortr-rs">@tortr-rs</a></p>

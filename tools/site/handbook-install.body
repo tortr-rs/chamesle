@@ -22,15 +22,15 @@ about 2012 on have UEFI. Chamesle's disks have both ways in.</p>
 <pre>sysctl machdep.bootmethod    UEFI or BIOS: how this machine started
 doas efibootmgr              the firmware's boot list, on UEFI
 doas efibootmgr -n -b 0003   start entry 0003 next time, once</pre>
-<p>Secure Boot lets only signed loaders run. Chamesle's is not signed, so it has to be off.</p>
+<p>Turn Secure Boot off in the firmware's settings before you start Chamesle.</p>
 
 <h2 id="filesystems">File systems</h2>
 <table class="grid">
 <tr><th>file system</th><th>what it is good at</th><th>on Chamesle</th></tr>
 <tr><td>UFS</td><td>the BSDs' own, plain and proven. With soft updates and their journal it is right again seconds after a crash</td><td>what the installer makes</td></tr>
-<tr><td>ZFS</td><td>pools of disks, checksums on every block, snapshots, compression; wants memory</td><td>works, for data disks and by hand; not offered by the installer</td></tr>
+<tr><td>ZFS</td><td>pools of disks, checksums on every block, snapshots, compression; likes memory</td><td>for data disks and pools: <code>zpool create</code></td></tr>
 <tr><td>FAT</td><td>what every system and every firmware reads</td><td>the EFI partition, sticks</td></tr>
-<tr><td>ext4</td><td>Linux's</td><td>reads and writes it, without its journal</td></tr>
+<tr><td>ext4</td><td>Linux's</td><td>reads and writes it</td></tr>
 <tr><td>NTFS, exFAT</td><td>Windows' disks, big sticks</td><td>with a package (<a href="handbook-base.html#s6-9">6.9</a>)</td></tr>
 </table>
 <p>A file system is made with <code>newfs</code> (<code>mkfs</code> on Linux), checked with <code>fsck</code>, and mounted

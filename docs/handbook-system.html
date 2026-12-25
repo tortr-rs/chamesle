@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The system - Chamesle</title>
-<meta name="description" content="From power on to login, logs and time, networking, the firewall, ssh, sound, doas, the console, power.">
+<meta name="description" content="From power on to login, logs and time, networking, ssh, sound, doas, the console, power.">
 <link rel="canonical" href="https://chamesle.org/handbook-system.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="The system - Chamesle">
-<meta property="og:description" content="From power on to login, logs and time, networking, the firewall, ssh, sound, doas, the console, power.">
+<meta property="og:description" content="From power on to login, logs and time, networking, ssh, sound, doas, the console, power.">
 <meta property="og:url" content="https://chamesle.org/handbook-system.html">
 <link rel="stylesheet" href="style.css?100">
 <link rel="icon" href="img/c.svg">
@@ -38,7 +38,7 @@
 <h2>The system</h2>
 <p><i>How the machine starts and runs. First what each part is, then how Chamesle does it.</i></p>
 <p>Contents: <a href="#boot">From power on to login</a> | <a href="#logs">Logs and time</a> | <a href="#net">Networking</a> |
-<a href="#net-wifi">Wi-Fi</a> | <a href="#dns">Names</a> | <a href="#firewall">The firewall</a> | <a href="#ssh">ssh</a> |
+<a href="#net-wifi">Wi-Fi</a> | <a href="#dns">Names</a> | <a href="#ssh">ssh</a> |
 <a href="#sound">Sound</a> | <a href="#doas">doas and root</a> | <a href="#keyboard">The console</a> | <a href="#power">Power</a></p>
 
 <h2 id="boot">From power on to login</h2>
@@ -58,8 +58,8 @@ the services.</p>
 <pre>dmesg | peek                 what the kernel said since it started
 svc logs net                 what a service said
 svc logs -f sshd             follow it</pre>
-<p>Each service has a file in <code>/var/log/winchester</code>. There is no syslog daemon in the base; if a program needs
-one, <code>metalog</code> and <code>rsyslog</code> are packages.</p>
+<p>Each service has a file in <code>/var/log/winchester</code>. For a program that wants a syslog
+daemon, <code>metalog</code> and <code>rsyslog</code> are packages.</p>
 <p><code>ntpd</code> sets the clock from the network. The time zone is a link:</p>
 <pre>doas ln -sfn /usr/share/zoneinfo/Europe/Paris /etc/localtime
 date</pre>
@@ -78,9 +78,9 @@ netstat -an | grep LISTEN    what waits for connections</pre>
 
 <h2 id="net-wifi">Wi-Fi</h2>
 <pre>doas chamesle-wifi</pre>
-<p>A Wi-Fi card (<code>iwm0</code>, <code>rtwn0</code>) does not carry traffic itself: a <code>wlan0</code> is made on top of
-it, and <code>wpa_supplicant</code> joins the network there. <code>sysctl net.wlan.devices</code> names the cards that
-have a driver. Empty means yours does not have one, or its firmware is missing: <code>dmesg</code> says which.</p>
+<p>It lists the networks in reach, asks for the password and joins. The machine remembers the network and joins it by
+itself from then on. The card itself is <code>iwm0</code> or <code>rtwn0</code>, after its driver, and <code>wlan0</code> on
+top of it is the interface you use. <a href="handbook-base.html#s6-8">6.8</a> has the rest.</p>
 
 <h2 id="dns">Names</h2>
 <p>Names become addresses through the servers in <code>/etc/resolv.conf</code>, which <code>dhclient</code> writes from what
@@ -88,27 +88,6 @@ the router says. <code>/etc/hosts</code> is read first. To keep servers of your 
 <code>/etc/dhclient.conf</code>:</p>
 <pre>supersede domain-name-servers 9.9.9.9, 1.1.1.1;</pre>
 <p>and <code>doas svc restart net</code>.</p>
-
-<h2 id="firewall">The firewall</h2>
-<p>A new Chamesle has no service that listens for strangers, and no firewall running. The kernel has OpenBSD's
-<code>pf</code>. A good start: let nothing in that was not asked for, except ssh and ping. <code>/etc/pf.conf</code>:</p>
-<pre>set skip on lo
-block in all
-pass out all keep state
-pass in proto tcp to port 22
-pass in inet proto icmp icmp-type echoreq
-pass in inet6 proto icmp6</pre>
-<p>and a service for it, <code>/etc/dinit.d/pf</code>:</p>
-<pre>type = scripted
-command = /bin/sh -c "kldload -n pf; pfctl -q -e -f /etc/pf.conf"
-stop-command = /sbin/pfctl -q -d
-after = system</pre>
-<pre>doas kldload -n pf
-doas pfctl -nf /etc/pf.conf          check the file, change nothing
-doas svc start pf
-doas svc enable pf
-doas pfctl -s rules                  the rules in force</pre>
-<p>After editing the file, <code>doas pfctl -f /etc/pf.conf</code>.</p>
 
 <h2 id="ssh">ssh</h2>
 <p>To log in to this machine from another:</p>
@@ -130,8 +109,8 @@ mixer vol=70%                set one
 mixer vol=+5%
 mixer vol.mute=^             mute, or unmute
 sysctl hw.snd.default_unit=1 use pcm1</pre>
-<p>A laptop often has one device for the speakers and another for the headphones or HDMI. A program that speaks no OSS
-wants a sound server: <code>sndio</code>, <code>pulseaudio</code> and <code>pipewire</code> are packages. Firefox takes
+<p>A laptop often has one device for the speakers and another for the headphones or HDMI. For a program that
+wants a sound server, <code>sndio</code>, <code>pulseaudio</code> and <code>pipewire</code> are packages. Firefox takes
 <code>sndio</code>: install it, and make a service with <code>command = /usr/local/bin/sndiod -d</code>
 (<a href="handbook-base.html#s6-3">6.3</a>).</p>
 
@@ -163,8 +142,8 @@ doas acpiconf -s 3           sleep
 sysctl dev.cpu.0.freq        the speed now, in MHz
 sysctl hw.acpi.thermal       temperatures</pre>
 <p>To sleep when the lid closes, put <code>hw.acpi.lid_switch_state=S3</code> in <code>/etc/sysctl.conf</code>. Try
-<code>acpiconf -s 3</code> by hand first, with your work saved: some machines do not wake up. New ones often have no S3 at
-all, and <code>sysctl hw.acpi.supported_sleep_state</code> says so.</p>
+<code>acpiconf -s 3</code> by hand first, with your work saved. <code>sysctl hw.acpi.supported_sleep_state</code> lists the
+kinds of sleep your computer has.</p>
 <p>On a laptop with Intel graphics the screen's brightness is <code>/dev/backlight</code>, once <code>gpu</code> has run, and
 on ThinkPads the brightness keys work by themselves.</p>
 </main>

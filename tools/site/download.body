@@ -30,7 +30,7 @@
 <h3>FreeBSD and Chamesle</h3>
 <p>The stick is in <code>dmesg</code> when you plug it in, usually <code>da0</code>.</p>
 <pre>xz -dc @FILE@ | doas dd of=/dev/da0 bs=1m</pre>
-<p>Chamesle has no <code>xz</code> of its own: <code>doas mag install xz</code> if it is not there.</p>
+<p>On Chamesle, <code>doas mag install xz</code> first.</p>
 
 <h2>What is on it</h2>
 <p>All of Chamesle, the same as what gets installed: Noel with its drivers and its own Wine, the C library, rifle, mag,
@@ -48,5 +48,5 @@ qemu-system-x86_64 -m 2G -cpu max -enable-kvm -drive file=chamesle-1-amd64.img,f
 handbook</a> for every step.</p>
 
 <h2>Older Chamesles</h2>
-<p>r36 and everything before it were Linux distributions. They get no updates from now on, and Chamesle 1 does not
-upgrade them: it is a different system, and goes on a disk of its own.</p>
+<p>r36 and everything before it were Linux distributions. Chamesle 1 is a different system and installs on a disk of its
+own, so save your files first. Updates go to Chamesle 1.</p>

@@ -77,5 +77,3 @@ pick(cats, 'c', function (v) { cat = v; });
 fetch('board.json?' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { all = d; show(); })
   .catch(function () { document.getElementById('empty').textContent = "Couldn't load the board. Try reloading."; });
 </script>
-</body>
-</html>

@@ -1,4 +1,4 @@
-<!-- Home|Chamesle|Chamesle is a free operating system for PCs with its own kernel, C library, shell, tools, init and package manager. It starts as a text login and you build up from there. -->
+<!-- Home|Chamesle|Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It starts as a text login and you build up from there. -->
 <div class="front">
 <div>
 
@@ -10,7 +10,7 @@
 <h2 id="what">What is Chamesle</h2>
 
 <p>Chamesle is a free, complete operating system for PCs. The kernel is <a href="noel.html">Noel</a>, which started
-from FreeBSD's. The C library, the shell, the everyday tools, the init and the package manager are Chamesle's own, each
+from FreeBSD's. The C library, the system utils (rifle) and the system management (mag) are Chamesle's own, each
 one C file. It boots to a text login and nothing else is running, and you build up from there: a server, a window
 manager, a whole desktop, or none of it.</p>
 
@@ -26,9 +26,9 @@ manager, a whole desktop, or none of it.</p>
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's, DragonFly's and Windows' through a layer for each</td></tr>
 <tr><td><a href="handbook-userland.html#libc">c.h</a></td><td>the C library, and the dynamic linker. FreeBSD's packages run on it</td></tr>
-<tr><td><a href="handbook-rifle.html">rifle</a></td><td>the shell and more than 150 tools, one C file, no GNU</td></tr>
-<tr><td><a href="handbook-mag.html">mag</a></td><td>the package manager, one C file. packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
-<tr><td><a href="handbook-base.html">winchester</a></td><td>the init and service manager, inside mag. It reads dinit, OpenRC, runit and systemd services</td></tr>
+<tr><td><a href="handbook-rifle.html">rifle</a></td><td>the system utils: the shell, more than 150 everyday commands, make, doas and net. One C file, no GNU</td></tr>
+<tr><td><a href="handbook-mag.html">mag</a></td><td>the system management: services, the init, and packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
+<tr><td><a href="handbook-base.html">winchester</a></td><td>the init in mag. It runs dinit, OpenRC, runit and systemd services</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's Korn shell</td></tr>
 <tr><td>hardware tools</td><td>FreeBSD's: ifconfig, gpart, wpa_supplicant and the like</td></tr>
 </table>
@@ -46,9 +46,9 @@ whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 o
 
 <dl class="news">
 <dt>@DATE@</dt>
-<dd><a href="new.html#1">Chamesle 1</a>: a system of its own, on the Noel kernel. No longer a Linux distribution.</dd>
+<dd><a href="new.html#1">Chamesle 1</a>: a system of its own, on the Noel kernel, with programs from eight others.</dd>
 <dt>2026-12-20</dt>
-<dd><a href="new.html#r36">r36</a>: the last Linux Chamesle. winchester, the service manager, in mag 0.9.</dd>
+<dd><a href="new.html#r36">r36</a>: the last Linux Chamesle, with winchester in mag 0.9.</dd>
 <dt>2026-12-19</dt>
 <dd><a href="new.html#r35">r35</a>: rifle 0.4.1 with joey, peek and ptx, and reach in the repo.</dd>
 <dt>2026-11-29</dt>
@@ -60,14 +60,16 @@ whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 o
 
 <dl>
 <dt>Is it Linux?</dt>
-<dd>Not any more. Until r36 it was. Linux programs still run, from Arch's, Alpine's and Gentoo's packages.</dd>
+<dd>It has a kernel of its own, Noel, and runs Linux programs from Arch's, Alpine's and Gentoo's packages. Until r36 it was
+a Linux distribution.</dd>
 <dt>Is it FreeBSD?</dt>
-<dd>The kernel started there and most of its code still is FreeBSD's, and so are the hardware tools and the packages.
-The C library, the shell, the tools, the init, the package manager and the installer are not.</dd>
+<dd>Its kernel started from FreeBSD's, and FreeBSD's packages run on it. The C library, the system utils, the system
+management and the installer are Chamesle's own.</dd>
 <dt>Can I keep Windows, or my other system, on the same disk?</dt>
-<dd>Not with the installer: it takes a whole disk. By hand you can (<a href="handbook-installing.html#s3-9">3.9</a>).</dd>
+<dd>Yes, by hand: <a href="handbook-installing.html#s3-9">3.9 in the handbook</a>. <code>chamesle-install</code> takes a whole
+disk.</dd>
 <dt>Is there a 32-bit one?</dt>
-<dd>Not in this release. Noel has a 32-bit kernel already, and the rest is to come.</dd>
+<dd>It is coming. Noel already has a 32-bit kernel.</dd>
 <dt>Where is the code?</dt>
 <dd>On <a href="source.html">git.chamesle.org and GitHub</a>.</dd>
 </dl>

@@ -44,9 +44,9 @@
 <tr><td><code>/boot/firmware/</code></td><td>firmware for Wi-Fi, processor microcode</td></tr>
 <tr><td><code>/sbin/init</code></td><td>mag, as winchester</td></tr>
 <tr><td><code>/lib/libc-chamesle.so</code></td><td>the C library; <code>libc.so.7</code>, <code>libthr.so.3</code>, <code>libm.so.5</code>, <code>libsys.so.7</code> and <code>/libexec/ld-elf.so.1</code> are links to it</td></tr>
-<tr><td><code>/usr/bin/rifle</code></td><td>the shell and the tools; <code>/bin/sh</code> is a link to it</td></tr>
+<tr><td><code>/usr/bin/rifle</code></td><td>the system utils; <code>/bin/sh</code> is a link to it</td></tr>
 <tr><td><code>/usr/bin/doas</code></td><td>a copy of rifle, setuid root</td></tr>
-<tr><td><code>/usr/bin/mag</code></td><td>mag; <code>svc</code> and <code>winchester</code> are links to it</td></tr>
+<tr><td><code>/usr/bin/mag</code></td><td>the system management; <code>svc</code> and <code>winchester</code> are links to it</td></tr>
 <tr><td><code>/usr/bin/chamesle-install</code>, <code>chamesle-wifi</code></td><td>the installer, the Wi-Fi chooser; both are shell scripts</td></tr>
 <tr><td><code>/usr/libexec/chamesle/</code></td><td>the scripts the services run: <code>system</code>, <code>net</code>, <code>gpu</code>, <code>sshd</code></td></tr>
 <tr><td><code>/etc/chamesle-version</code></td><td>which Chamesle this is</td></tr>
@@ -65,14 +65,14 @@
 <h3 id="s11-2">11.2 In the sources</h3>
 <table class="grid">
 <tr><th>path</th><th>what</th></tr>
-<tr><td><code>noel/sys/</code></td><td>the kernel; <code>sys/compat/bsdpers</code> is the OpenBSD and NetBSD layer, <code>sys/kern/imgact_pe.c</code> starts Windows programs, <code>sys/kern/kern_chamesle.c</code> has why and faraday</td></tr>
+<tr><td><code>noel/sys/</code></td><td>the kernel; <code>sys/compat/bsdpers</code> is the OpenBSD, NetBSD and DragonFly layer, <code>sys/kern/imgact_pe.c</code> starts Windows programs, <code>sys/kern/kern_chamesle.c</code> has faraday</td></tr>
 <tr><td><code>noel/wine/</code></td><td>Wine</td></tr>
 <tr><td><code>noel/live/</code></td><td>the files Chamesle puts over the base: services, settings, the installer</td></tr>
 <tr><td><code>noel/tools/release.sh</code>, <code>liveroot.sh</code></td><td>make the image</td></tr>
 <tr><td><code>c/c.h</code></td><td>the C library for programs that carry it inside</td></tr>
 <tr><td><code>c/build-so.sh</code>, <code>ld.c</code>, <code>fbsd*.h</code></td><td>the shared one, its linker, and FreeBSD's names</td></tr>
-<tr><td><code>rifle/rifle.c</code>, <code>rifle/tests/</code></td><td>the shell and the tools</td></tr>
-<tr><td><code>mag/mag.c</code>, <code>mag/tests/</code></td><td>mag and winchester</td></tr>
+<tr><td><code>rifle/rifle.c</code>, <code>rifle/tests/</code></td><td>the system utils</td></tr>
+<tr><td><code>mag/mag.c</code>, <code>mag/tests/</code></td><td>the system management</td></tr>
 </table>
 
 <h3 id="s11-3">11.3 Commands in short</h3>
@@ -83,7 +83,6 @@ mag run FAMILY PROGRAM                   run something inside a Linux family
 svc status | list | start | stop | restart | enable | disable | logs | show
 svc reboot | poweroff | halt
 doas CMD                                 as root; doas -s for a shell
-why FILE                                 who made it
 doas faraday on | off                    cut every network</pre>
 
 <h3 id="s11-4">11.4 Coming from Linux</h3>

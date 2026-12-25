@@ -47,15 +47,12 @@ and a few things no other kernel has.</p>
 <tr><td>FreeBSD</td><td>natively, with its packages</td></tr>
 <tr><td>Linux</td><td>FreeBSD's Linux layer; their libraries come from Arch or Alpine, in <code>/compat</code></td></tr>
 <tr><td>OpenBSD, NetBSD, DragonFly</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
-known by the note in its ELF file. Their libraries come from their own packages, in <code>/compat</code>. <code>pledge</code> and <code>unveil</code> say yes and enforce nothing</td></tr>
+known by the note in its ELF file. Their libraries come from their own packages, in <code>/compat</code>.</td></tr>
 <tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, with a Wine that comes with the kernel. 64-bit</td></tr>
 </table>
 
 <h2>What is only Noel's</h2>
 <dl>
-<dt><code>why FILE</code></dt>
-<dd>says which user, when, and which chain of processes made a file. The kernel notes it on every file it creates.
-<code>sysctl kern.chamesle.origin=0</code> stops that.</dd>
 <dt><code>faraday on</code></dt>
 <dd>turns every network interface off, radios too, and refuses new USB devices, until <code>faraday off</code>.</dd>
 <dt>Wine in the kernel's directory</dt>
@@ -64,7 +61,7 @@ known by the note in its ELF file. Their libraries come from their own packages,
 
 <h2>Drivers</h2>
 <p>Network, sound, disks and USB are FreeBSD's. The graphics drivers are Linux's, by way of FreeBSD's drm-kmod: i915 for
-Intel, amdgpu and radeon for AMD. NVIDIA's cards use the firmware's screen mode for now.</p>
+Intel, amdgpu and radeon for AMD. NVIDIA's cards use the firmware's screen mode.</p>
 
 <h2>More</h2>
 <p><a href="handbook-kernel.html">Chapter 7</a> has the modules, the firmware and how to build it.

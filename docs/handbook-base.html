@@ -37,7 +37,8 @@
 <main>
 <h2>6. The base system</h2>
 <h3 id="s6-1">6.1 winchester, the init</h3>
-<p>Process 1 is winchester, which is mag called as <code>/sbin/init</code>. It mounts what the kernel needs, starts the
+<p>Services and the init are the other half of mag, the system management. Process 1 is winchester, which is mag called as
+<code>/sbin/init</code>. It mounts what the kernel needs, starts the
 services that are turned on, each after what it needs, keeps the ones that should stay up running, and stops everything
 in order when the machine goes down. <code>svc</code> is how you talk to it.</p>
 

@@ -50,5 +50,3 @@ fetch('board.json?' + Date.now()).then(function (r) { return r.json(); }).then(f
   giscus(document.getElementById('comments'), p.c, 'number', n);
 });
 </script>
-</body>
-</html>

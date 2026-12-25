@@ -1,6 +1,6 @@
 <!-- Handbook|The userland|How Unix works: files, processes, pipes, permissions and the shell; Chamesle's C library; other Unixes. -->
 <h2>The userland</h2>
-<p><i>The shell, files, pipes and the tools you type every day: first how Unix works, then what Chamesle does its own
+<p><i>The shell, files, pipes and the commands you type every day: first how Unix works, then what Chamesle does its own
 way.</i></p>
 <p>Contents: <a href="#unix">How Unix works</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
 <a href="#files">Files and permissions</a> | <a href="#processes">Processes</a> | <a href="#scripts">A first script</a> |
@@ -74,8 +74,6 @@ umask                          the bits taken away from new files; 022 here</pre
 <code>/tmp</code> lets only a file's owner delete it.</p>
 <p>A <b>hard link</b> (<code>ln a b</code>) is a second name for the same file. A <b>symbolic link</b>
 (<code>ln -s a b</code>) is a small file that points at a path.</p>
-<p>Chamesle keeps one thing more about each file: <a href="handbook-rifle.html#s5-7"><code>why FILE</code></a> says who made
-it, when, and from what.</p>
 
 <h2 id="processes">Processes</h2>
 <pre>ps aux                         everything that runs
@@ -112,20 +110,17 @@ run them</li>
 and the dynamic linker in one file, and answers to the names of FreeBSD's, so FreeBSD's packages run on it</li>
 </ul>
 <pre>LD_TRACE_LOADED_OBJECTS=1 vim            the libraries a program loads, as ldd shows
-LD_CHAMESLE_DEBUG=1 program              the same, and every function that is missing</pre>
-<p>It is young. Sorting by language, dates in other languages, CJK character sets and the Capsicum sandbox are not there
-yet. If a package stops with the name of a missing function, that line is exactly what we want on the
-<a href="board.html">board</a>.</p>
+LD_CHAMESLE_DEBUG=1 program              the same, in more detail</pre>
 
 <h2 id="others">The same thing on other Unixes</h2>
 <table class="grid">
 <tr><th>task</th><th>Chamesle</th><th>GNU/Linux</th><th>FreeBSD</th><th>OpenBSD</th></tr>
-<tr><td>everyday tools</td><td>rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
+<tr><td>system utils</td><td>rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
 <tr><td>login shell</td><td>oksh</td><td>bash</td><td>sh</td><td>ksh</td></tr>
 <tr><td>sed in place</td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i ''</code></td><td><code>sed -i</code></td></tr>
 <tr><td>become root</td><td>doas</td><td>sudo</td><td>su</td><td>doas</td></tr>
 <tr><td>packages</td><td>mag</td><td>apt, dnf, pacman</td><td>pkg</td><td>pkg_add</td></tr>
-<tr><td>services</td><td>svc</td><td>systemctl</td><td>service</td><td>rcctl</td></tr>
+<tr><td>services</td><td>mag, as <code>svc</code></td><td>systemctl</td><td>service</td><td>rcctl</td></tr>
 <tr><td>network</td><td>ifconfig</td><td>ip</td><td>ifconfig</td><td>ifconfig</td></tr>
 <tr><td>C library</td><td>c.h</td><td>glibc or musl</td><td>its own</td><td>its own</td></tr>
 </table>

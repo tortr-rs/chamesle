@@ -64,7 +64,7 @@ dmesg | grep -iE 'error|fail|firmware'</pre>
 <tr><td><code>CAM status: ... Error</code>, <code>READ ... error</code></td><td>the disk, the cable or the stick is failing. Back up now</td></tr>
 <tr><td><code>was killed: failed to reclaim memory</code></td><td>memory ran out, and the kernel ended the biggest program</td></tr>
 <tr><td><code>pid N (NAME) ... exited on signal 11</code></td><td>the program crashed</td></tr>
-<tr><td><code>not implemented</code> with <code>linux:</code> in front</td><td>a Linux program asked for something the Linux layer does not have; often harmless</td></tr>
+<tr><td><code>not implemented</code> with <code>linux:</code> in front</td><td>a Linux program tried a call and went on with another; usually harmless</td></tr>
 </table>
 <p><code>pciconf -lv</code> lists the devices. One whose line starts with <code>none</code> has no driver.</p>
 
@@ -89,13 +89,14 @@ reboot</pre>
 the same, which is how it is on any computer without an encrypted disk.</p>
 
 <h2 id="nonet">No network</h2>
-<pre>ifconfig                     is the interface there? (no: driver or firmware)
-ifconfig wlan0               "associated"? (no: password, or out of reach)
+<pre>ifconfig                     is the interface there and up? (no: doas svc restart net)
+ifconfig wlan0               "associated"? (no: doas chamesle-wifi, choose it again)
 netstat -rn | grep default   is there a way out? (no: DHCP; doas svc restart net)
 ping -c 3 1.1.1.1            does it work? (no: the router)
 ping -c 3 chamesle.org       names? (no: /etc/resolv.conf)
 faraday status               on? then doas faraday off</pre>
-<p>Go down the list and stop at the first "no".</p>
+<p>Go down the list and stop at the first "no". A cable, or a phone's USB tethering and <code>dhclient ue0</code>, gets you
+online in the meantime.</p>
 
 <h2 id="denied">Permission denied</h2>
 <table class="grid">
@@ -115,10 +116,10 @@ again, with <code>-f</code> if it says files are in the way. If the first update
 (<a href="handbook-mag.html#s4-4">4.4</a>).</p>
 
 <h2 id="crash">A program crashes</h2>
-<p>Chamesle's C library is new, so a package can hit something it does not have. It stops and names the function. Start it
-from a terminal to see that, or with</p>
+<p>Start it from a terminal to see what it says. To see the libraries it loads and the functions it looks for:</p>
 <pre>LD_CHAMESLE_DEBUG=1 program 2&gt;&amp;1 | tail</pre>
-<p>Please send us the line. Until it is fixed, the same program from <code>arch:</code> is often a way around.</p>
+<p>Put the last lines on the <a href="board.html">board</a>. The same program from another system, such as
+<code>arch:</code>, is a quick way on.</p>
 
 <h2 id="graphics">No graphics</h2>
 <p><a href="handbook-desktop.html#s10-12">10.12</a> has the usual ones. In general: <code>svc status gpu</code>, then
@@ -128,8 +129,8 @@ from a terminal to see that, or with</p>
 <pre>cat /dev/sndstat             is there a device? (no: kldload snd_driver)
 mixer                        is the volume up, and not muted?
 sysctl hw.snd.default_unit   is it the right one?</pre>
-<p>Laptops have a mute key that the hardware remembers, whatever <code>mixer</code> says. Newer laptops whose sound sits
-behind Intel's or AMD's audio processor may have no driver yet; USB headphones work on all of them.</p>
+<p>Laptops have a mute key that the hardware remembers, whatever <code>mixer</code> says. USB headphones and
+HDMI are devices of their own: <code>sysctl hw.snd.default_unit</code> chooses.</p>
 
 <h2 id="help">Asking for help</h2>
 <p>Say what you did, what you expected and what happened, with the exact message. Add the output of</p>

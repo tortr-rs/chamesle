@@ -39,11 +39,11 @@
 <p>Chamesle 1 is one image for a USB stick. It starts without touching your disk, and installs from there with
 <code>chamesle-install</code>.</p>
 
-<p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">Download none.xz (unknown)</a></p>
+<p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">Download chamesle-1-amd64.img.xz (about 280 MB)</a></p>
 
 <table>
-<tr><td>File</td><td>none.xz</td></tr>
-<tr><td>Size</td><td>unknown, 1.76 GB once unpacked</td></tr>
+<tr><td>File</td><td>chamesle-1-amd64.img.xz</td></tr>
+<tr><td>Size</td><td>about 280 MB, 1.76 GB once unpacked</td></tr>
 <tr><td>Machines</td><td>64-bit PCs, UEFI and BIOS</td></tr>
 <tr><td>Kernel</td><td>Noel 1.0.0</td></tr>
 <tr><td>Date</td><td>2026-12-25</td></tr>
@@ -62,11 +62,11 @@
 <p><a href="https://etcher.balena.io/">balenaEtcher</a> writes the .xz file as it is, without unpacking it.</p>
 <h3>Linux</h3>
 <p>Find the stick with <code>lsblk</code> and use its name, not a partition's.</p>
-<pre>xz -dc none.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+<pre>xz -dc chamesle-1-amd64.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</pre>
 <h3>FreeBSD and Chamesle</h3>
 <p>The stick is in <code>dmesg</code> when you plug it in, usually <code>da0</code>.</p>
-<pre>xz -dc none.xz | doas dd of=/dev/da0 bs=1m</pre>
-<p>Chamesle has no <code>xz</code> of its own: <code>doas mag install xz</code> if it is not there.</p>
+<pre>xz -dc chamesle-1-amd64.img.xz | doas dd of=/dev/da0 bs=1m</pre>
+<p>On Chamesle, <code>doas mag install xz</code> first.</p>
 
 <h2>What is on it</h2>
 <p>All of Chamesle, the same as what gets installed: Noel with its drivers and its own Wine, the C library, rifle, mag,
@@ -74,7 +74,7 @@ winchester, the hardware tools, firmware for Intel, Atheros, MediaTek and Realte
 as root by itself. What you change on it stays on the stick.</p>
 
 <h2>Try it in a virtual machine first</h2>
-<pre>xz -dk none.xz
+<pre>xz -dk chamesle-1-amd64.img.xz
 qemu-system-x86_64 -m 2G -cpu max -enable-kvm -drive file=chamesle-1-amd64.img,format=raw</pre>
 <p>Leave out <code>-enable-kvm</code> where there is no KVM. To go through an install, give it a second disk; see
 <a href="handbook-iso.html#s8-4">8.4</a>.</p>
@@ -84,8 +84,8 @@ qemu-system-x86_64 -m 2G -cpu max -enable-kvm -drive file=chamesle-1-amd64.img,f
 handbook</a> for every step.</p>
 
 <h2>Older Chamesles</h2>
-<p>r36 and everything before it were Linux distributions. They get no updates from now on, and Chamesle 1 does not
-upgrade them: it is a different system, and goes on a disk of its own.</p>
+<p>r36 and everything before it were Linux distributions. Chamesle 1 is a different system and installs on a disk of its
+own, so save your files first. Updates go to Chamesle 1.</p>
 </main>
 
 <hr>

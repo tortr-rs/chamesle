@@ -101,4 +101,4 @@ off Windows' fast startup and BitLocker first. Then, on the stick:</p>
 <li>In 3.5 mount the EFI partition that is there, and copy only to <code>EFI/chamesle/</code>.
 <code>EFI/BOOT/BOOTX64.EFI</code> may be the other system's.</li>
 </ol>
-<p>The firmware's boot menu then has both. This has had less testing than the whole-disk way.</p>
+<p>The firmware's boot menu then has both.</p>

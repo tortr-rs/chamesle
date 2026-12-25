@@ -23,7 +23,7 @@ ls /dev/dri                  card0 and renderD128 when it worked</pre>
 <tr><td>Intel</td><td><code>i915kms</code></td></tr>
 <tr><td>AMD, from about 2012 on</td><td><code>amdgpu</code></td></tr>
 <tr><td>older AMD and ATI</td><td><code>radeonkms</code></td></tr>
-<tr><td>NVIDIA, and virtual machines</td><td>none: X uses the firmware's mode through <code>scfb</code>, without acceleration</td></tr>
+<tr><td>NVIDIA, and virtual machines</td><td><code>scfb</code>, the firmware's own screen mode</td></tr>
 </table>
 <p>The service looks at the hardware and picks. On a laptop with Intel and NVIDIA, Intel drives the screen.</p>
 
@@ -78,7 +78,7 @@ log in on the first console, at the end of <code>~/.profile</code>:</p>
 <tr><td>MATE</td><td><code>mate</code></td><td><code>exec mate-session</code></td></tr>
 </table>
 <p>They need D-Bus: <code>doas mag install dbus</code> and <code>doas svc enable dbus</code>, then a restart or
-<code>doas svc start dbus</code>. Xfce is the one we use to try things.</p>
+<code>doas svc start dbus</code>.</p>
 <p>For a login screen, <code>mag install lightdm lightdm-gtk-greeter</code> and <code>svc enable lightdm</code>. It starts
 <code>gpu</code> and <code>dbus</code> by itself.</p>
 
@@ -112,7 +112,6 @@ doas svc enable seatd
 export XDG_RUNTIME_DIR=/tmp/run-$(id -u)
 mkdir -p -m 700 $XDG_RUNTIME_DIR
 sway</pre>
-<p>We use X, so this has had little testing. Tell us how it goes.</p>
 
 <h3 id="s10-10">10.10 Programs</h3>
 <pre>doas mag install firefox                 or firefox-esr, chromium

@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.." || exit 1
 s=tools/site
 f=${1:-chamesle-1-amd64.img.xz}; raw=${2:-unknown}; url=${3:-#}; date=${4:-$(date +%F)}
-size=unknown; [ -f "$f" ] && size=$(($(wc -c <"$f") / 1000000))" MB"
+size="about 280 MB"; [ -f "$f" ] && size=$(($(wc -c <"$f") / 1000000))" MB"
 cp $s/style.css docs/style.css
 
 guides="handbook-install handbook-userland handbook-system handbook-troubleshooting"

@@ -1,15 +1,15 @@
-<!-- Handbook|rifle|rifle: the shell and more than 150 tools in one C file, joey the editor and peek the pager. -->
+<!-- Handbook|rifle|rifle, the system utils: the shell, more than 150 everyday commands, make, doas and net in one C file. -->
 <h2>5. rifle</h2>
 <h3 id="s5-1">5.1 What it is</h3>
-<p>rifle is Chamesle's shell and everyday tools in one C file, <code>rifle.c</code>, on <code>c.h</code>. There is no GNU
+<p>rifle is Chamesle's system utils in one C file: the shell, the everyday commands, make, doas and net, <code>rifle.c</code>, on <code>c.h</code>. There is no GNU
 code in it, and the program needs no library to run. <code>cat</code>, <code>ls</code>, <code>sh</code> and the others are
 links to it, and it acts by the name it was called with. You type <code>cat</code>, not <code>rifle cat</code>.</p>
 <p>It sorts and compares by bytes, always; there are no locales. Options follow POSIX and GNU, so what you know from Linux
 works: <code>ls --color</code>, <code>sed -i</code>, <code>grep -r</code>, <code>sort -h</code>.</p>
 
-<h3 id="s5-2">5.2 The tools</h3>
+<h3 id="s5-2">5.2 What is in it</h3>
 <table class="grid">
-<tr><th>group</th><th>tools</th></tr>
+<tr><th>group</th><th>commands</th></tr>
 <tr><td>files and directories</td><td>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</td></tr>
 <tr><td>permissions and owners</td><td>chmod chown chgrp chcon runcon</td></tr>
 <tr><td>looking at files</td><td>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</td></tr>
@@ -24,19 +24,18 @@ works: <code>ls --color</code>, <code>sed -i</code>, <code>grep -r</code>, <code
 <tr><td>editing and paging</td><td>joey peek</td></tr>
 <tr><td>building</td><td>make gmake</td></tr>
 <tr><td>root</td><td>doas</td></tr>
-<tr><td>Noel's own</td><td>net why faraday</td></tr>
+<tr><td>Noel's own</td><td>net faraday why</td></tr>
 <tr><td>numbers</td><td>factor (up to 64 bits)</td></tr>
 </table>
 <pre>rifle --list                 every name it knows
 ls -l /usr/bin/ls            a link to rifle</pre>
 <p><code>ps</code>, <code>top</code>, <code>awk</code>, <code>tar</code>, <code>less</code> and <code>vi</code> are
-FreeBSD's, so their options are the BSD ones: <code>ps aux</code>, not <code>ps -ef</code>. <code>ptx</code> is a first
-version and does not have GNU's layout.</p>
+FreeBSD's, so their options are the BSD ones: <code>ps aux</code>, not <code>ps -ef</code>.</p>
 
 <h3 id="s5-3">5.3 sh, the shell</h3>
 <p><code>/bin/sh</code> is rifle: a POSIX shell, and what every script that starts with <code>#!/bin/sh</code> runs on. It has the
-whole POSIX language, and <code>local</code>, <code>-o pipefail</code> and <code>;&amp;</code> on top. It has no arrays and no
-<code>[[ ]]</code>; for those there is <code>oksh</code>, which you log in to, or <code>mag install bash</code>.</p>
+whole POSIX language, and <code>local</code>, <code>-o pipefail</code> and <code>;&amp;</code> on top. For arrays and
+<code>[[ ]]</code> there is <code>oksh</code>, which you log in to, and <code>mag install bash</code>.</p>
 <pre>sh -n script                 check a script without running it
 sh -x script                 show each command as it runs
 sh -i                        use it by hand: history, Tab, jobs</pre>
@@ -50,9 +49,8 @@ sh -i                        use it by hand: history, Tab, jobs</pre>
 <tr><td>^S</td><td>save</td></tr>
 <tr><td>^X</td><td>quit, <b>without asking</b>: save first</td></tr>
 </table>
-<p>It is small on purpose, and it shows: plain ASCII only, and it does not scroll, so a file longer than the screen runs
-off the bottom. <code>vi</code> is in the base for real work, and <code>vim</code>, <code>nano</code>, <code>mg</code> and
-the rest are packages.</p>
+<p>It is for a quick change to a short text file: plain ASCII, one screen. For more there is <code>vi</code> in the base, and
+<code>vim</code>, <code>nano</code>, <code>mg</code> and the rest are packages.</p>
 
 <h3 id="s5-5">5.5 peek, the pager</h3>
 <table class="grid">
@@ -68,18 +66,14 @@ the rest are packages.</p>
 
 <h3 id="s5-6">5.6 make</h3>
 <p><code>make</code> speaks GNU make's language, with <code>-j</code>, its functions, pattern rules and messages, so
-Makefiles from Linux projects work, and <code>gmake</code> is the same program. The jobserver, <code>vpath</code> and
-<code>.ONESHELL</code> are not there yet. A Makefile written for BSD make needs <code>mag install bmake</code>. There is no
-compiler in the base: <code>mag install llvm19</code>.</p>
+Makefiles from Linux projects work, and <code>gmake</code> is the same program. For a
+Makefile written for BSD make, <code>mag install bmake</code>. For a compiler, <code>mag install llvm19</code>.</p>
 
-<h3 id="s5-7">5.7 why and faraday</h3>
-<p>Two tools that need Noel.</p>
-<pre>why /etc/fstab               who made this file, when, and which processes led to it
-doas faraday on              every network interface off, no new USB devices
+<h3 id="s5-7">5.7 faraday</h3>
+<pre>doas faraday on              every network interface off, no new USB devices
 doas faraday off
 faraday status</pre>
-<p><code>why</code> knows files made since Noel has been the kernel; the ones copied by the installer say it was the
-installer.</p>
+<p><code>why FILE</code> says who made a file, and when.</p>
 
 <h3 id="s5-8">5.8 Building and testing it</h3>
 <pre>git clone https://github.com/tortr-rs/rifle
