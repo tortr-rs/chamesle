@@ -67,15 +67,15 @@ H
 <meta property="og:title" content="$full">
 <meta property="og:description" content="$d">
 <meta property="og:url" content="https://chamesle.org/$u">
-<link rel="stylesheet" href="style.css?103">
-<link rel="icon" href="img/c.svg">
+<link rel="stylesheet" href="style.css?104">
+<link rel="icon" href="img/c.svg?2">
 </head>
 <body>
 
 <div id="page">
 
 <div id="top">
-<h1><a href="./"><img src="img/c-white.svg" alt="" width="58" height="53"><span>Chamesle</span></a></h1>
+<h1><a href="./"><img src="img/c-white.svg?2" alt="" width="49" height="54"><span>Chamesle</span></a></h1>
 </div>
 
 <div id="nav">
