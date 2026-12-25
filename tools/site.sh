@@ -67,7 +67,7 @@ H
 <meta property="og:title" content="$full">
 <meta property="og:description" content="$d">
 <meta property="og:url" content="https://chamesle.org/$u">
-<link rel="stylesheet" href="style.css?100">
+<link rel="stylesheet" href="style.css?101">
 <link rel="icon" href="img/c.svg">
 </head>
 <body>

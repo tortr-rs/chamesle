@@ -2,6 +2,9 @@
 <div class="front">
 <div>
 
+<p class="slogan">Chamesle: runs anything.</p>
+<p class="slogan2">Of course it runs on Chamesle!</p>
+
 <div class="release">
 <p><b>Chamesle 1</b>, @DATE@</p>
 <p><a class="button" href="@URL@">@FILE@</a> (@SIZE@), for 64-bit PCs. <a href="download.html">How to write it to a stick</a></p>
