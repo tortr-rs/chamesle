@@ -22,7 +22,7 @@ mag run arch bash            a program inside, as you, with your files</pre>
 <p>What the file needs from its own system is not installed with it.</p>
 
 <h2>Windows programs</h2>
-<p>Run the <code>.exe</code>, from a terminal or by opening it. The kernel starts its Wine.</p>
+<p>Run the <code>.exe</code>, from a terminal or a file manager. The kernel starts its Wine.</p>
 
 <h2>Services</h2>
 <pre>svc status                   what runs

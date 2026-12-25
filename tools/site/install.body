@@ -1,12 +1,15 @@
 <h2>1. Start from the stick</h2>
 <p>Put the stick in, turn the computer on, and open its boot menu, usually F12, F11, F10 or Esc. Choose the stick. If it is not listed, look for Secure Boot in the firmware's settings and turn it off.</p>
-<p>After the Chamesle menu the desktop comes up by itself. Nothing on your disk has been touched. The stick's user is called <code>live</code> and has no password.</p>
+<p>After the Chamesle menu you get a root prompt that says what to type. Nothing on your disk has been touched.</p>
 
 <h2>2. Join the network</h2>
-<p>A cable works by itself. For Wi-Fi, open <b>Wi-Fi</b> on the desktop, choose your network and type its password. The installed system will know it too. You can also install without a network.</p>
+<p>A cable works by itself. For Wi-Fi:</p>
+<pre>chamesle-wifi</pre>
+<p>Choose your network and type its password. The installed system will know it too. You can also install without a network.</p>
 
 <h2>3. Install</h2>
-<p>Open <b>Install Chamesle</b> on the desktop. It asks for:</p>
+<pre>chamesle-install</pre>
+<p>It asks for:</p>
 <ol>
 <li>your keyboard
 <li>the disk. <b>Everything on it is erased</b>, other systems too, so save what you want to keep first
@@ -14,21 +17,23 @@
 <li>your name, a user name and a password
 <li>a name for the computer
 </ol>
-<p>It shows it all again and only starts when you say so. It takes a few minutes. Take the stick out when it restarts.</p>
+<p>It shows it all again and only starts when you say so. It takes a minute or a few, depending on the stick. Take the stick out when it restarts.</p>
 
 <h2>4. After that</h2>
-<p>Log in with your user name. To install programs, open a terminal:</p>
+<p>Log in with your user name. To install programs:</p>
 <pre>doas mag update
-mag search gimp
-doas mag install gimp</pre>
+mag search editor
+doas mag install vim</pre>
 <p><code>doas</code> asks for your password and runs a command as root. To keep the system up to date:</p>
 <pre>doas mag update
 doas mag upgrade</pre>
+<p>The first <code>mag update</code> takes some minutes: it gets the lists of every repository in <code>/etc/mag/repos</code>. Put a <code>#</code> before the ones you do not want.</p>
+<p>For a graphical system, see <a href="desktop.html">A desktop</a>.</p>
 
 <h2>If something goes wrong</h2>
 <dl>
-<dt>The screen stays black
-<dd>In the Chamesle menu press 3 for the loader prompt, and type <code>set chamesle.safe_graphics=YES</code>, then <code>boot</code>. The desktop then uses the firmware's own screen mode.
+<dt>The screen goes black after <code>svc enable gpu</code>
+<dd>In the Chamesle menu press 3 for the loader prompt, and type <code>set chamesle.safe_graphics=YES</code>, then <code>boot</code>. X then uses the firmware's own screen mode.
 <dt>There is no Wi-Fi
 <dd>Your card may not have a driver yet. A cable, or a phone's USB tethering, gets you online.
 <dt>The install failed

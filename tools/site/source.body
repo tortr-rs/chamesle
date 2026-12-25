@@ -5,5 +5,5 @@
 <tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a><td>the shell and the tools
 <tr><td><a href="https://github.com/tortr-rs/mag">mag</a><td>the package manager and winchester
 </table>
-<p>Chamesle would not exist without the work of others: FreeBSD (the kernel Noel started from, hardware tools, libraries and the packages), Wine, the Linux graphics drivers, X.Org and Xfce.</p>
+<p>Chamesle would not exist without the work of others: FreeBSD (the kernel Noel started from, hardware tools, libraries and the packages), Wine, the Linux graphics drivers, and the Linux and BSD distributions whose packages mag reads.</p>
 <p>Chamesle is free. If you want to help, there is a <a href="https://ko-fi.com/L6N725GI1V">Ko-fi page</a>, and reports of what works on your computer help just as much.</p>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A desktop - Chamesle</title>
+<link rel="stylesheet" href="plain.css">
+<link rel="icon" href="img/c.svg">
+</head>
+<body>
+<h1><a href="./"><img id="logo" src="img/c.svg" width="64" height="58" alt=""></a> A desktop</h1>
+<p><a href="./">Home</a> | <a href="download.html">Download</a> | <a href="install.html">Install</a> | <a href="mag.html">Packages</a> | <a href="desktop.html">A desktop</a> | <a href="noel.html">Noel</a> | <a href="source.html">Source</a> | <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a></p>
+<hr>
+<p>Chamesle does not choose a desktop for you. This is how to get Xfce with a login screen; another desktop goes the same way with its own packages.</p>
+
+<h2>1. The graphics driver</h2>
+<pre>doas mag install gpu-firmware-kmod
+doas svc enable gpu</pre>
+<p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. With anything else, X uses the screen mode the firmware set.</p>
+
+<h2>2. The desktop</h2>
+<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb \
+    dejavu noto-basic dbus xfce lightdm lightdm-gtk-greeter
+doas svc enable lightdm
+doas reboot</pre>
+<p>Log in, and Xfce starts.</p>
+
+<h2>Without a login screen</h2>
+<p>Leave out <code>lightdm</code>, and start X yourself after logging in:</p>
+<pre>doas mag install xinit
+echo 'exec startxfce4' > ~/.xinitrc
+startx</pre>
+
+<h2>A window manager</h2>
+<p>The same, with less:</p>
+<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu i3 dmenu xterm
+echo 'exec i3' > ~/.xinitrc
+startx</pre>
+
+<h2>A browser</h2>
+<pre>doas mag install firefox</pre>
+</body>
+</html>
