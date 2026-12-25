@@ -218,3 +218,7 @@ main.editing { outline: 1px dashed #888; padding: 4px; }
 
 .slogan { font: bold 26px/1.2 Georgia, "DejaVu Serif", "Times New Roman", serif; color: #2b2d33; margin: 16px 0 2px 0; }
 .slogan2 { font-size: 14px; font-style: italic; margin: 0 0 12px 0; }
+.taupi { float: right; width: 110px; margin: 4px 0 8px 16px; }
+.taupi.big { width: 170px; }
+.taupi.mid { float: none; width: 200px; margin: 0; }
+.release { clear: right; }

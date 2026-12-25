@@ -2,6 +2,7 @@
 <div class="front">
 <div>
 
+<img class="taupi" src="img/taupi.png" alt="Taupi, a mole with glasses">
 <p class="slogan">Chamesle: runs anything.</p>
 <p class="slogan2">Of course it runs on Chamesle!</p>
 

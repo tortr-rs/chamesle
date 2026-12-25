@@ -41,6 +41,11 @@ after that is your business.</p>
 it in their head: one C file a tool, plain text for every setting, no daemon where a file does the job. If I can't
 understand it at 2 AM, it doesn't go in.</p>
 
+<h2 id="taupi">Taupi</h2>
+<p><img class="taupi big" src="img/taupi.png" alt="Taupi">Taupi is Chamesle's mascot, a mole: <i>taupe</i> in French. He lives underground,
+where the kernel is, digs his own tunnels, and gets in everywhere.</p>
+<div style="clear:both"></div>
+
 <h2 id="ring">The ring</h2>
 <p>The logo is a C made of three lines. The one before it was a ring cut in three colours, and each was a word:</p>
 <ul>
