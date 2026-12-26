@@ -28,13 +28,14 @@ manager, a whole desktop, or none of it.</p>
 
 <table class="grid">
 <tr><th>part</th><th>what it is</th></tr>
-<tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's, DragonFly's and Windows' through a layer for each</td></tr>
+<tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs FreeBSD's programs natively, and Linux's, OpenBSD's, NetBSD's, DragonFly's and Windows' side by side with them, through a layer for each</td></tr>
 <tr><td><a href="handbook-userland.html#libc">c.h</a></td><td>the C library, and the dynamic linker. FreeBSD's packages run on it</td></tr>
 <tr><td><a href="handbook-rifle.html">rifle</a></td><td>the system utils: the shell, more than 150 everyday commands, make, doas and net. One C file, no GNU</td></tr>
 <tr><td><a href="handbook-mag.html">mag</a></td><td>the system management: services, the init, and packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
 <tr><td><a href="handbook-base.html">winchester</a></td><td>the init in mag. It runs dinit, OpenRC, runit and systemd services</td></tr>
+<tr><td><a href="handbook-install.html#loader">mag-boot</a></td><td>the boot loader in mag, for UEFI and BIOS. It reads UFS, ZFS and ext4</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's Korn shell</td></tr>
-<tr><td>hardware tools</td><td>FreeBSD's: ifconfig, gpart, wpa_supplicant and the like</td></tr>
+<tr><td>hardware tools</td><td>FreeBSD's: gpart, newfs and the like</td></tr>
 </table>
 
 <h2 id="install">Install</h2>
@@ -43,8 +44,8 @@ manager, a whole desktop, or none of it.</p>
 
 <pre>chamesle-install</pre>
 
-<p>It asks for the keyboard, the disk, the time zone, your name, a password and a name for the computer, and takes the
-whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
+<p>It asks for the keyboard, the disk, the file system (UFS, ZFS or ext4), the time zone, your name, a password and a name
+for the computer, and takes the whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
 
 <h2 id="news">News</h2>
 
@@ -68,7 +69,7 @@ whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 o
 a Linux distribution.</dd>
 <dt>Is it FreeBSD?</dt>
 <dd>Its kernel started from FreeBSD's, and FreeBSD's packages run on it. The C library, the system utils, the system
-management and the installer are Chamesle's own.</dd>
+management, the boot loader and the installer are Chamesle's own.</dd>
 <dt>Can I keep Windows, or my other system, on the same disk?</dt>
 <dd>Yes, by hand: <a href="handbook-installing.html#s3-9">3.9 in the handbook</a>. <code>chamesle-install</code> takes a whole
 disk.</dd>

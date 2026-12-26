@@ -35,10 +35,10 @@ dmesg | grep -iE 'error|fail|firmware'</pre>
 <h2 id="noboot">It does not start</h2>
 <table class="grid">
 <tr><th>where it stops</th><th>what failed</th><th>what to do</th></tr>
-<tr><td>the firmware says there is no boot device</td><td>wrong boot order, Secure Boot on, or no loader</td><td>the boot order; Secure Boot off; <a href="handbook-install.html#rescue">put the loader back</a></td></tr>
-<tr><td>the menu, then "can't load kernel"</td><td><code>/boot/noel</code> is damaged</td><td>choose another kernel in the menu, or repair from the stick</td></tr>
-<tr><td><code>mountroot&gt;</code></td><td>the root file system is not where <code>vfs.root.mountfrom</code> says</td><td><code>?</code> lists the disks; type <code>ufs:/dev/nda0p4</code> with yours, then fix <code>/boot/loader.conf</code></td></tr>
-<tr><td>a black screen after the kernel's messages</td><td>the graphics driver</td><td>3 in the menu, <code>set chamesle.safe_graphics=YES</code>, <code>boot</code></td></tr>
+<tr><td>the firmware says there is no boot device</td><td>wrong boot order, Secure Boot on, or no mag-boot</td><td>the boot order; Secure Boot off; <a href="handbook-install.html#rescue">put the loader back</a></td></tr>
+<tr><td>the menu, then "can't load kernel"</td><td><code>/boot/noel</code> is damaged</td><td>5 in the menu for another kernel, or repair from the stick</td></tr>
+<tr><td><code>mountroot&gt;</code></td><td>the root file system is not where <code>vfs.root.mountfrom</code> says</td><td><code>?</code> lists the disks; type <code>ufs:/dev/nda0p4</code> with yours, or <code>zfs:POOL/ROOT/default</code>, then fix <code>/boot/loader.conf</code></td></tr>
+<tr><td>a black screen after the kernel's messages</td><td>the graphics driver</td><td>6 in the menu, safe graphics, then 1</td></tr>
 <tr><td>a service hangs or fails</td><td>that service</td><td>2 in the menu for a root shell, then <code>svc disable</code> or the file in <code>/etc/dinit.d</code></td></tr>
 <tr><td>the login refuses the password</td><td>another keyboard layout, or a wrong password</td><td>type it as the login name to see it; below</td></tr>
 </table>
@@ -53,13 +53,13 @@ reboot</pre>
 the same, which is how it is on any computer without an encrypted disk.</p>
 
 <h2 id="nonet">No network</h2>
-<pre>ifconfig                     is the interface there and up? (no: doas svc restart net)
-ifconfig wlan0               "associated"? (no: doas chamesle-wifi, choose it again)
+<pre>net                          is the interface there and up? (no: doas svc restart net)
+net status wlan0             "wifi joined"? (no: doas chamesle-wifi, choose it again)
 netstat -rn | grep default   is there a way out? (no: DHCP; doas svc restart net)
 ping -c 3 1.1.1.1            does it work? (no: the router)
 ping -c 3 chamesle.org       names? (no: /etc/resolv.conf)
 faraday status               on? then doas faraday off</pre>
-<p>Go down the list and stop at the first "no". A cable, or a phone's USB tethering and <code>dhclient ue0</code>, gets you
+<p>Go down the list and stop at the first "no". A cable, or a phone's USB tethering, gets you
 online in the meantime.</p>
 
 <h2 id="denied">Permission denied</h2>
@@ -71,8 +71,8 @@ online in the meantime.</p>
 <tr><td>mounting a stick</td><td>not in <code>operator</code>, or the directory is not yours</td><td>the same with <code>operator</code>; mount in your home</td></tr>
 <tr><td>doas says no</td><td>not in <code>wheel</code></td><td>someone who is: <code>doas pw groupmod wheel -m alice</code></td></tr>
 </table>
-<p>A program "not found" although the file is there is a Linux program whose libraries are missing: install it through its
-family, <code>mag install arch:NAME</code>.</p>
+<p>A program "not found" although the file is there is a Linux program whose libraries are missing: install it from its
+system, <code>mag install arch:NAME</code>.</p>
 
 <h2 id="mag">mag</h2>
 <p><a href="handbook-maintaining.html#s9-6">9.6</a> has its messages. If it was interrupted, run the same command

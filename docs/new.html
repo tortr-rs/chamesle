@@ -42,17 +42,19 @@
 <p><b>Chamesle is a system of its own now,</b> on a kernel called
 <a href="noel.html">Noel</a> that started from FreeBSD's. rifle and mag came along. Most of the rest is new.</p>
 <p><b>Noel</b> runs FreeBSD's programs natively, and has a layer for Linux's, one for OpenBSD's, NetBSD's and DragonFly's, and Wine for
-64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>faraday on</code> cuts
+32 and 64-bit Windows programs: an <code>.exe</code> starts like any other file. <code>faraday on</code> cuts
 every network.</p>
 <p><b>The C library is Chamesle's own</b>, <code>c.h</code>, now as a shared library too, with its own dynamic linker.
 FreeBSD's packages run on it.</p>
-<p><b>rifle, the system utils</b>, is now <code>/bin/sh</code>, <code>make</code> and <code>doas</code> too.</p>
+<p><b>rifle, the system utils</b>, is now <code>/bin/sh</code>, <code>make</code> and <code>doas</code> too, and
+<code>net</code> looks after cables and Wi-Fi.</p>
 <p><b>mag, the system management</b>, is the init as well, as winchester, and runs the services: <code>svc</code> talks to it.
-It reads dinit's, OpenRC's, runit's and systemd's. It installs FreeBSD's packages with their dependencies, and Arch's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's each in a place of its own in
-<code>/compat</code>, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
-copied, and a package of 31,000 small files went from minutes to about seven seconds.</p>
+It reads dinit's, OpenRC's, runit's and systemd's. It installs FreeBSD's packages with their dependencies, and Arch's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's side by side with them, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
+copied, and a package of 31,000 small files went from minutes to about seven seconds.
+Chamesle's own parts are packages: <code>doas mag upgrade</code> updates the whole system. And mag is the boot loader:
+<b>mag-boot</b> starts Noel from UFS, ZFS or ext4, on UEFI and BIOS.</p>
 <p><b>One image, live and installer.</b> It starts from a stick on UEFI and BIOS and installs in a few minutes, without a
-network. The result is a text login. <a href="desktop.html">A desktop</a> is up to you.</p>
+network. You choose UFS, ZFS or ext4. The result is a text login. <a href="desktop.html">A desktop</a> is up to you.</p>
 <p><b>Coming next:</b> the 32-bit edition. <b>From r36:</b> Chamesle 1 installs on a disk of its own, so save your files
 first.</p>
 <p><b>The handbook</b> is rewritten for all of this.</p>

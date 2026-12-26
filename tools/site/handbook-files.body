@@ -3,7 +3,8 @@
 <h3 id="s11-1">11.1 On an installed system</h3>
 <table class="grid">
 <tr><th>path</th><th>what</th></tr>
-<tr><td><code>/boot/loader.conf</code></td><td>the loader's settings: which kernel, the root file system, modules</td></tr>
+<tr><td><code>/boot/loader.conf</code></td><td>mag-boot's settings: which kernel, the root file system, modules</td></tr>
+<tr><td><code>/boot/mag-boot.efi</code>, <code>mag-boot.mbr</code>, <code>mag-boot.bios</code></td><td>mag-boot, to put on a disk: for UEFI, and the two parts for BIOS</td></tr>
 <tr><td><code>/boot/noel/</code></td><td>the kernel, its modules and its Wine</td></tr>
 <tr><td><code>/boot/firmware/</code></td><td>firmware for Wi-Fi, processor microcode</td></tr>
 <tr><td><code>/sbin/init</code></td><td>mag, as winchester</td></tr>
@@ -12,12 +13,13 @@
 <tr><td><code>/usr/bin/doas</code></td><td>a copy of rifle, setuid root</td></tr>
 <tr><td><code>/usr/bin/mag</code></td><td>the system management; <code>svc</code> and <code>winchester</code> are links to it</td></tr>
 <tr><td><code>/usr/bin/chamesle-install</code>, <code>chamesle-wifi</code></td><td>the installer, the Wi-Fi chooser; both are shell scripts</td></tr>
-<tr><td><code>/usr/libexec/chamesle/</code></td><td>the scripts the services run: <code>system</code>, <code>net</code>, <code>gpu</code>, <code>sshd</code></td></tr>
+<tr><td><code>/usr/libexec/chamesle/</code></td><td>the scripts the services run: <code>system</code>, <code>gpu</code>, <code>sshd</code></td></tr>
 <tr><td><code>/etc/chamesle-version</code></td><td>which Chamesle this is</td></tr>
 <tr><td><code>/etc/dinit.d/</code></td><td>the services</td></tr>
 <tr><td><code>/etc/winchester/enabled/</code></td><td>a link for each one that starts at boot</td></tr>
+<tr><td><code>/etc/net/</code></td><td>Wi-Fi networks and fixed addresses</td></tr>
 <tr><td><code>/etc/mag/</code></td><td><code>repos</code>, <code>keys/</code>, <code>arch</code></td></tr>
-<tr><td><code>/compat/arch/</code>, <code>/compat/alpine/</code></td><td>the Linux families</td></tr>
+<tr><td><code>/compat/NAME/</code></td><td>the other systems' packages and libraries: <code>arch</code>, <code>alpine</code>, <code>gentoo</code>, <code>openbsd</code>, <code>netbsd</code>, <code>dragonfly</code></td></tr>
 <tr><td><code>/usr/local/</code></td><td>the packages, with their settings in <code>/usr/local/etc</code></td></tr>
 <tr><td><code>/var/lib/mag/</code></td><td>what is installed, and its files</td></tr>
 <tr><td><code>/var/cache/mag/</code></td><td>package lists and downloads</td></tr>
@@ -43,7 +45,7 @@
 <pre>chamesle-install                         install from the stick
 doas chamesle-wifi                       join a Wi-Fi network
 mag [-nfy] update | install | remove | upgrade | autoremove | list | info | search | files | owns | deps | rdeps | fetch | build
-mag run FAMILY PROGRAM                   run something inside a Linux family
+net | net status | doas net scan wlan0   the network (<a href="handbook-base.html#s6-7">6.7</a>)
 svc status | list | start | stop | restart | enable | disable | logs | show
 svc reboot | poweroff | halt
 doas CMD                                 as root; doas -s for a shell
@@ -55,7 +57,7 @@ doas faraday on | off                    cut every network</pre>
 <tr><td><code>sudo</code></td><td><code>doas</code></td></tr>
 <tr><td><code>apt</code>, <code>dnf</code>, <code>pacman</code></td><td><code>mag</code></td></tr>
 <tr><td><code>systemctl</code>, <code>journalctl -u X</code></td><td><code>svc</code>, <code>svc logs X</code></td></tr>
-<tr><td><code>ip addr</code>, <code>ip route</code></td><td><code>ifconfig</code>, <code>netstat -rn</code></td></tr>
+<tr><td><code>ip addr</code>, <code>ip route</code></td><td><code>net</code>, <code>netstat -rn</code></td></tr>
 <tr><td><code>ss -tlnp</code></td><td><code>netstat -an | grep LISTEN</code></td></tr>
 <tr><td><code>lsblk</code>, <code>fdisk</code></td><td><code>geom disk list</code>, <code>gpart</code></td></tr>
 <tr><td><code>lspci -k</code>, <code>lsusb</code></td><td><code>pciconf -lv</code>, <code>doas usbconfig</code></td></tr>

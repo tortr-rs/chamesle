@@ -28,7 +28,7 @@ svc show sshd                what winchester read in its file</pre>
 <tr><td>devd</td><td>devices that come and go</td><td>yes</td></tr>
 <tr><td>ntpd</td><td>the clock, from the network</td><td>yes</td></tr>
 <tr><td>powerd</td><td>the processor's speed</td><td>yes</td></tr>
-<tr><td>mag-mounts</td><td>what the Linux families in <code>/compat</code> see of the system</td><td>yes</td></tr>
+<tr><td>mag-mounts</td><td>what the other systems' programs need: their <code>/proc</code>, <code>/sys</code> and devices</td><td>yes</td></tr>
 <tr><td>getty-ttyv0 to 3</td><td>logins on four consoles</td><td>yes</td></tr>
 <tr><td>sshd</td><td>logins over the network</td><td>no</td></tr>
 <tr><td>gpu</td><td>the graphics driver</td><td>no</td></tr>
@@ -76,8 +76,8 @@ doas svc halt</pre>
 <tr><td><code>keymap</code></td><td>the console's keyboard</td></tr>
 <tr><td><code>fstab</code></td><td>file systems and swap (6.9)</td></tr>
 <tr><td><code>sysctl.conf</code></td><td>kernel settings (6.10)</td></tr>
-<tr><td><code>wpa_supplicant.conf</code></td><td>the Wi-Fi networks you know</td></tr>
-<tr><td><code>resolv.conf</code></td><td>the name servers, written by <code>dhclient</code></td></tr>
+<tr><td><code>net/</code></td><td>the Wi-Fi networks you know, in <code>net/wifi</code>, and fixed addresses (6.7)</td></tr>
+<tr><td><code>resolv.conf</code></td><td>the name servers, written by <code>net</code></td></tr>
 <tr><td><code>dinit.d/</code></td><td>the services; <code>/etc/winchester/enabled</code> has a link for each that starts at boot</td></tr>
 <tr><td><code>mag/</code></td><td>the repositories, keys and architecture</td></tr>
 <tr><td><code>login.conf</code></td><td>limits, <code>PATH</code> and umask of a login</td></tr>
@@ -100,30 +100,32 @@ mount sticks. A change of groups counts from the next login.</p>
 echo "alias ll='ls -l'" &gt;&gt; ~/.kshrc</pre>
 
 <h3 id="s6-7">6.7 Networking</h3>
-<p>At boot the <code>net</code> service makes a <code>wlan</code> interface for each Wi-Fi card, starts
-<code>wpa_supplicant</code> on it, and <code>dhclient</code> on everything. After plugging in a card or a cable adapter
-that was not there at boot:</p>
-<pre>doas svc restart net
-doas dhclient ue0                    or only the new one</pre>
-<p>For a fixed address, make the interface's setup a service that runs after <code>net</code>.
-<code>/etc/dinit.d/static</code>:</p>
-<pre>type = scripted
-command = /bin/sh /etc/net-static
-after = net</pre>
-<p>and <code>/etc/net-static</code>:</p>
-<pre>pkill -f 'dhclient.*em0'
-ifconfig em0 inet 192.168.1.10/24
-route add default 192.168.1.1
-echo 'nameserver 192.168.1.1' &gt; /etc/resolv.conf</pre>
+<p>The <code>net</code> service is rifle's <code>net</code>. It looks after every interface, also one that is plugged in later:
+it makes a <code>wlan</code> for each Wi-Fi card, joins the strongest network it knows, asks for an address wherever there is a
+link and keeps it, and goes out by the cable when there is one.</p>
+<pre>net                                  the interfaces, their addresses and state
+net status                           what the service is doing
+doas svc restart net                 all of it from the start</pre>
+<p>For a fixed address, make a file with the interface's name in <code>/etc/net</code>. <code>/etc/net/em0</code>:</p>
+<pre>address 192.168.1.10/24
+route 192.168.1.1
+dns 192.168.1.1</pre>
+<pre>doas net reload                      read the files again</pre>
+<p>A file with only <code>off</code> in it leaves that interface alone, for you to set by hand:</p>
+<pre>doas net em0 up
+doas net em0 192.168.1.10/24         an address; del 192.168.1.10 takes it off
+doas net route 192.168.1.1           the way out
+doas net dhcp em0                    or ask for all of it once</pre>
 
 <h3 id="s6-8">6.8 Wi-Fi</h3>
 <pre>doas chamesle-wifi                   choose a network, type its password
-ifconfig wlan0                       "status: associated" when joined
-ifconfig wlan0 list scan             what is in reach
-wpa_cli -i wlan0 status</pre>
-<p>Someone in <code>wheel</code> may run <code>chamesle-wifi</code> without a password. The networks stay in
-<code>/etc/wpa_supplicant.conf</code>, and the machine joins any of them by itself. To forget one, take its
-<code>network={ }</code> block out of the file and <code>doas svc restart net</code>.</p>
+net status wlan0                     "wifi joined" and the network's name, when it is
+doas net scan wlan0                  what is in reach, strongest first
+doas net save HomeNet                know a network: type its password and Enter (it shows)
+doas net known                       the ones it knows
+doas net forget HomeNet</pre>
+<p>Someone in <code>wheel</code> may run <code>chamesle-wifi</code> without a password. Each network is a file in
+<code>/etc/net/wifi</code> with its password in it, which only root may read, and the machine joins any of them by itself.</p>
 
 <h3 id="s6-9">6.9 Disks and sticks</h3>
 <pre>mount                                what is mounted where
@@ -152,10 +154,10 @@ numbers (dump, and the order of the check: 1 for <code>/</code>, 2 for other UFS
 doas sysctl kern.coredump=1          change it until the next boot
 sysctl -d kern.coredump              what it means</pre>
 <p>Lines in <code>/etc/sysctl.conf</code> are set at every boot. Some settings only work before the kernel starts; those go
-in <code>/boot/loader.conf</code> with quotes, <code>name="value"</code>. A new system sets these:</p>
+in <code>/boot/loader.conf</code>, which mag-boot reads, with quotes, <code>name="value"</code>. A new system sets these:</p>
 <table class="grid">
 <tr><th>setting</th><th>why</th></tr>
-<tr><td><code>security.bsd.unprivileged_chroot=1</code></td><td><code>mag run</code> without root</td></tr>
+<tr><td><code>security.bsd.unprivileged_chroot=1</code></td><td><code>chroot</code> without root</td></tr>
 <tr><td><code>vfs.usermount=1</code></td><td>mounting sticks without root</td></tr>
 <tr><td><code>kern.coredump=0</code></td><td>no <code>.core</code> files when a program crashes</td></tr>
 <tr><td><code>hw.snd.default_auto=1</code></td><td>sound goes to the device plugged in last</td></tr>

@@ -40,11 +40,12 @@
 install by hand, for when you want another layout, or to know what it did.</p>
 
 <h3 id="s3-1">3.1 chamesle-install</h3>
-<p>Run it as root on the stick. It asks for the keyboard, the disk, the time zone, your name, a user name, a password and
+<p>Run it as root on the stick. It asks for the keyboard, the disk, the file system, the time zone, your name, a user name, a password and
 the computer's name, shows all of it, and changes nothing before you agree. Then it</p>
 <ol>
 <li>makes four partitions: the BIOS boot code, the EFI partition, swap (as much as you have memory, 8 GB at most, 1 GB on a
-disk under 40 GB) and UFS on the rest</li>
+disk under 40 GB) and UFS, ZFS or ext4 on the rest</li>
+<li>puts mag-boot on it, for UEFI and for BIOS</li>
 <li>copies the stick's system onto it</li>
 <li>writes <code>/etc/fstab</code>, the host name, the time zone and the keyboard, for the console and for X</li>
 <li>makes your user, in the groups <code>wheel</code> (may use doas), <code>operator</code> (may mount sticks and use the
@@ -63,10 +64,11 @@ gpart add -t freebsd-boot -a 4k -s 512k nda0      p1, for BIOS
 gpart add -t efi -a 1m -s 260m nda0               p2, for UEFI
 gpart add -t freebsd-swap -a 1m -s 4g nda0        p3
 gpart add -t freebsd-ufs -a 1m nda0               p4, the rest
-gpart bootcode -b /boot/pmbr -p /boot/gptboot -i 1 nda0
+gpart bootcode -b /boot/mag-boot.mbr -p /boot/mag-boot.bios -i 1 nda0
 gpart show nda0</pre>
-<p>With both p1 and p2 the disk starts on any PC. The last command but one writes the BIOS boot code; on a machine with
-UEFI it does no harm.</p>
+<p>With both p1 and p2 the disk starts on any PC. The last command but one writes mag-boot for BIOS; on a machine with
+UEFI it does no harm. For ZFS the type of p4 is <code>freebsd-zfs</code>, for ext4 <code>linux-data</code>, and the partition
+needs a name: <code>gpart add -t freebsd-zfs -a 1m -l box nda0</code>.</p>
 
 <h3 id="s3-3">3.3 The file systems</h3>
 <pre>newfs_msdos -F 32 -c 1 -L CHAMESLE /dev/nda0p2
@@ -75,6 +77,22 @@ mount -o noatime /dev/nda0p4 /mnt</pre>
 <p><code>-U</code> is soft updates and <code>-j</code> their journal: after a crash the check takes seconds.
 <code>-L root</code> gives the file system a name, so it is <code>/dev/ufs/root</code> whichever port the disk is on. Pick
 another name if a disk in the machine has a <code>root</code> already.</p>
+<p>ZFS, with a pool named <code>box</code> on the partition named <code>box</code>:</p>
+<pre>kldload zfs
+zpool create -f -o cachefile=none -o altroot=/mnt -o ashift=12 \
+    -O compression=lz4 -O atime=off -O mountpoint=none box /dev/gpt/box
+zfs create -o mountpoint=none box/ROOT
+zfs create -o canmount=noauto -o mountpoint=/ box/ROOT/default
+zpool set bootfs=box/ROOT/default box
+zfs mount box/ROOT/default
+mkdir /mnt/home
+zfs create -o mountpoint=legacy box/home
+mount -t zfs box/home /mnt/home</pre>
+<p>Or ext4, on a partition named <code>box</code>. It has no journal here, so after a power cut the check of the whole disk
+takes its time:</p>
+<pre>kldload ext2fs
+mke2fs -t ext4 -O ^has_journal -L box /dev/nda0p4
+mount -t ext2fs -o noatime /dev/nda0p4 /mnt</pre>
 
 <h3 id="s3-4">3.4 The system</h3>
 <p>The stick runs the same system it installs, so installing is a copy without what is only the stick's:</p>
@@ -84,16 +102,22 @@ cd /mnt
 mkdir -p mnt var/run boot/efi home dev proc sys run
 mkdir -p -m 1777 tmp var/tmp</pre>
 
-<h3 id="s3-5">3.5 The loader</h3>
+<h3 id="s3-5">3.5 mag-boot, the loader</h3>
 <pre>mount -t msdosfs /dev/nda0p2 /mnt/boot/efi
 mkdir -p /mnt/boot/efi/EFI/BOOT /mnt/boot/efi/EFI/chamesle
-cp /boot/loader.efi /mnt/boot/efi/EFI/BOOT/BOOTX64.EFI
-cp /boot/loader.efi /mnt/boot/efi/EFI/chamesle/loader.efi
-efibootmgr -c -a -L Chamesle -l /mnt/boot/efi/EFI/chamesle/loader.efi</pre>
+cp /boot/mag-boot.efi /mnt/boot/efi/EFI/BOOT/BOOTX64.EFI
+cp /boot/mag-boot.efi /mnt/boot/efi/EFI/chamesle/mag-boot.efi
+efibootmgr -c -a -L Chamesle -l /mnt/boot/efi/EFI/chamesle/mag-boot.efi</pre>
 <p>The first copy is where every firmware looks by itself, the second is what the boot list entry names. Skip
 <code>efibootmgr</code> on BIOS. Then edit <code>/mnt/boot/loader.conf</code>: take out the line
 <code>chamesle.live="YES"</code> and point the root at the new file system:</p>
 <pre>vfs.root.mountfrom="ufs:/dev/ufs/root"</pre>
+<p>For ZFS it is two lines, and for ext4 likewise:</p>
+<pre>zfs_load="YES"
+vfs.root.mountfrom="zfs:box/ROOT/default"
+
+ext2fs_load="YES"
+vfs.root.mountfrom="ext2fs:/dev/gpt/box"</pre>
 
 <h3 id="s3-6">3.6 fstab, name, time and keyboard</h3>
 <pre>cat &gt; /mnt/etc/fstab &lt;&lt;'X'
@@ -104,7 +128,8 @@ echo mybox &gt; /mnt/etc/hostname
 printf '127.0.0.1\tlocalhost mybox\n::1\t\tlocalhost mybox\n' &gt; /mnt/etc/hosts
 ln -sfn /usr/share/zoneinfo/Europe/Paris /mnt/etc/localtime
 echo fr &gt; /mnt/etc/keymap</pre>
-<p>The names for the keyboard are the files in <code>/usr/share/vt/keymaps</code>, without <code>.kbd</code>.</p>
+<p>With ZFS the first line of fstab is <code>box/home /home zfs rw 0 0</code>: the root needs none. With ext4 it is
+<code>/dev/gpt/box / ext2fs rw,noatime 1 1</code>. The names for the keyboard are the files in <code>/usr/share/vt/keymaps</code>, without <code>.kbd</code>.</p>
 
 <h3 id="s3-7">3.7 A login, and your user</h3>
 <p>The stick starts a root shell on the first console. The login to replace it with is beside it, and so is the
@@ -120,7 +145,7 @@ on the stick root has an empty password.</p>
 
 <h3 id="s3-8">3.8 First start</h3>
 <pre>cd /
-umount /mnt/boot/efi /mnt
+umount /mnt/boot/efi /mnt            with ZFS: umount /mnt/boot/efi /mnt/home /mnt; zpool export box
 svc reboot</pre>
 <p>Take the stick out when the screen goes black. Log in as your user, then go on with
 <a href="handbook-mag.html">mag</a>.</p>

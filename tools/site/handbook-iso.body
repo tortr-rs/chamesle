@@ -14,8 +14,8 @@ stick (<a href="handbook-install.html#rescue">Rescue</a>).</p>
 <h3 id="s8-2">8.2 How it starts</h3>
 <ol>
 <li>UEFI runs <code>EFI/BOOT/BOOTX64.EFI</code> from the stick's FAT partition. BIOS runs the code in the first sector, then
-the <code>freebsd-boot</code> partition. Both end in the same loader.</li>
-<li>The loader reads <code>/boot/loader.conf</code>, shows the menu, and loads Noel.</li>
+the <code>freebsd-boot</code> partition. Both are mag-boot.</li>
+<li>mag-boot reads <code>/boot/loader.conf</code>, shows the menu, and loads Noel.</li>
 <li>Noel mounts the file system named in <code>vfs.root.mountfrom</code> and starts <code>/sbin/init</code>, winchester.</li>
 </ol>
 

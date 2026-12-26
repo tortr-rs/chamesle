@@ -17,7 +17,7 @@ picture reaches the screen. Then it shows the commands on Chamesle, and where Li
 <h2 id="guides">The guides</h2>
 <table class="grid">
 <tr><th>guide</th><th>what it covers</th></tr>
-<tr><td><a href="handbook-install.html">Disks and booting</a></td><td>disks, partition tables, UEFI and BIOS, file systems, the loader and its menu, rescuing a system from the stick</td></tr>
+<tr><td><a href="handbook-install.html">Disks and booting</a></td><td>disks, partition tables, UEFI and BIOS, file systems, mag-boot and its menu, rescuing a system from the stick</td></tr>
 <tr><td><a href="handbook-userland.html">The userland</a></td><td>files, processes, pipes and the shell; the C library; the same things on other Unixes</td></tr>
 <tr><td><a href="handbook-system.html">The system</a></td><td>from power on to login, networking from nothing, ssh, sound, doas and users, power</td></tr>
 <tr><td><a href="handbook-troubleshooting.html">Troubleshooting</a></td><td>where to look, dmesg, a system that will not boot, no network, no graphics, no sound</td></tr>
@@ -29,7 +29,7 @@ picture reaches the screen. Then it shows the commands on Chamesle, and where Li
 <li><a href="handbook-preparing.html">Preparing</a>: what you need, the network on the stick</li>
 <li><a href="handbook-installing.html">Installing</a>: the installer, and every step by hand</li>
 <li><a href="handbook-mag.html">mag</a>, the system management: packages, repositories, other systems' programs, .deb and .rpm</li>
-<li><a href="handbook-rifle.html">rifle</a>, the system utils: the shell, the everyday commands, make, joey and peek</li>
+<li><a href="handbook-rifle.html">rifle</a>, the system utils: the shell, the everyday commands, make, net, joey and peek</li>
 <li><a href="handbook-base.html">The base system</a>: mag's services and init, services, /etc, users, devices, disks, kernel settings</li>
 <li><a href="handbook-kernel.html">The kernel and firmware</a>: Noel, its modules, building it</li>
 <li><a href="handbook-iso.html">The stick</a>: how the image starts, and making your own</li>

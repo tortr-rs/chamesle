@@ -24,7 +24,7 @@ works: <code>ls --color</code>, <code>sed -i</code>, <code>grep -r</code>, <code
 <tr><td>editing and paging</td><td>joey peek</td></tr>
 <tr><td>building</td><td>make gmake</td></tr>
 <tr><td>root</td><td>doas</td></tr>
-<tr><td>Noel's own</td><td>net faraday why</td></tr>
+<tr><td>Noel's own</td><td>net faraday</td></tr>
 <tr><td>numbers</td><td>factor (up to 64 bits)</td></tr>
 </table>
 <pre>rifle --list                 every name it knows
@@ -73,9 +73,19 @@ Makefile written for BSD make, <code>mag install bmake</code>. For a compiler, <
 <pre>doas faraday on              every network interface off, no new USB devices
 doas faraday off
 faraday status</pre>
-<p><code>why FILE</code> says who made a file, and when.</p>
 
-<h3 id="s5-8">5.8 Building and testing it</h3>
+<h3 id="s5-8">5.8 net</h3>
+<p>The network, from the cable to the Wi-Fi password, with nothing else under it. The <code>net</code> service is
+<code>net run</code>.</p>
+<pre>net                              the interfaces, their addresses and state
+net status                       what the service is doing
+doas net scan wlan0              the networks in reach
+doas net save HomeNet            know one, and join it
+doas net em0 192.168.1.10/24     a fixed address, by hand
+doas net route 192.168.1.1       the way out</pre>
+<p><a href="handbook-base.html#s6-7">6.7 and 6.8</a> have the files and the rest.</p>
+
+<h3 id="s5-9">5.9 Building and testing it</h3>
 <pre>git clone https://github.com/tortr-rs/rifle
 cd rifle
 ./build.sh                   needs clang and lld; the links are in bin/

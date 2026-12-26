@@ -9,18 +9,20 @@ installer. It starts as a text login with almost nothing running, and everything
 <tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
 <tr><td>c.h</td><td>the C library. <code>/lib/libc-chamesle.so</code> is the shared one, and its own dynamic linker</td></tr>
 <tr><td>rifle</td><td>the system utils in one C file: the shell, the everyday commands, make, doas and net; <code>cat</code>, <code>ls</code>, <code>sh</code> and the rest are links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
-<tr><td>mag</td><td>the system management in one C file: packages (<a href="handbook-mag.html">chapter 4</a>), services and the init (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>mag</td><td>the system management in one C file: packages (<a href="handbook-mag.html">chapter 4</a>), services and the init (<a href="handbook-base.html">chapter 6</a>), and the boot loader</td></tr>
+<tr><td>mag-boot</td><td>the part of mag that is the boot loader, for UEFI and BIOS (<a href="handbook-install.html#loader">the menu</a>)</td></tr>
 <tr><td>winchester</td><td>the part of mag that is the init and runs the services: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
 </table>
-<p>What Chamesle does not have its own of comes from FreeBSD: the loader, and the tools that talk to hardware, such as
-<code>ifconfig</code>, <code>gpart</code>, <code>newfs</code>, <code>wpa_supplicant</code>, <code>sshd</code>, and
+<p>What Chamesle does not have its own of comes from FreeBSD: the tools that talk to hardware, such as
+<code>gpart</code>, <code>newfs</code> and <code>kldload</code>, and <code>sshd</code>,
 <code>vi</code>, <code>awk</code>, <code>tar</code> and <code>less</code>.</p>
 
 <h3 id="s1-2">1.2 Where the packages come from</h3>
 <p>FreeBSD's repository is the main one: its packages run on Noel as they are, and Chamesle's C library answers for
-FreeBSD's. Programs from Arch, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly go into a directory
-of their own under <code>/compat</code>.
+FreeBSD's. Programs from Arch, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly keep their files under
+<code>/compat</code> and run side by side with the rest. Chamesle's own parts come from
+<code>chamesle.org/repo</code>.
 <a href="handbook-mag.html#s4-4">4.4</a> has the whole list.</p>
 
 <h3 id="s1-3">1.3 It used to be Linux</h3>
@@ -33,8 +35,8 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 <tr><td><code>/bin/sh</code></td><td>busybox</td><td>rifle</td></tr>
 <tr><td>init</td><td>OpenRC</td><td>winchester</td></tr>
 <tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's, Alpine's, Gentoo's and the other BSDs' in <code>/compat</code></td></tr>
-<tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS</td></tr>
-<tr><td>boot loader</td><td>limine or GRUB</td><td>FreeBSD's loader</td></tr>
+<tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS, ZFS or ext4</td></tr>
+<tr><td>boot loader</td><td>limine or GRUB</td><td>mag-boot</td></tr>
 </table>
 
 <h3 id="s1-4">1.4 The layout of the system</h3>
@@ -42,8 +44,8 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 /usr/bin /usr/sbin  the rest of the base; most of /usr/bin is links to rifle
 /lib /usr/lib       libraries; libc.so.7 and ld-elf.so.1 are Chamesle's own
 /usr/local          everything mag installs, with its settings in /usr/local/etc
-/compat/arch        Arch's packages, a root of their own; /compat/alpine likewise
-/boot               the loader, its settings, and the kernel in /boot/noel
+/compat/arch        Arch's packages and their libraries; /compat/alpine likewise
+/boot               mag-boot, its settings, and the kernel in /boot/noel
 /etc                the base system's settings
 /etc/dinit.d        its services
 /var/lib/mag        which package owns which file
@@ -60,5 +62,5 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 <tr><td>noel</td><td>the kernel in <code>sys/</code>, Wine in <code>wine/</code>, the release scripts in <code>tools/</code>, the installer and the system's own files in <code>live/</code></td></tr>
 <tr><td>c</td><td><code>c.h</code> and the shared C library</td></tr>
 <tr><td>rifle</td><td><code>rifle.c</code> and its tests</td></tr>
-<tr><td>mag</td><td><code>mag.c</code>, winchester included</td></tr>
+<tr><td>mag</td><td><code>mag.c</code>, winchester and mag-boot included</td></tr>
 </table>

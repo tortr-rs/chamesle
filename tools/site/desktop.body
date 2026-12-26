@@ -33,7 +33,7 @@ startx</pre>
 <pre>doas mag install firefox</pre>
 
 <h2>If the screen goes black</h2>
-<p>In the Chamesle menu press 3 for the loader prompt, and type</p>
+<p>In the Chamesle menu press 3 for the prompt, and type</p>
 <pre>set chamesle.safe_graphics=YES
 boot</pre>
 <p>X then uses the firmware's own screen mode for that one start.</p>

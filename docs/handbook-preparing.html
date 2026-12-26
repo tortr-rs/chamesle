@@ -55,12 +55,11 @@ has no root login at all.</p>
 <h3 id="s2-3">2.3 Getting on the network</h3>
 <p>A cable works by itself. For Wi-Fi, run</p>
 <pre>chamesle-wifi</pre>
-<p>which lists the networks, asks for the password and joins. What it wrote to <code>/etc/wpa_supplicant.conf</code> goes
-along to the installed system. To see where you are:</p>
-<pre>ifconfig                 every interface; "status: associated" is a joined Wi-Fi, "inet" an address
+<p>which lists the networks, asks for the password and joins. The networks you joined go along to the
+installed system. To see where you are:</p>
+<pre>net status               every interface: its Wi-Fi network and its address
 ping -c 3 chamesle.org</pre>
-<p>A phone on USB with tethering turned on shows up as <code>ue0</code>. It gets an address with
-<code>dhclient ue0</code>.</p>
+<p>A phone on USB with tethering turned on shows up as <code>ue0</code> and gets an address by itself.</p>
 
 <h3 id="s2-4">2.4 Which disk is which</h3>
 <pre>sysctl -n kern.disks     their names

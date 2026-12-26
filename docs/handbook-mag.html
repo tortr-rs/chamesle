@@ -36,7 +36,7 @@
 
 <main>
 <h2>4. mag</h2>
-<p>mag is Chamesle's system management: packages, services and the init. This chapter is about packages; services and the
+<p>mag is Chamesle's system management: packages, services, the init and the boot loader. This chapter is about packages; services and the
 init are in <a href="handbook-base.html">chapter 6</a>. mag installs packages, takes them off again, and knows which file
 came from which. It is one C file with its own gzip,
 zstd, xz, tar, sha256, RSA, ed25519 and OpenPGP; for https it runs <code>curl</code>.</p>
@@ -55,7 +55,6 @@ mag owns PATH            the package a file came from
 mag deps PKG             what it needs; rdeps PKG for what needs it
 mag fetch PKG...         only download
 mag build PKG...         build from a port tree (4.8)
-mag run NAME PROGRAM     run a program inside another system's root (4.5)
 mag svc ...              services (chapter 6); svc for short</pre>
 <p>What changes the system needs <code>doas</code>. It lists what it is going to do and asks.</p>
 <table class="grid">
@@ -89,10 +88,11 @@ What a package wants to tell you is printed with <code>::</code> in front.</p>
 </table>
 
 <h3 id="s4-4">4.4 Repositories</h3>
-<p>FreeBSD's packages go into the system itself. Every other system has a root of its own in <code>/compat</code>, with
-its own libraries, and you put its name in front of the package's:</p>
+<p>FreeBSD's packages go into the system itself. Every other system keeps its libraries in a directory of its own in
+<code>/compat</code>, and you put its name in front of the package's:</p>
 <table class="grid">
 <tr><th>write</th><th>from</th><th>in</th></tr>
+<tr><td>nothing: <code>mag upgrade</code></td><td>Chamesle's own, <code>chamesle.org/repo</code>: the system itself</td><td><code>/</code></td></tr>
 <tr><td><code>mag install NAME</code></td><td>FreeBSD: its packages and kernel modules</td><td><code>/</code></td></tr>
 <tr><td><code>arch:NAME</code></td><td>Arch Linux, and the AUR</td><td><code>/compat/arch</code></td></tr>
 <tr><td><code>alpine:NAME</code></td><td>Alpine Linux, and the CRUX, Void and Exherbo port trees</td><td><code>/compat/alpine</code></td></tr>
@@ -105,19 +105,21 @@ its own libraries, and you put its name in front of the package's:</p>
 is a lot of lists, and the first <code>doas mag update</code> takes some minutes. Put a <code>#</code> in front of what you
 do not want, or remove that directory in <code>/compat</code>.</p>
 <p>FreeBSD's repository comes in two speeds. <code>quarterly</code>, the default, changes every three months and gets
-fixes in between. For newer versions change it to <code>latest</code> in the first line of
+fixes in between. For newer versions change it to <code>latest</code> in FreeBSD's line of
 <code>/etc/mag/repos</code>, then <code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
-<p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Arch's and Alpine's against their
-keys.</p>
+<p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Chamesle's, Arch's and Alpine's against
+their keys.</p>
 
 <h3 id="s4-5">4.5 Programs from other systems</h3>
 <pre>doas mag install arch:htop
 doas mag install openbsd:jq
 doas mag install gentoo:figlet
-mag run netbsd sh                a program inside, as you, with your files</pre>
-<p>A program from another system gets a launcher in <code>/usr/local/bin</code> and starts by its name, unless something of
-that name is there already; then use <code>mag run</code>. <code>/home</code> and <code>/tmp</code> are the same inside.
-The service <code>mag-mounts</code> sets that up at boot. <code>mag update</code>, <code>upgrade</code>,
+htop</pre>
+<p>Programs of every system run side by side. You type the name and it starts; it sees your files and the real
+<code>/</code>, and it can start programs of any other system. Noel sees where a program came from and gives it that
+system's libraries.</p>
+<p>The name is a link in <code>/usr/local/bin</code>. If something of that name is there already it stays, and the other one
+starts by its full path, as in <code>/compat/arch/usr/bin/htop</code>. <code>mag update</code>, <code>upgrade</code>,
 <code>search</code> and <code>list</code> go through all of them.</p>
 <p>The first package from one of the BSDs brings that system's own libraries and tools along: about 45 MB for NetBSD,
 260 MB for DragonFly and 560 MB for OpenBSD. They are fetched once.</p>

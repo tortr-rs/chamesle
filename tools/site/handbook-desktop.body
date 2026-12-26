@@ -117,12 +117,13 @@ sway</pre>
 <pre>doas mag install firefox                 or firefox-esr, chromium
 doas mag install mpv                     films and music
 doas mag install libreoffice gimp</pre>
-<p>If there is no FreeBSD package, look in the Linux families: <code>mag search NAME</code> shows all of them.</p>
+<p>If there is no FreeBSD package, look in the other systems': <code>mag search NAME</code> shows all of them.</p>
 
 <h3 id="s10-11">10.11 Windows programs</h3>
 <pre>./program.exe</pre>
-<p>The kernel starts it with its own Wine, 64-bit programs only. The first one makes <code>~/.wine</code>, which takes a
+<p>The kernel starts it with its own Wine, 32-bit and 64-bit programs. The first one makes <code>~/.wine</code>, which takes a
 moment. A <code>.msi</code> goes through it as well: <code>/boot/noel/wine/bin/wine msiexec /i setup.msi</code>.</p>
+<p>Direct3D 9 to 11 goes through DXVK, which wants Vulkan: <code>doas mag install mesa-dri vulkan-loader</code>.</p>
 
 <h3 id="s10-12">10.12 When it fails</h3>
 <p>X writes <code>/var/log/Xorg.0.log</code>, or <code>~/.local/share/xorg/Xorg.0.log</code>; the lines with

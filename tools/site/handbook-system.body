@@ -7,8 +7,8 @@
 
 <h2 id="boot">From power on to login</h2>
 <ol>
-<li>The firmware starts the loader (<a href="handbook-install.html#firmware">UEFI and BIOS</a>).</li>
-<li>The loader reads <code>/boot/loader.conf</code>, shows the menu, loads Noel and the modules named there.</li>
+<li>The firmware starts mag-boot, the loader (<a href="handbook-install.html#firmware">UEFI and BIOS</a>).</li>
+<li>mag-boot reads <code>/boot/loader.conf</code>, shows the menu, loads Noel and the modules named there.</li>
 <li>Noel finds its devices, mounts the root file system, mounts its Wine, and starts <code>/sbin/init</code>.</li>
 <li>That is winchester. It runs the <code>system</code> service first, then every other one that is on, as many at once as
 their order allows.</li>
@@ -32,8 +32,9 @@ date</pre>
 <p>A machine has interfaces: <code>lo0</code> is itself, <code>em0</code>, <code>re0</code> or <code>igc0</code> a cable,
 <code>wlan0</code> Wi-Fi, <code>ue0</code> a USB adapter or a phone. Each has to be up and have an address, and the machine
 needs a default route (the way out, usually your router) and a name server. DHCP asks the router for all of that, and the
-<code>net</code> service does it for every interface.</p>
-<pre>ifconfig                     interfaces, and their addresses
+<code>net</code> service, which is rifle's <code>net</code>, does it for every interface, also one you plug in later.</p>
+<pre>net                          the interfaces, their addresses and state
+net status                   what the service is doing with each
 netstat -rn                  the routes; "default" is the way out
 ping -c 3 1.1.1.1            is there a way out
 ping -c 3 chamesle.org       and do names work
@@ -43,15 +44,16 @@ netstat -an | grep LISTEN    what waits for connections</pre>
 <h2 id="net-wifi">Wi-Fi</h2>
 <pre>doas chamesle-wifi</pre>
 <p>It lists the networks in reach, asks for the password and joins. The machine remembers the network and joins it by
-itself from then on. The card itself is <code>iwm0</code> or <code>rtwn0</code>, after its driver, and <code>wlan0</code> on
-top of it is the interface you use. <a href="handbook-base.html#s6-8">6.8</a> has the rest.</p>
+itself from then on. By hand the same is <code>net scan</code> and <code>net save</code>. The card itself is <code>iwm0</code>
+or <code>rtwn0</code>, after its driver, and <code>wlan0</code> on top of it is the interface you use. <a href="handbook-base.html#s6-8">6.8</a> has the rest.</p>
 
 <h2 id="dns">Names</h2>
-<p>Names become addresses through the servers in <code>/etc/resolv.conf</code>, which <code>dhclient</code> writes from what
-the router says. <code>/etc/hosts</code> is read first. To keep servers of your own, add to
-<code>/etc/dhclient.conf</code>:</p>
-<pre>supersede domain-name-servers 9.9.9.9, 1.1.1.1;</pre>
-<p>and <code>doas svc restart net</code>.</p>
+<p>Names become addresses through the servers in <code>/etc/resolv.conf</code>, which <code>net</code> writes from what
+the router says. <code>/etc/hosts</code> is read first. To use servers of your own, whatever the router says, put them in
+<code>/etc/net/resolv.conf</code>:</p>
+<pre>nameserver 9.9.9.9
+nameserver 1.1.1.1</pre>
+<p>and <code>doas net reload</code>.</p>
 
 <h2 id="ssh">ssh</h2>
 <p>To log in to this machine from another:</p>

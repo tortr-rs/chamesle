@@ -45,14 +45,17 @@ and a few things no other kernel has.</p>
 <table class="grid">
 <tr><th>system</th><th>how</th></tr>
 <tr><td>FreeBSD</td><td>natively, with its packages</td></tr>
-<tr><td>Linux</td><td>FreeBSD's Linux layer; their libraries come from Arch or Alpine, in <code>/compat</code></td></tr>
+<tr><td>Linux</td><td>FreeBSD's Linux layer, with Noel's additions; their libraries come from Arch, Alpine or Gentoo, in <code>/compat</code></td></tr>
 <tr><td>OpenBSD, NetBSD, DragonFly</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
 known by the note in its ELF file. Their libraries come from their own packages, in <code>/compat</code>.</td></tr>
-<tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, with a Wine that comes with the kernel. 64-bit</td></tr>
+<tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, 32-bit or 64-bit, with a Wine that comes with the kernel. Direct3D 9
+to 11 goes through DXVK to Vulkan</td></tr>
 </table>
 
 <h2>What is only Noel's</h2>
 <dl>
+<dt>Every system's programs, side by side</dt>
+<dd>Type the name. Noel sees where a program came from and gives it that system's libraries, and all of them see the same files.</dd>
 <dt><code>faraday on</code></dt>
 <dd>turns every network interface off, radios too, and refuses new USB devices, until <code>faraday off</code>.</dd>
 <dt>Wine in the kernel's directory</dt>
@@ -61,7 +64,9 @@ known by the note in its ELF file. Their libraries come from their own packages,
 
 <h2>Drivers</h2>
 <p>Network, sound, disks and USB are FreeBSD's. The graphics drivers are Linux's, by way of FreeBSD's drm-kmod: i915 for
-Intel, amdgpu and radeon for AMD. NVIDIA's cards use the firmware's screen mode.</p>
+Intel, amdgpu and radeon for AMD. NVIDIA's cards use the firmware's screen mode,
+or NVIDIA's own driver. With that one Noel has run Minecraft with the Better MC pack, about 300 mods, on a laptop with an
+RTX 3050.</p>
 
 <h2>More</h2>
 <p><a href="handbook-kernel.html">Chapter 7</a> has the modules, the firmware and how to build it.

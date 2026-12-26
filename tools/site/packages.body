@@ -10,7 +10,8 @@ doas mag upgrade</pre>
 <h2>What there is</h2>
 <table class="grid">
 <tr><th>from</th><th>how</th><th>look through it</th></tr>
-<tr><td>FreeBSD 15</td><td><code>mag install NAME</code>. The main repository, for the system itself</td><td><a href="https://ports.freebsd.org/">ports.freebsd.org</a></td></tr>
+<tr><td>Chamesle</td><td>the system itself; <code>mag upgrade</code> updates it</td><td></td></tr>
+<tr><td>FreeBSD 15</td><td><code>mag install NAME</code>. The main repository</td><td><a href="https://ports.freebsd.org/">ports.freebsd.org</a></td></tr>
 <tr><td>Arch Linux</td><td><code>mag install arch:NAME</code></td><td><a href="https://archlinux.org/packages/">archlinux.org</a></td></tr>
 <tr><td>the AUR</td><td><code>mag install arch:NAME</code>, built on your machine</td><td><a href="https://aur.archlinux.org/">aur.archlinux.org</a></td></tr>
 <tr><td>Alpine Linux</td><td><code>mag install alpine:NAME</code></td><td><a href="https://pkgs.alpinelinux.org/packages">pkgs.alpinelinux.org</a></td></tr>
@@ -21,8 +22,8 @@ doas mag upgrade</pre>
 <tr><td>CRUX, Void, Exherbo</td><td><code>mag build alpine:NAME</code>, compiled from their recipes</td><td></td></tr>
 <tr><td>.deb and .rpm files</td><td><code>mag install ./FILE</code>, one at a time</td><td></td></tr>
 </table>
-<p>The same program is counted once for each system that has it. Everything but FreeBSD's lives in <code>/compat</code>,
-apart from the system (<a href="handbook-mag.html#s4-5">how that works</a>).</p>
+<p>The same program is counted once for each system that has it. What is not FreeBSD's keeps its files in <code>/compat</code>
+and runs side by side with the rest (<a href="handbook-mag.html#s4-5">how that works</a>).</p>
 
 <h2>What people look for first</h2>
 <table class="grid">
@@ -36,8 +37,9 @@ apart from the system (<a href="handbook-mag.html#s4-5">how that works</a>).</p>
 <tr><td>films and music</td><td>mpv, vlc</td></tr>
 </table>
 
-<h2>The Linux Chamesle's repo</h2>
-<p><a href="repo/">chamesle.org/repo</a> has the packages of the Linux Chamesle, up to r36.</p>
+<h2>Chamesle's repo</h2>
+<p><a href="repo/">chamesle.org/repo</a> has Chamesle's own packages (Noel, the C library, rifle, mag), and those of the
+Linux Chamesle up to r36.</p>
 
 <h2>Missing something?</h2>
 <p><code>mag search</code> first. If it is not there, ask on the

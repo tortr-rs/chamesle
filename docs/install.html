@@ -55,6 +55,8 @@ network.</p>
 <ol>
 <li>your keyboard</li>
 <li>the disk. <b>Everything on it is erased</b>, other systems too, so save what you want to keep first</li>
+<li>the file system: UFS, ZFS or ext4. UFS is a good choice for any machine
+(<a href="handbook-install.html#filesystems">what they are good at</a>)</li>
 <li>your time zone</li>
 <li>your name, a user name and a password</li>
 <li>a name for the computer</li>
@@ -75,8 +77,7 @@ doas mag install vim</pre>
 <h2>If something goes wrong</h2>
 <dl>
 <dt>Getting online</dt>
-<dd><code>chamesle-wifi</code> for Wi-Fi; a cable by itself; a phone with USB tethering turned on, then
-<code>dhclient ue0</code>.</dd>
+<dd><code>chamesle-wifi</code> for Wi-Fi; a cable and a phone with USB tethering turned on, by themselves.</dd>
 <dt>The install failed</dt>
 <dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Put it on the <a href="board.html">board</a>
 with your computer's model, and we will help.</dd>

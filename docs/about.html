@@ -49,10 +49,10 @@ Chamesle:  runs anything</pre>
 OpenBSD, NetBSD, DragonFly and Windows</li>
 <li><b>c.h</b>, the C library, one header for our own tools and a shared library for everyone else's</li>
 <li><b>rifle</b>, the system utils: the shell, more than 150 everyday commands, make, doas and net, in one C file</li>
-<li><b>mag</b>, the system management: packages, services and the init, in one C file with its own inflate, zstd, tar,
-sha256, RSA and OpenPGP. The init in it is called winchester</li>
+<li><b>mag</b>, the system management: packages, services, the init and the boot loader, in one C file with its own inflate,
+zstd, tar, sha256, RSA and OpenPGP. The init in it is called winchester, the loader mag-boot</li>
 </ul>
-<p>The rest is other people's work, and we say whose: most of the kernel, the loader, the hardware tools and nearly all of
+<p>The rest is other people's work, and we say whose: most of the kernel, the hardware tools and nearly all of
 the packages are FreeBSD's. OpenBSD made the login shell, and Wine runs the Windows programs.</p>
 
 <h2>What it used to be</h2>
@@ -63,7 +63,7 @@ look. On November 14 we started over, to make something of our own.</dd>
 <dt>November and December 2026, up to r36</dt>
 <dd>A small Linux distribution with a text login, rifle and mag, on musl or glibc.</dd>
 <dt>Chamesle 1</dt>
-<dd>rifle and mag stayed. The kernel, the C library, the shell and the init under and around them are new.</dd>
+<dd>rifle and mag stayed. The kernel, the C library, the boot loader, the shell and the init under and around them are new.</dd>
 </dl>
 <p>Updates go to Chamesle 1. The code of the old ones is on GitHub, and the <a href="editions.html">old desktops</a> have a
 page.</p>
