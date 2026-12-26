@@ -34,7 +34,7 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 <tr><td>C library</td><td>musl or glibc</td><td>its own</td></tr>
 <tr><td><code>/bin/sh</code></td><td>busybox</td><td>rifle</td></tr>
 <tr><td>init</td><td>OpenRC</td><td>winchester</td></tr>
-<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's, Alpine's, Gentoo's and the other BSDs' in <code>/compat</code></td></tr>
+<tr><td>packages</td><td>Alpine's, or Artix's and Arch's</td><td>FreeBSD's; Arch's, Alpine's, Gentoo's and the BSDs' in <code>/compat</code></td></tr>
 <tr><td>file system</td><td>ZFS, btrfs or ext4</td><td>UFS, ZFS or ext4</td></tr>
 <tr><td>boot loader</td><td>limine or GRUB</td><td>mag-boot</td></tr>
 </table>

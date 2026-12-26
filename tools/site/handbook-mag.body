@@ -1,4 +1,4 @@
-<!-- Handbook|mag|mag, the system management: its commands, repositories, programs from Linux and the other BSDs, .deb and .rpm files, port trees. -->
+<!-- Handbook|mag|mag, the system management: its commands, repositories, programs from Linux and the BSDs, .deb and .rpm files, port trees. -->
 <h2>4. mag</h2>
 <p>mag is Chamesle's system management: packages, services, the init and the boot loader. This chapter is about packages; services and the
 init are in <a href="handbook-base.html">chapter 6</a>. mag installs packages, takes them off again, and knows which file
