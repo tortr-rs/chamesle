@@ -12022,7 +12022,7 @@ mado-fish-completion	0.3.0-r0	community	2527	Fish completions for mado
 mado-zsh-completion	0.3.0-r0	community	3731	Zsh completions for mado	
 madonctl	3.0.3-r11	community	11732340	CLI client for the Mastodon social network API	
 madonctl-doc	3.0.3-r11	community	4227	CLI client for the Mastodon social network API (documentation)	
-mag	0.9	chamesle	514770	the package manager, and winchester, the service manager	
+mag	0.9	chamesle	514770	system management, and winchester, the service manager	
 magic-wormhole-rs	0.8.1-r1	community	5198216	Rust implementation of Magic Wormhole, with new features and enhancements	
 magic-wormhole-rs-bash-completion	0.8.1-r1	community	12191	Bash completions for magic-wormhole-rs	
 magic-wormhole-rs-fish-completion	0.8.1-r1	community	19722	Fish completions for magic-wormhole-rs	
@@ -22308,7 +22308,7 @@ riemann-c-client-doc	2.2.2-r0	community	2018	A C client library for the Riemann 
 riemann-c-client-libs	2.2.2-r0	community	38328	A C client library for the Riemann monitoring system (libraries)	
 riff	3.7.0-r0	community	907160	Diff wrapper that highlights changed portions of lines	
 riff-doc	3.7.0-r0	community	10085	Diff wrapper that highlights changed portions of lines (documentation)	
-rifle	0.6	chamesle	966413	the coreutils, in one program	
+rifle	0.6	chamesle	966413	the system utils, in one program	
 rime-ls	0.4.3-r3	community	2606056	Language server for Rime input method engine	
 rime-plum	0_git20260508-r0	community	0	Rime configuration manager and input schemas	rime-plum-data=0_git20260508-r0 rime-plum-tools=0_git20260508-r0
 rime-plum-data	0_git20260508-r0	community	87829968	Rime configuration manager and input schemas (input schemas)	librime opencc

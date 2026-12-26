@@ -239,8 +239,8 @@ mostly other people's software with our paint on it, and we didn't like where th
 we're writing the system itself.</p>
 <p>What exists today:</p>
 <ul>
-<li><b>rifle</b>, the coreutils, in one C file. 87 tools. 810 tests pass against GNU's.</li>
-<li><b>mag</b>, the package manager, in one C file. It reads NetBSD pkgsrc natively.</li>
+<li><b>rifle</b>, the system utils, in one C file. 87 tools. 810 tests pass against GNU's.</li>
+<li><b>mag</b>, system management, in one C file. It reads NetBSD pkgsrc natively.</li>
 <li>An ISO that boots in QEMU on BIOS and UEFI, with musl, mksh, a shell script for init, limine and vim on it.</li>
 <li>The start of the handbook, which is how you install it, which is how you put it on a disk: by hand.</li>
 </ul>
