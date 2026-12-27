@@ -6,8 +6,8 @@ body {
 	background: #ffffff;
 	color: #222222;
 	font-family: "DejaVu Sans", Verdana, "Bitstream Vera Sans", Helvetica, Arial, sans-serif;
-	font-size: 13px;
-	line-height: 1.5;
+	font-size: 14px;
+	line-height: 1.55;
 }
 
 a:link    { color: #0645ad; text-decoration: none; }
@@ -15,12 +15,12 @@ a:visited { color: #4b3a8c; text-decoration: none; }
 a:hover   { text-decoration: underline; }
 a:active  { color: #cc0000; }
 img { max-width: 100%; height: auto; border: 0; }
-.breeze img { display: block; margin: 10px 0 14px 0; }
+.breeze img { display: block; width: 100%; }
 
 #top {
 	background: #2b2d33;
 	border-bottom: 4px solid #6b8e23;
-	padding: 0 max(16px, calc((100% - 960px) / 2));
+	padding: 0 24px;
 }
 #top h1 {
 	margin: 0;
@@ -36,13 +36,12 @@ img { max-width: 100%; height: auto; border: 0; }
 #nav {
 	background: #eceef0;
 	border-bottom: 1px solid #c8ccd0;
-	padding: 5px max(16px, calc((100% - 960px) / 2));
+	padding: 5px 24px;
 	font-size: 13px;
 }
 
 #page { padding: 0; }
-main, #foot { display: block; max-width: 960px; margin: 0 auto; padding: 0 16px; }
-hr { max-width: 960px; margin-left: auto; margin-right: auto; }
+main, #foot { display: block; padding: 0 24px; }
 main { padding-top: 6px; padding-bottom: 10px; }
 
 h1 { font-size: 18px; margin: 14px 0 6px 0; }
@@ -197,7 +196,16 @@ main.editing { outline: 1px dashed #888; padding: 4px; }
 .button::before { content: "\2193\00a0"; }
 
 /* front page: text on the left, a box on the right */
-.front { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; }
+.front { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
+.two .shot img { width: 100%; }
+.front > div > table { width: 100%; }
+@media screen and (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
+
+/* the other pages: a menu on the left, the text over the rest of the window */
+.with { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.with .side { order: -1; padding: 16px 0 0 24px; }
+@media screen and (max-width: 800px) { .with { grid-template-columns: 1fr; } .with .side { order: 0; padding: 0 24px; } }
 .side { padding-top: 12px; }
 .side .sbox { border: 1px solid #c8ccd0; margin-bottom: 14px; font-size: 12px; }
 .side .sbox h3 { margin: 0; padding: 3px 8px; background: #eceef0; border-bottom: 1px solid #c8ccd0; font-size: 12px; }

@@ -11,7 +11,7 @@
 <meta property="og:title" content="The stick - Chamesle">
 <meta property="og:description" content="What is on the Chamesle image, how it starts, making your own, trying it in a virtual machine.">
 <meta property="og:url" content="https://chamesle.org/handbook-iso.html">
-<link rel="stylesheet" href="style.css?104">
+<link rel="stylesheet" href="style.css?106">
 <link rel="icon" href="img/c.svg?3">
 </head>
 <body>
@@ -34,6 +34,7 @@
 <a href="about.html">About</a>
 </div>
 
+<div class="with">
 <main>
 <h2>8. The stick</h2>
 <h3 id="s8-1">8.1 What it is</h3>
@@ -79,6 +80,37 @@ qemu-system-x86_64 -m 2G -smp 2 -cpu max -enable-kvm \
 <code>-drive</code>. That is BIOS. For UEFI add your QEMU's firmware with <code>-bios</code>; its place differs between
 systems, often <code>/usr/share/qemu/edk2-x86_64-code.fd</code> or <code>/usr/share/ovmf/OVMF.fd</code>.</p>
 </main>
+
+<div class="side">
+<div class="sbox">
+<h3>Handbook</h3>
+<ul>
+<li><a href="handbook.html">The handbook</a></li>
+<li><a href="handbook-about.html">1. About Chamesle</a></li>
+<li><a href="handbook-preparing.html">2. Preparing</a></li>
+<li><a href="handbook-installing.html">3. Installing</a></li>
+<li><a href="handbook-mag.html">4. mag</a></li>
+<li><a href="handbook-rifle.html">5. rifle</a></li>
+<li><a href="handbook-base.html">6. The base system</a></li>
+<li><a href="handbook-kernel.html">7. Kernel and firmware</a></li>
+<li><b>8. The stick</b></li>
+<li><a href="handbook-maintaining.html">9. Maintaining</a></li>
+<li><a href="handbook-desktop.html">10. The desktop</a></li>
+<li><a href="handbook-files.html">11. File reference</a></li>
+</ul>
+</div>
+<div class="sbox">
+<h3>Guides</h3>
+<ul>
+<li><a href="handbook-install.html">Disks and booting</a></li>
+<li><a href="handbook-userland.html">The userland</a></li>
+<li><a href="handbook-system.html">The system</a></li>
+<li><a href="handbook-troubleshooting.html">Troubleshooting</a></li>
+<li><a href="docs.html">Full contents</a></li>
+</ul>
+</div>
+</div>
+</div>
 
 <hr>
 <div id="foot">

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# breeze.py DIR : the "Feel the Libre Breeze" poster, wide for the front page and tall for a wall. needs rsvg-convert, numpy, Pillow and Noto Sans
+# breeze.py DIR : the "Feel the Libre Breeze" poster, wide for the front page (breeze is for small screens) and tall for a wall. needs rsvg-convert, numpy, Pillow and Noto Sans
 import io, re, subprocess, sys
 import numpy as np
 from PIL import Image
@@ -33,7 +33,7 @@ def poster(w, h, size, cx, cy, tx, ty, font, anchor):
 <text x="{tx}" y="{ty}" font-weight="200" font-size="{font}">Feel the Libre Breeze</text>
 <text x="{tx}" y="{ty + font * .75}" font-weight="400" font-size="{font * .3:.0f}" letter-spacing="{font * .06:.0f}">Chamesle GNU/Noel 1</text></g>
 </svg>'''
-for name, a in (('breeze', (1920, 800, 440, 480, 380, 770, 400, 108, 'start')), ('breeze-tall', (2400, 3600, 1200, 1200, 1250, 1200, 2480, 206, 'middle'))):
+for name, a in (('breeze-wide', (2560, 800, 520, 640, 370, 1060, 400, 128, 'start')), ('breeze', (1920, 800, 440, 480, 380, 770, 400, 108, 'start')), ('breeze-tall', (2400, 3600, 1200, 1200, 1250, 1200, 2480, 206, 'middle'))):
     png = subprocess.run(['rsvg-convert'], input=poster(*a).encode(), stdout=subprocess.PIPE, check=True).stdout
     i = np.asarray(Image.open(io.BytesIO(png)).convert('RGB'), float)
     i += np.random.default_rng(2).normal(0, 1.6, i.shape[:2])[..., None]      # grain, or the sky has steps
