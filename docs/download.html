@@ -36,25 +36,25 @@
 
 <main>
 <h2>Download</h2>
-<p>Chamesle 1 is one image for a USB stick. It starts without touching your disk, and installs from there with
-<code>chamesle-install</code>.</p>
+<p>Chamesle 1 “New Year” is one image for a USB stick. It starts into the installer without touching your disk, and the
+desktop and its programs come from the network, always the newest ones.</p>
 
-<p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">Download chamesle-1-amd64.img.xz (about 280 MB)</a></p>
+<p><b>It comes out at New Year</b>, on this page. <a href="source.html">The code is here today</a>, and
+<a href="handbook-iso.html#s8-3">8.3</a> says how to make the stick from it.</p>
 
 <table>
 <tr><td>File</td><td>chamesle-1-amd64.img.xz</td></tr>
-<tr><td>Size</td><td>about 280 MB, 1.76 GB once unpacked</td></tr>
 <tr><td>Machines</td><td>64-bit PCs, UEFI and BIOS</td></tr>
 <tr><td>Kernel</td><td>Noel 1.0.0</td></tr>
-<tr><td>Date</td><td>2026-12-25</td></tr>
+<tr><td>Name</td><td>New Year</td></tr>
 </table>
 
 <h2>What you need</h2>
 <ul>
-<li>a USB stick of 2 GB or more. Everything on it is erased</li>
-<li>1 GB of memory, more for a desktop</li>
+<li>a USB stick of 4 GB or more. Everything on it is erased</li>
+<li>1 GB of memory, more for the desktop</li>
 <li>to install: a disk of 6 GB or more, 20 GB for a desktop. The installer takes the whole disk</li>
-<li>a network for adding packages. The install itself needs none</li>
+<li>a network, by cable or Wi-Fi, for the desktop. Chamesle with just a console installs without one</li>
 </ul>
 
 <h2>Write it to a stick</h2>
@@ -69,9 +69,9 @@
 <p>On Chamesle, <code>doas mag install xz</code> first.</p>
 
 <h2>What is on it</h2>
-<p>All of Chamesle, the same as what gets installed: Noel with its drivers and its own Wine, the C library, rifle, mag,
-winchester, the hardware tools, firmware for Intel, Atheros, MediaTek and Realtek Wi-Fi, ssh, vi and curl. It logs in
-as root by itself. What you change on it stays on the stick.</p>
+<p>The installer, and all of Chamesle but the desktop: Noel with its drivers and its own Wine, the C library, rifle, mag,
+winchester, the hardware tools, firmware for Intel, Atheros, MediaTek and Realtek Wi-Fi, ssh, vi and curl. Its menu
+also starts the installer as text, or a console. What you change on it stays on the stick.</p>
 
 <h2>Try it in a virtual machine first</h2>
 <pre>xz -dk chamesle-1-amd64.img.xz
@@ -92,10 +92,10 @@ own, so save your files first. Updates go to Chamesle 1.</p>
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

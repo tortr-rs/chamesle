@@ -37,12 +37,12 @@
 <main>
 <h2>8. The stick</h2>
 <h3 id="s8-1">8.1 What it is</h3>
-<p>The image is a whole Chamesle on a USB stick: the same files <code>chamesle-install</code> puts on a disk. It is a
+<p>The image is a whole Chamesle on a USB stick, and the installer: the same files it puts on a disk. The desktop comes from the network. It is a
 normal UFS file system and not a compressed one, so what you change on it is still there next time. It also makes a rescue
 stick (<a href="handbook-install.html#rescue">Rescue</a>).</p>
 <table class="grid">
 <tr><th></th><th>on the stick</th><th>installed</th></tr>
-<tr><td>first console</td><td>a root shell by itself</td><td>a login</td></tr>
+<tr><td>first console</td><td>the installer</td><td>Carbine, or a login</td></tr>
 <tr><td>root</td><td>empty password</td><td>locked; <code>doas</code></td></tr>
 <tr><td>root file system</td><td>the one named <code>chamesle</code></td><td>a name of its own, <code>ch</code> and eight digits</td></tr>
 </table>
@@ -51,13 +51,14 @@ stick (<a href="handbook-install.html#rescue">Rescue</a>).</p>
 <ol>
 <li>UEFI runs <code>EFI/BOOT/BOOTX64.EFI</code> from the stick's FAT partition. BIOS runs the code in the first sector, then
 the <code>freebsd-boot</code> partition. Both are mag-boot.</li>
-<li>mag-boot reads <code>/boot/loader.conf</code>, shows the menu, and loads Noel.</li>
+<li>mag-boot reads <code>/boot/loader.conf</code> and loads Noel; any key on its grey screen brings the menu, with the text installer and a
+console in it.</li>
 <li>Noel mounts the file system named in <code>vfs.root.mountfrom</code> and starts <code>/sbin/init</code>, winchester.</li>
 </ol>
 
 <h3 id="s8-3">8.3 Making it</h3>
-<p>As root, on FreeBSD 15 or Chamesle, with <code>noel</code>, <code>c</code>, <code>rifle</code>, <code>mag</code> and a
-FreeBSD source tree next to each other, all four built:</p>
+<p>As root, on FreeBSD 15 or Chamesle, with <code>noel</code>, <code>c</code>, <code>rifle</code>, <code>mag</code>, <code>carbine</code> (as
+<code>desktop</code>) and a FreeBSD source tree next to each other:</p>
 <pre>doas sh noel/tools/release.sh</pre>
 <p>It runs <code>tools/liveroot.sh</code> four times:</p>
 <table class="grid">
@@ -83,10 +84,10 @@ systems, often <code>/usr/share/qemu/edk2-x86_64-code.fd</code> or <code>/usr/sh
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

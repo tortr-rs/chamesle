@@ -38,8 +38,8 @@
 <h2>1. About Chamesle</h2>
 <h3 id="s1-1">1.1 What it is</h3>
 <p>Chamesle is a complete operating system: a kernel, a C library, system utils, system management and an
-installer. It starts as a text login with almost nothing running, and everything past that is a
-<code>mag install</code> away.</p>
+installer. It comes with <a href="desktop.html">Carbine</a>, a desktop of its own, or as a console with almost nothing running,
+and everything past that is a <code>mag install</code> away.</p>
 <table class="grid">
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
@@ -48,6 +48,7 @@ installer. It starts as a text login with almost nothing running, and everything
 <tr><td>mag</td><td>the system management in one C file: packages (<a href="handbook-mag.html">chapter 4</a>), services and the init (<a href="handbook-base.html">chapter 6</a>), and the boot loader</td></tr>
 <tr><td>mag-boot</td><td>the part of mag that is the boot loader, for UEFI and BIOS (<a href="handbook-install.html#loader">the menu</a>)</td></tr>
 <tr><td>winchester</td><td>the part of mag that is the init and runs the services: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
+<tr><td>Carbine</td><td>the desktop, and the installer's window (<a href="handbook-desktop.html">chapter 10</a>)</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
 </table>
 <p>What Chamesle does not have its own of comes from FreeBSD: the tools that talk to hardware, such as
@@ -99,6 +100,7 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 <tr><td>c</td><td><code>c.h</code> and the shared C library</td></tr>
 <tr><td>rifle</td><td><code>rifle.c</code> and its tests</td></tr>
 <tr><td>mag</td><td><code>mag.c</code>, winchester and mag-boot included</td></tr>
+<tr><td>carbine</td><td>the desktop: the compositor, the bar, the dock, and its programs</td></tr>
 </table>
 </main>
 
@@ -106,10 +108,10 @@ mag and the idea, and everything else is new. It installs on a disk of its own.<
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

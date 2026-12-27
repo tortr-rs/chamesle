@@ -36,7 +36,8 @@
 
 <main>
 <h2>10. The desktop</h2>
-<p>The short version is <a href="desktop.html">A desktop</a>. This chapter says what the parts are.</p>
+<p><a href="desktop.html">Carbine</a>, Chamesle's own desktop, needs none of this: it is a Wayland compositor and brings everything along. This chapter
+is about the parts, and about putting something else on the screen.</p>
 
 <h3 id="s10-1">10.1 How graphics work</h3>
 <p>Before any driver loads, the screen is a plain framebuffer that the firmware set up: one size, no acceleration. The
@@ -59,7 +60,8 @@ ls /dev/dri                  card0 and renderD128 when it worked</pre>
 <tr><td>Intel</td><td><code>i915kms</code></td></tr>
 <tr><td>AMD, from about 2012 on</td><td><code>amdgpu</code></td></tr>
 <tr><td>older AMD and ATI</td><td><code>radeonkms</code></td></tr>
-<tr><td>NVIDIA, and virtual machines</td><td><code>scfb</code>, the firmware's own screen mode</td></tr>
+<tr><td>NVIDIA</td><td><code>nvidia-driver</code> and <code>nvidia-drm-612-kmod</code>, NVIDIA's own; the desktop's install brings them</td></tr>
+<tr><td>virtual machines, and anything else</td><td><code>scfb</code>, the firmware's own screen mode</td></tr>
 </table>
 <p>The service looks at the hardware and picks. On a laptop with Intel and NVIDIA, Intel drives the screen.</p>
 
@@ -179,10 +181,10 @@ moment. A <code>.msi</code> goes through it as well: <code>/boot/noel/wine/bin/w
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

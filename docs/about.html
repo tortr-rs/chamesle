@@ -43,7 +43,7 @@ Chamesle:  runs anything</pre>
 <p>Chamesle is pronounced <b>/tʃa.mes.le/</b>.</p>
 
 <h2>What it is now</h2>
-<p>A complete operating system that starts as a text login. Chamesle's own parts are</p>
+<p>A complete operating system, with a desktop or without one. Chamesle's own parts are</p>
 <ul>
 <li><b><a href="noel.html">Noel</a></b>, the kernel, which started from FreeBSD's and runs the programs of FreeBSD, Linux,
 OpenBSD, NetBSD, DragonFly and Windows</li>
@@ -51,9 +51,11 @@ OpenBSD, NetBSD, DragonFly and Windows</li>
 <li><b>rifle</b>, the system utils: the shell, more than 150 everyday commands, make, doas and net, in one C file</li>
 <li><b>mag</b>, the system management: packages, services, the init and the boot loader, in one C file with its own inflate,
 zstd, tar, sha256, RSA and OpenPGP. The init in it is called winchester, the loader mag-boot</li>
+<li><b><a href="desktop.html">Carbine</a></b>, the desktop: everything from the windows to Settings in one look</li>
 </ul>
 <p>The rest is other people's work, and we say whose: most of the kernel, the hardware tools and nearly all of
-the packages are FreeBSD's. OpenBSD made the login shell, and Wine runs the Windows programs.</p>
+the packages are FreeBSD's. OpenBSD made the login shell, Wine runs the Windows programs, and Carbine draws its windows on
+neuswc, with Crystal Remix's icons.</p>
 
 <h2>What it used to be</h2>
 <dl>
@@ -63,7 +65,7 @@ look. On November 14 we started over, to make something of our own.</dd>
 <dt>November and December 2026, up to r36</dt>
 <dd>A small Linux distribution with a text login, rifle and mag, on musl or glibc.</dd>
 <dt>Chamesle 1</dt>
-<dd>rifle and mag stayed. The kernel, the C library, the boot loader, the shell and the init under and around them are new.</dd>
+<dd>rifle and mag stayed. The kernel, the C library, the boot loader, the init, the installer and the desktop around them are new.</dd>
 </dl>
 <p>Updates go to Chamesle 1. The code of the old ones is on GitHub, and the <a href="editions.html">old desktops</a> have a
 page.</p>
@@ -92,13 +94,13 @@ masochistic either: nobody here compiles their own browser on a Tuesday night to
 </ul>
 
 <h2>What is next</h2>
-<p>The 32-bit Chamesle, and more programs from more systems.
+<p>More of Noel written by ourselves with every release, and more programs from more systems.
 <a href="https://x22.chamesle.org/">X22</a>, our X server, is a project of its own.</p>
 
 <h2>Help out</h2>
 <ul>
 <li>Say hello and ask things on the <a href="board.html">board</a> or in the <a href="chat.html">chat</a>.</li>
-<li>Start the stick on whatever you have and tell us about it. It does not touch your disk.</li>
+<li>Start the stick on whatever you have, once it is out, and tell us about it. It does not touch your disk until you say so.</li>
 <li>Chip in on <a href="https://ko-fi.com/L6N725GI1V">Ko-fi</a>. It pays for hosting and test machines.</li>
 </ul>
 <p>cheers <a href="https://github.com/tortr-rs">@tortr-rs</a></p>
@@ -108,10 +110,10 @@ masochistic either: nobody here compiles their own browser on a Tuesday night to
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

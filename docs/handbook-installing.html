@@ -36,12 +36,12 @@
 
 <main>
 <h2>3. Installing</h2>
-<p><code>chamesle-install</code> asks a few questions and does this whole chapter. The rest of the chapter is the same
+<p>The installer asks a few questions and does this whole chapter: its window, or <code>chamesle-install</code> on a console. The rest of the chapter is the same
 install by hand, for when you want another layout, or to know what it did.</p>
 
 <h3 id="s3-1">3.1 chamesle-install</h3>
-<p>Run it as root on the stick. It asks for the keyboard, the disk, the file system, the time zone, your name, a user name, a password and
-the computer's name, shows all of it, and changes nothing before you agree. Then it</p>
+<p>The window runs it for you; as text, run it as root on the stick. It asks for the keyboard, the disk, the file system, the time zone,
+your name, a user name, a password, the computer's name and the desktop, shows all of it, and changes nothing before you agree. Then it</p>
 <ol>
 <li>makes four partitions: the BIOS boot code, the EFI partition, swap (as much as you have memory, 8 GB at most, 1 GB on a
 disk under 40 GB) and UFS, ZFS or ext4 on the rest</li>
@@ -51,6 +51,7 @@ disk under 40 GB) and UFS, ZFS or ext4 on the rest</li>
 <li>makes your user, in the groups <code>wheel</code> (may use doas), <code>operator</code> (may mount sticks and use the
 disks) and <code>video</code> (may use the graphics card)</li>
 <li>locks root's password: from then on <code>doas</code> is the way to be root</li>
+<li>gets Carbine and its programs from the network, if you chose them</li>
 <li>adds a "Chamesle" entry to the firmware's boot list, on UEFI</li>
 </ol>
 <p>The log is <code>/var/log/chamesle-install.log</code>, and a copy is kept on the new system.</p>
@@ -169,10 +170,10 @@ off Windows' fast startup and BitLocker first. Then, on the stick:</p>
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

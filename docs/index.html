@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chamesle, an operating system</title>
-<meta name="description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It starts as a text login and you build up from there.">
+<meta name="description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It comes with Carbine, a desktop of its own, or as a plain console.">
 <link rel="canonical" href="https://chamesle.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Chamesle, an operating system">
-<meta property="og:description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It starts as a text login and you build up from there.">
+<meta property="og:description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It comes with Carbine, a desktop of its own, or as a plain console.">
 <meta property="og:url" content="https://chamesle.org/">
 <link rel="stylesheet" href="style.css?105">
 <link rel="icon" href="img/c.svg?3">
@@ -43,23 +43,23 @@
 <p class="slogan">Chamesle: runs anything.</p>
 <p class="slogan2">Of course it runs on Chamesle!</p>
 
+<figure class="shot"><a href="img/carbine.png"><img src="img/carbine.jpg" width="720" height="405" alt="Carbine, the desktop of Chamesle, with Firefox, Files and Barrel"></a>
+<figcaption>Carbine: the future we were promised.</figcaption></figure>
+
 <div class="release">
-<p><b>Chamesle 1</b>, 2026-12-25</p>
-<p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">chamesle-1-amd64.img.xz</a> (about 280 MB), for 64-bit PCs. <a href="download.html">How to write it to a stick</a></p>
+<p><b>Chamesle 1 “New Year”</b></p>
+<p>For 64-bit PCs. The stick comes out at New Year. <a href="download.html">What you need for it</a>, or <a href="source.html">the code, today</a></p>
 </div>
 
 <h2 id="what">What is Chamesle</h2>
 
 <p>Chamesle is a free, complete operating system for PCs. The kernel is <a href="noel.html">Noel</a>, which started
 from FreeBSD's. The C library, the system utils (rifle) and the system management (mag) are Chamesle's own, each
-one C file. It boots to a text login and nothing else is running, and you build up from there: a server, a window
-manager, a whole desktop, or none of it.</p>
+one C file. The desktop is <a href="desktop.html">Carbine</a>, and it is Chamesle's own too. You choose when you install:
+Carbine with everyday programs, Carbine alone, or just a console to build up from, with any window manager you like.</p>
 
-<figure class="shot"><a href="img/console-1.png"><img src="img/console-1.png" width="720" height="405" alt="Chamesle 1 after logging in, with svc status"></a>
-<figcaption>Chamesle 1 after the first login. This is all of it.</figcaption></figure>
-
-<figure class="shot"><a href="img/install-1.png"><img src="img/install-1.png" width="720" height="405" alt="chamesle-install asking for the last time"></a>
-<figcaption>chamesle-install, just before it writes anything.</figcaption></figure>
+<figure class="shot"><a href="img/installer.png"><img src="img/installer.png" width="720" height="540" alt="The installer asking what you want on the computer: Carbine with apps, Carbine only, or no desktop"></a>
+<figcaption>The installer. A few questions, and Chamesle is on the computer.</figcaption></figure>
 
 <h2 id="parts">Components</h2>
 
@@ -71,24 +71,22 @@ manager, a whole desktop, or none of it.</p>
 <tr><td><a href="handbook-mag.html">mag</a></td><td>the system management: services, the init, and packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
 <tr><td><a href="handbook-base.html">winchester</a></td><td>the init in mag. It runs dinit, OpenRC, runit and systemd services</td></tr>
 <tr><td><a href="handbook-install.html#loader">mag-boot</a></td><td>the boot loader in mag, for UEFI and BIOS. It reads UFS, ZFS and ext4</td></tr>
+<tr><td><a href="desktop.html">Carbine</a></td><td>the desktop: windows, menu bar, dock, Files, Barrel the terminal, Settings, and Magazine to get more programs</td></tr>
 <tr><td>oksh</td><td>the login shell, OpenBSD's Korn shell</td></tr>
 <tr><td>hardware tools</td><td>FreeBSD's: gpart, newfs and the like</td></tr>
 </table>
 
 <h2 id="install">Install</h2>
 
-<p>Write the image to a stick, start the computer from it, and run</p>
-
-<pre>chamesle-install</pre>
-
-<p>It asks for the keyboard, the disk, the file system (UFS, ZFS or ext4), the time zone, your name, a password and a name
-for the computer, and takes the whole disk. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
+<p>Write the image to a stick and start the computer from it. The installer opens by itself. It asks for your keyboard, the
+Wi-Fi, the disk, your name and a password, and what you want on it, and takes the whole disk. On a text console
+<code>chamesle-install</code> asks the same. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
 
 <h2 id="news">News</h2>
 
 <dl class="news">
-<dt>2026-12-25</dt>
-<dd><a href="new.html#1">Chamesle 1</a>: a system of its own, on the Noel kernel, with programs from eight others.</dd>
+<dt>2026-12-27</dt>
+<dd><a href="new.html#1">Chamesle 1 “New Year”</a>: a system of its own, with its own kernel and its own desktop.</dd>
 <dt>2026-12-20</dt>
 <dd><a href="new.html#r36">r36</a>: the last Linux Chamesle, with winchester in mag 0.9.</dd>
 <dt>2026-12-19</dt>
@@ -110,8 +108,9 @@ management, the boot loader and the installer are Chamesle's own.</dd>
 <dt>Can I keep Windows, or my other system, on the same disk?</dt>
 <dd>Yes, by hand: <a href="handbook-installing.html#s3-9">3.9 in the handbook</a>. <code>chamesle-install</code> takes a whole
 disk.</dd>
-<dt>Is there a 32-bit one?</dt>
-<dd>It is coming. Noel already has a 32-bit kernel.</dd>
+<dt>Do I have to use Carbine?</dt>
+<dd>No. Choose the console when you install, and put on it what you want: <a href="desktop.html#other">other desktops and
+window managers</a> are a <code>mag install</code> away.</dd>
 <dt>Where is the code?</dt>
 <dd>On <a href="source.html">git.chamesle.org and GitHub</a>.</dd>
 <dt>What license?</dt>
@@ -127,13 +126,13 @@ disk.</dd>
 <div class="side">
 <div class="sbox">
 <h3>Latest</h3>
-<div><span class="ver">Chamesle 1</span><br>2026-12-25<br>x86_64, UEFI and BIOS</div>
+<div><span class="ver">Chamesle 1</span><br>“New Year”<br>x86_64, UEFI and BIOS</div>
 </div>
 <div class="sbox">
 <h3>Download</h3>
 <ul>
-<li><a href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">chamesle-1-amd64.img.xz</a></li>
-<li><a href="download.html">Writing it to a stick</a></li>
+<li><a href="download.html">The stick</a>, at New Year</li>
+<li><a href="source.html">The code</a>, today</li>
 </ul>
 </div>
 <div class="sbox">
@@ -141,7 +140,7 @@ disk.</dd>
 <ul>
 <li><a href="handbook.html">Handbook</a></li>
 <li><a href="install.html">Installing, in short</a></li>
-<li><a href="desktop.html">A desktop</a></li>
+<li><a href="desktop.html">Carbine, the desktop</a></li>
 <li><a href="handbook-mag.html">mag</a></li>
 <li><a href="handbook-rifle.html">rifle</a></li>
 <li><a href="noel.html">Noel</a></li>
@@ -171,10 +170,10 @@ Yao Ming, pride of China, was disappointed with the current state of UNIX and Li
 <div id="foot">
 The code is free to use, change and share under its license. The Chamesle name, the layered C logo and Taupi stand for the Chamesle Project: please <a href="name.html">give your own version its own name and logo</a>.<br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

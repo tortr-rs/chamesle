@@ -41,30 +41,28 @@
 <h2>1. Start from the stick</h2>
 <p>Put the stick in, turn the computer on, and open its boot menu, usually F12, F11, F10 or Esc. Choose the stick. If
 it is not listed or refuses to start, turn Secure Boot off in the firmware's settings.</p>
-<p>After the Chamesle menu you get a root prompt that says what to type. Nothing on your disk has been touched.</p>
+<p>The installer opens. Nothing on your disk has been touched.</p>
+<figure class="shot"><img src="img/installer.png" width="720" height="540" alt="The installer, at the question what you want on the computer"></figure>
 
-<h2>2. Join the network</h2>
-<p>A cable works by itself. For Wi-Fi:</p>
-<pre>chamesle-wifi</pre>
-<p>Choose your network and type its password. The installed system will know it too. You can also install without a
-network.</p>
-
-<h2>3. Install</h2>
-<pre>chamesle-install</pre>
-<p>It asks for:</p>
+<h2>2. Answer it</h2>
 <ol>
-<li>your keyboard</li>
+<li>your keyboard, with a place to try it</li>
+<li>the Wi-Fi. A cable works by itself. The installed system will know the network too. Without one there is only the
+console to install</li>
 <li>the disk. <b>Everything on it is erased</b>, other systems too, so save what you want to keep first</li>
-<li>the file system: UFS, ZFS or ext4. UFS is a good choice for any machine
-(<a href="handbook-install.html#filesystems">what they are good at</a>)</li>
-<li>your time zone</li>
-<li>your name, a user name and a password</li>
-<li>a name for the computer</li>
+<li>your name, a user name, a password, a name for the computer and your time zone</li>
+<li>what you want on it: Carbine with everyday programs, Carbine alone, or just the console</li>
 </ol>
-<p>Then it shows all of it again, and only starts when you say so. Take the stick out when it restarts.</p>
+<p>Then it shows all of it again. More Options has the file system: UFS, ZFS or ext4
+(<a href="handbook-install.html#filesystems">what they are good at</a>). It only starts when you press the button with the
+disk's name on it. Take the stick out when it restarts.</p>
 
-<h2>4. After that</h2>
-<p>Log in with your user name. <code>doas</code> runs a command as root and
+<h2>As text</h2>
+<p>The stick's menu has "Install in text mode". It is the same installer with the same questions, and
+<code>chamesle-wifi</code> and <code>chamesle-install</code> start its two halves from a console.</p>
+
+<h2>3. After that</h2>
+<p>Log in. In a terminal, <code>doas</code> runs a command as root and
 asks for yours.</p>
 <pre>doas mag update
 mag search editor
@@ -72,12 +70,12 @@ doas mag install vim</pre>
 <p>The first <code>mag update</code> takes some minutes: it gets the lists of every repository in
 <code>/etc/mag/repos</code> and <code>/compat</code>. Put a <code>#</code> before the ones you do not want
 (<a href="handbook-mag.html#s4-4">4.4</a>).</p>
-<p>For something graphical, see <a href="desktop.html">A desktop</a>.</p>
+<p><a href="desktop.html">The desktop</a> has a page of its own.</p>
 
 <h2>If something goes wrong</h2>
 <dl>
 <dt>Getting online</dt>
-<dd><code>chamesle-wifi</code> for Wi-Fi; a cable and a phone with USB tethering turned on, by themselves.</dd>
+<dd>The Internet page of the installer, or <code>chamesle-wifi</code>, for Wi-Fi; a cable and a phone with USB tethering turned on, by themselves.</dd>
 <dt>The install failed</dt>
 <dd>It shows its log, <code>/var/log/chamesle-install.log</code>. Put it on the <a href="board.html">board</a>
 with your computer's model, and we will help.</dd>
@@ -90,10 +88,10 @@ with your computer's model, and we will help.</dd>
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>

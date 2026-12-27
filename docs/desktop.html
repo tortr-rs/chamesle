@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A desktop - Chamesle</title>
-<meta name="description" content="How to put a desktop or a window manager on Chamesle.">
+<title>Carbine, the desktop - Chamesle</title>
+<meta name="description" content="Carbine, the desktop of Chamesle, and how to put any other one on it.">
 <link rel="canonical" href="https://chamesle.org/desktop.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
-<meta property="og:title" content="A desktop - Chamesle">
-<meta property="og:description" content="How to put a desktop or a window manager on Chamesle.">
+<meta property="og:title" content="Carbine, the desktop - Chamesle">
+<meta property="og:description" content="Carbine, the desktop of Chamesle, and how to put any other one on it.">
 <meta property="og:url" content="https://chamesle.org/desktop.html">
 <link rel="stylesheet" href="style.css?104">
 <link rel="icon" href="img/c.svg?3">
@@ -35,9 +35,42 @@
 </div>
 
 <main>
-<h2>A desktop</h2>
-<p><i>Chamesle does not choose one for you. This is the short way to Xfce with a login screen, and to a plain window
-manager. <a href="handbook-desktop.html">Chapter 10</a> explains the parts.</i></p>
+<h2>Carbine</h2>
+<p><i>The desktop of Chamesle, and part of it: windows, menu bar, dock and programs are made for each other.</i></p>
+<figure class="shot"><a href="img/carbine.png"><img src="img/carbine.jpg" width="720" height="405" alt="Carbine with Firefox, Files and Barrel"></a>
+<figcaption>The future we were promised.</figcaption></figure>
+<table class="grid">
+<tr><th>part</th><th>what it is</th></tr>
+<tr><td>Files</td><td>your files, sticks and disks; space looks into one without opening it</td></tr>
+<tr><td>Barrel</td><td>the terminal, with tabs</td></tr>
+<tr><td>Magazine</td><td>more programs: search, install, remove, update</td></tr>
+<tr><td>Settings</td><td>screens, sound, Wi-Fi, Bluetooth, printers, keyboard, wallpaper and the rest</td></tr>
+<tr><td>the launcher</td><td>Cmd+space, and type: programs, files, sums</td></tr>
+</table>
+<p>With it come Firefox, Thunderbird, LibreOffice, Evince, Audacious, mpv, FeatherPad and Emacs, if you chose the programs in the
+installer.</p>
+
+<h2>Its keys</h2>
+<p>Cmd is the key with the Windows logo on it.</p>
+<table class="grid">
+<tr><th>key</th><th>what it does</th></tr>
+<tr><td>Cmd+space</td><td>the launcher</td></tr>
+<tr><td>Cmd+Tab</td><td>the next program</td></tr>
+<tr><td>Cmd+W, Cmd+Q</td><td>close the window, quit the program</td></tr>
+<tr><td>Cmd+M</td><td>into the dock with it</td></tr>
+<tr><td>F3</td><td>all windows side by side</td></tr>
+<tr><td>Cmd+Shift+3, Cmd+Shift+4</td><td>a picture of the screen, or of a part of it</td></tr>
+<tr><td>Ctrl+Cmd+Q</td><td>lock the screen</td></tr>
+</table>
+
+<h2>Adding it later</h2>
+<p>To a Chamesle that has only the console, with its programs or without:</p>
+<pre>doas chamesle-desktop full
+doas chamesle-desktop carbine</pre>
+
+<h2 id="other">Something else instead</h2>
+<p>Carbine is not in the way of anything. Install just the console, and this is the short way to Xfce with a login screen, and to
+a plain window manager. <a href="handbook-desktop.html">Chapter 10</a> explains the parts.</p>
 
 <h2>1. The graphics driver</h2>
 <pre>doas mag install gpu-firmware-kmod
@@ -79,10 +112,10 @@ boot</pre>
 <div id="foot">
 <a href="name.html">Name and logo</a><br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
-Chamesle installs with <code>chamesle-install</code>, or by hand from the <a href="handbook.html">handbook</a>.<br>
+Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1, 2026-12-25
+Chamesle 1 “New Year”
 </div>
 
 </div>
