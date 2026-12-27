@@ -97,8 +97,8 @@ mount -t ext2fs -o noatime /dev/nda0p4 /mnt</pre>
 
 <h3 id="s3-4">3.4 The system</h3>
 <p>The stick runs the same system it installs, so installing is a copy without what is only the stick's:</p>
-<pre>tar -C / --one-file-system -cf - --exclude ./mnt --exclude ./tmp --exclude ./var/tmp \
-    --exclude ./var/run --exclude ./var/cache/mag/pkg --exclude ./boot/efi . | tar -C /mnt -xpf -
+<pre>bsdtar -C / --one-file-system -cf - --exclude ./mnt --exclude ./tmp --exclude ./var/tmp \
+    --exclude ./var/run --exclude ./var/cache/mag/pkg --exclude ./boot/efi . | bsdtar -C /mnt -xpf -
 cd /mnt
 mkdir -p mnt var/run boot/efi home dev proc sys run
 mkdir -p -m 1777 tmp var/tmp</pre>
