@@ -42,3 +42,8 @@ Chamesle is built today.
 ## Helping out
 
 Try it, break it, [open an issue](https://github.com/tortr-rs/system/issues).
+
+## Name and logo
+
+The code is free to use, change and share under its license. The Chamesle name, the layered C logo and Taupi stand
+for the Chamesle Project: please give your own version its own name and logo.
