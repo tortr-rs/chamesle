@@ -45,8 +45,8 @@ and a few things no other kernel has.</p>
 <table class="grid">
 <tr><th>system</th><th>how</th></tr>
 <tr><td>FreeBSD</td><td>natively, with its packages</td></tr>
-<tr><td>Linux</td><td>FreeBSD's Linux layer, with Noel's additions; their libraries come from Arch, Alpine or Gentoo, in <code>/compat</code></td></tr>
-<tr><td>OpenBSD, NetBSD, DragonFly</td><td><code>bsdpers</code>, Noel's own: their system calls, structures, signals and threads. A program is
+<tr><td>Linux</td><td>natively: Noel answers Linux's system calls itself. Their libraries come from Arch, Alpine or Gentoo, in <code>/compat</code></td></tr>
+<tr><td>OpenBSD, NetBSD, DragonFly</td><td>natively, with Noel's own <code>bsdpers</code>: their system calls, structures, signals and threads. A program is
 known by the note in its ELF file. Their libraries come from their own packages, in <code>/compat</code>.</td></tr>
 <tr><td>Windows</td><td>an <code>.exe</code> starts like any other program, 32-bit or 64-bit, with a Wine that comes with the kernel. Direct3D 9
 to 11 goes through DXVK to Vulkan</td></tr>

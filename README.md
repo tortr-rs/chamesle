@@ -11,7 +11,7 @@ boot loader, installer and desktop. Programs of FreeBSD, Linux, OpenBSD, NetBSD,
 
 *Carbine: the future we were promised.*
 
-**Chamesle 1 “New Year”** comes out at New Year, on [chamesle.org](https://chamesle.org). The code is here today.
+**Chamesle 1 “New Year”** is out: [download it](https://chamesle.org/download.html), write it to a USB stick, and start the computer from it.
 
 ## The parts
 
