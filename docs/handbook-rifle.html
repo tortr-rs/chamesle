@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rifle - Chamesle</title>
-<meta name="description" content="rifle, the system utils: the shell, more than 150 everyday commands, make, doas and net in one C file.">
+<meta name="description" content="rifle, the system utils beside GNU's: net, doas, faraday, joey, peek and more in one C file.">
 <link rel="canonical" href="https://chamesle.org/handbook-rifle.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="rifle - Chamesle">
-<meta property="og:description" content="rifle, the system utils: the shell, more than 150 everyday commands, make, doas and net in one C file.">
+<meta property="og:description" content="rifle, the system utils beside GNU's: net, doas, faraday, joey, peek and more in one C file.">
 <meta property="og:url" content="https://chamesle.org/handbook-rifle.html">
 <link rel="stylesheet" href="style.css?104">
 <link rel="icon" href="img/c.svg?3">
@@ -37,44 +37,33 @@
 <main>
 <h2>5. rifle</h2>
 <h3 id="s5-1">5.1 What it is</h3>
-<p>rifle is Chamesle's system utils in one C file: the shell, the everyday commands, make, doas and net, <code>rifle.c</code>, on <code>c.h</code>. There is no GNU
-code in it, and the program needs no library to run. <code>cat</code>, <code>ls</code>, <code>sh</code> and the others are
-links to it, and it acts by the name it was called with. You type <code>cat</code>, not <code>rifle cat</code>.</p>
-<p>It sorts and compares by bytes, always; there are no locales. Options follow POSIX and GNU, so what you know from Linux
-works: <code>ls --color</code>, <code>sed -i</code>, <code>grep -r</code>, <code>sort -h</code>.</p>
+<p>rifle is Chamesle's system utils in one C file, <code>rifle.c</code>, on <code>c.h</code>: what a system needs beside
+<a href="handbook-userland.html#gnu">GNU's commands</a>. It needs no library to run. <code>net</code>, <code>joey</code>,
+<code>peek</code> and the others are links to it, and it acts by the name it was called with.</p>
 
 <h3 id="s5-2">5.2 What is in it</h3>
 <table class="grid">
 <tr><th>group</th><th>commands</th></tr>
-<tr><td>files and directories</td><td>cp mv rm ln link unlink mkdir rmdir mkfifo mknod mktemp touch install truncate dd sync shred mountpoint flock</td></tr>
-<tr><td>permissions and owners</td><td>chmod chown chgrp chcon runcon</td></tr>
-<tr><td>looking at files</td><td>ls dir vdir tree stat du df cat tac head tail od hd hexdump xxd strings nl wc cksum sum cmp diff</td></tr>
-<tr><td>text</td><td>cut paste join comm sort uniq tr fold fmt pr expand unexpand split csplit shuf tsort tee rev numfmt ptx dos2unix unix2dos</td></tr>
-<tr><td>searching</td><td>grep egrep fgrep sed find xargs which</td></tr>
-<tr><td>checksums and encodings</td><td>md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum base32 base64 basenc uuencode uudecode uuidgen</td></tr>
-<tr><td>names and paths</td><td>basename dirname pwd readlink realpath pathchk</td></tr>
-<tr><td>scripts</td><td>sh echo printf printenv env test [ expr seq true false yes sleep usleep nice nohup timeout chroot setsid stdbuf watch</td></tr>
-<tr><td>processes</td><td>kill killall pkill pgrep pidof pmap pwdx</td></tr>
-<tr><td>system and users</td><td>arch uname hostname hostid id groups whoami logname users who pinky mesg uptime free date cal nproc nologin eject</td></tr>
-<tr><td>the terminal</td><td>tty stty clear reset chvt deallocvt cttyhack dircolors</td></tr>
-<tr><td>editing and paging</td><td>joey peek</td></tr>
-<tr><td>building</td><td>make gmake</td></tr>
+<tr><td>the network</td><td>net wifictl faraday</td></tr>
 <tr><td>root</td><td>doas</td></tr>
-<tr><td>Noel's own</td><td>net faraday</td></tr>
-<tr><td>numbers</td><td>factor (up to 64 bits)</td></tr>
+<tr><td>editing and paging</td><td>joey peek ed</td></tr>
+<tr><td>looking at files</td><td>tree hexdump hd xxd strings rev which why</td></tr>
+<tr><td>text and encodings</td><td>dos2unix unix2dos uuencode uudecode uuidgen</td></tr>
+<tr><td>processes</td><td>killall pgrep pkill pidof pmap pwdx setsid flock usleep watch</td></tr>
+<tr><td>the system</td><td>free hostname arch cal mountpoint nologin eject mesg</td></tr>
+<tr><td>the terminal</td><td>clear reset chvt deallocvt cttyhack</td></tr>
 </table>
 <pre>rifle --list                 every name it knows
-ls -l /usr/bin/ls            a link to rifle</pre>
-<p><code>ps</code>, <code>top</code>, <code>awk</code>, <code>tar</code>, <code>less</code> and <code>vi</code> are
-FreeBSD's, so their options are the BSD ones: <code>ps aux</code>, not <code>ps -ef</code>.</p>
+ls -l /usr/bin/net           a link to rifle</pre>
+<p>It also knows the everyday commands, <code>cat</code> and <code>ls</code> and <code>sort</code>, by <code>rifle NAME</code>. On
+Chamesle those names are GNU's; rifle's are there for a rescue, when <code>/usr/local</code> is not.</p>
 
-<h3 id="s5-3">5.3 sh, the shell</h3>
-<p><code>/bin/sh</code> is rifle: a POSIX shell, and what every script that starts with <code>#!/bin/sh</code> runs on. It has the
-whole POSIX language, and <code>local</code>, <code>-o pipefail</code> and <code>;&amp;</code> on top. For arrays and
-<code>[[ ]]</code> there is <code>oksh</code>, which you log in to, and <code>mag install bash</code>.</p>
-<pre>sh -n script                 check a script without running it
-sh -x script                 show each command as it runs
-sh -i                        use it by hand: history, Tab, jobs</pre>
+<h3 id="s5-3">5.3 Its shell and its make</h3>
+<p><code>rifle sh</code> is a small POSIX shell and <code>rifle make</code> speaks GNU make's language. <code>/bin/sh</code> is GNU
+Bash, and <code>make</code> is GNU make. For a Makefile written for BSD make, <code>mag install bmake</code>; for a compiler,
+<code>mag install gcc</code> or <code>mag install llvm19</code>.</p>
+<pre>rifle sh -n script           check a script without running it
+rifle ls -l /usr/local       look around when nothing else starts</pre>
 
 <h3 id="s5-4">5.4 joey, the editor</h3>
 <pre>joey FILE</pre>
@@ -100,10 +89,9 @@ sh -i                        use it by hand: history, Tab, jobs</pre>
 <p>It takes colour codes out of what is piped into it. To make it the pager of git and man, put
 <code>export PAGER=peek</code> in <code>~/.profile</code>.</p>
 
-<h3 id="s5-6">5.6 make</h3>
-<p><code>make</code> speaks GNU make's language, with <code>-j</code>, its functions, pattern rules and messages, so
-Makefiles from Linux projects work, and <code>gmake</code> is the same program. For a
-Makefile written for BSD make, <code>mag install bmake</code>. For a compiler, <code>mag install llvm19</code>.</p>
+<h3 id="s5-6">5.6 doas</h3>
+<pre>doas mag upgrade             one command as root; it asks for your password</pre>
+<p><code>/etc/doas.conf</code> says who may: the group <code>wheel</code>.</p>
 
 <h3 id="s5-7">5.7 faraday</h3>
 <pre>doas faraday on              every network interface off, no new USB devices
@@ -125,7 +113,7 @@ doas net route 192.168.1.1       the way out</pre>
 <pre>git clone https://github.com/tortr-rs/rifle
 cd rifle
 ./build.sh                   needs clang and lld; the links are in bin/
-tests/run.sh sort            compares with GNU's sort, where GNU's tools are installed</pre>
+tests/run.sh sort            compares with GNU's sort, so GNU's tools have to be there; on Chamesle they are</pre>
 </main>
 
 <hr>
@@ -135,7 +123,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

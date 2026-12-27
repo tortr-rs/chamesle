@@ -43,7 +43,7 @@
 <a href="#nosound">No sound</a> | <a href="#help">Asking for help</a></p>
 
 <h2 id="look">How to look</h2>
-<p>Almost every failure on Unix says why, somewhere. In order:</p>
+<p>Almost every failure says why, somewhere. In order:</p>
 <ol>
 <li>Read the message itself, all of it. "No such file or directory", "Permission denied" and "not found" each mean one
 precise thing.</li>
@@ -60,7 +60,7 @@ dmesg | tail -30             plug the device in, then look
 dmesg | grep -iE 'error|fail|firmware'</pre>
 <table class="grid">
 <tr><th>in dmesg</th><th>it means</th></tr>
-<tr><td><code>could not load firmware image</code></td><td>the driver is there, its firmware is not (<a href="handbook-kernel.html#s7-3">7.3</a>)</td></tr>
+<tr><td><code>could not load firmware image</code></td><td>the driver is there, its firmware is not; <code>doas fwget</code> gets it (<a href="handbook-kernel.html#s7-3">7.3</a>)</td></tr>
 <tr><td><code>CAM status: ... Error</code>, <code>READ ... error</code></td><td>the disk, the cable or the stick is failing. Back up now</td></tr>
 <tr><td><code>was killed: failed to reclaim memory</code></td><td>memory ran out, and the kernel ended the biggest program</td></tr>
 <tr><td><code>pid N (NAME) ... exited on signal 11</code></td><td>the program crashed</td></tr>
@@ -108,7 +108,7 @@ online in the meantime.</p>
 <tr><td>doas says no</td><td>not in <code>wheel</code></td><td>someone who is: <code>doas pw groupmod wheel -m alice</code></td></tr>
 </table>
 <p>A program "not found" although the file is there is a Linux program whose libraries are missing: install it from its
-system, <code>mag install arch:NAME</code>.</p>
+system, <code>mag install parabola:NAME</code>.</p>
 
 <h2 id="mag">mag</h2>
 <p><a href="handbook-maintaining.html#s9-6">9.6</a> has its messages. If it was interrupted, run the same command
@@ -119,7 +119,7 @@ again, with <code>-f</code> if it says files are in the way. If the first update
 <p>Start it from a terminal to see what it says. To see the libraries it loads and the functions it looks for:</p>
 <pre>LD_CHAMESLE_DEBUG=1 program 2&gt;&amp;1 | tail</pre>
 <p>Put the last lines on the <a href="board.html">board</a>. The same program from another system, such as
-<code>arch:</code>, is a quick way on.</p>
+<code>parabola:</code>, is a quick way on.</p>
 
 <h2 id="graphics">No graphics</h2>
 <p><a href="handbook-desktop.html#s10-12">10.12</a> has the usual ones. In general: <code>svc status gpu</code>, then
@@ -147,7 +147,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

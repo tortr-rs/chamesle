@@ -51,7 +51,7 @@ graphics driver takes it over, sets the panel's own mode, and gives programs the
 </table>
 
 <h3 id="s10-2">10.2 The driver</h3>
-<pre>doas mag install gpu-firmware-kmod
+<pre>doas fwget                   the firmware your graphics want; it is closed
 doas svc enable gpu
 doas svc start gpu
 ls /dev/dri                  card0 and renderD128 when it worked</pre>
@@ -60,7 +60,7 @@ ls /dev/dri                  card0 and renderD128 when it worked</pre>
 <tr><td>Intel</td><td><code>i915kms</code></td></tr>
 <tr><td>AMD, from about 2012 on</td><td><code>amdgpu</code></td></tr>
 <tr><td>older AMD and ATI</td><td><code>radeonkms</code></td></tr>
-<tr><td>NVIDIA</td><td><code>nvidia-driver</code> and <code>nvidia-drm-612-kmod</code>, NVIDIA's own; the desktop's install brings them</td></tr>
+<tr><td>NVIDIA</td><td><code>nvidia-driver</code> and <code>nvidia-drm-612-kmod</code>, NVIDIA's own and closed; the installer asks before it brings them</td></tr>
 <tr><td>virtual machines, and anything else</td><td><code>scfb</code>, the firmware's own screen mode</td></tr>
 </table>
 <p>The service looks at the hardware and picks. On a laptop with Intel and NVIDIA, Intel drives the screen.</p>
@@ -184,7 +184,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

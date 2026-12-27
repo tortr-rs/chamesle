@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The userland - Chamesle</title>
-<meta name="description" content="How Unix works: files, processes, pipes, permissions and the shell; Chamesle's C library; other Unixes.">
+<meta name="description" content="How a GNU system works: files, processes, pipes, permissions and the shell; Chamesle's C library; other systems.">
 <link rel="canonical" href="https://chamesle.org/handbook-userland.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="The userland - Chamesle">
-<meta property="og:description" content="How Unix works: files, processes, pipes, permissions and the shell; Chamesle's C library; other Unixes.">
+<meta property="og:description" content="How a GNU system works: files, processes, pipes, permissions and the shell; Chamesle's C library; other systems.">
 <meta property="og:url" content="https://chamesle.org/handbook-userland.html">
 <link rel="stylesheet" href="style.css?104">
 <link rel="icon" href="img/c.svg?3">
@@ -36,13 +36,13 @@
 
 <main>
 <h2>The userland</h2>
-<p><i>The shell, files, pipes and the commands you type every day: first how Unix works, then what Chamesle does its own
+<p><i>The shell, files, pipes and the commands you type every day: first how a GNU system works, then what Chamesle does its own
 way.</i></p>
-<p>Contents: <a href="#unix">How Unix works</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
+<p>Contents: <a href="#unix">How it works</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
 <a href="#files">Files and permissions</a> | <a href="#processes">Processes</a> | <a href="#scripts">A first script</a> |
-<a href="#libc">The C library</a> | <a href="#others">Other Unixes</a></p>
+<a href="#libc">The C library</a> | <a href="#others">Other systems</a></p>
 
-<h2 id="unix">How Unix works</h2>
+<h2 id="unix">How it works</h2>
 <p>Three ideas carry the whole system:</p>
 <ol>
 <li><b>Everything is a file.</b> Documents, directories, disks (<code>/dev/nda0</code>) and the terminal
@@ -56,12 +56,19 @@ Process 1 is init, the ancestor of all.</li>
 </ol>
 <p>The kernel does the hardware, memory, files and processes. Everything else, the shell, <code>ls</code>, mag and the
 desktop, is userland: ordinary programs that ask the kernel for things through system calls. That is why Chamesle could
-put its own userland on a kernel that started as FreeBSD's.</p>
+put GNU and its own tools on a kernel that started as FreeBSD's.</p>
+
+<h2 id="gnu">GNU's commands</h2>
+<p><code>ls</code>, <code>cp</code>, <code>grep</code>, <code>sed</code>, <code>awk</code>, <code>find</code>, <code>tar</code>,
+<code>make</code> and the rest of the everyday commands are GNU's, with the options you know from GNU/Linux, and <code>--help</code>
+on each. They are packages like any other, so <code>mag upgrade</code> keeps them new. What GNU does not have is
+<a href="handbook-rifle.html">rifle's</a>; <code>ps</code>, <code>top</code>, <code>mount</code> and the hardware tools are
+FreeBSD's.</p>
 
 <h2 id="shell">The shell</h2>
 <p>You log in to <code>oksh</code>, OpenBSD's Korn shell: POSIX sh with arrays, <code>[[ ]]</code>, history and command
-line editing. Scripts that start with <code>#!/bin/sh</code> run on <a href="handbook-rifle.html#s5-3">rifle's sh</a>, so
-keep those to POSIX.</p>
+line editing. Scripts that start with <code>#!/bin/sh</code> run on GNU Bash, and you can log in to it too:
+<code>doas pw usermod alice -s /usr/local/bin/bash</code>.</p>
 <pre>set -o vi                    vi keys on the command line; emacs is the default
 fc -l                        what you typed
 cd -                         back to the directory before
@@ -140,7 +147,7 @@ echo "made backup-$d.tar.gz"</pre>
 <p>A C library is what programs call to open files, print and allocate memory; it turns that into system calls.
 Chamesle's is <code>c.h</code>, and it comes in two forms:</p>
 <ul>
-<li>a header that a program carries inside. mag, rifle and the shell are built that way: one file, and no library is needed to
+<li>a header that a program carries inside. mag and rifle are built that way: one file, and no library is needed to
 run them</li>
 <li><code>/lib/libc-chamesle.so</code>, for everything else. It is the C library, the threads library, the maths library
 and the dynamic linker in one file, and answers to the names of FreeBSD's, so FreeBSD's packages run on it</li>
@@ -148,10 +155,10 @@ and the dynamic linker in one file, and answers to the names of FreeBSD's, so Fr
 <pre>LD_TRACE_LOADED_OBJECTS=1 vim            the libraries a program loads, as ldd shows
 LD_CHAMESLE_DEBUG=1 program              the same, in more detail</pre>
 
-<h2 id="others">The same thing on other Unixes</h2>
+<h2 id="others">The same thing on other systems</h2>
 <table class="grid">
 <tr><th>task</th><th>Chamesle</th><th>GNU/Linux</th><th>FreeBSD</th><th>OpenBSD</th></tr>
-<tr><td>system utils</td><td>rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
+<tr><td>system utils</td><td>GNU coreutils, and rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
 <tr><td>login shell</td><td>oksh</td><td>bash</td><td>sh</td><td>ksh</td></tr>
 <tr><td>sed in place</td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i ''</code></td><td><code>sed -i</code></td></tr>
 <tr><td>become root</td><td>doas</td><td>sudo</td><td>su</td><td>doas</td></tr>
@@ -169,7 +176,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

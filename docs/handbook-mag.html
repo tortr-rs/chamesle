@@ -94,7 +94,7 @@ What a package wants to tell you is printed with <code>::</code> in front.</p>
 <tr><th>write</th><th>from</th><th>in</th></tr>
 <tr><td>nothing: <code>mag upgrade</code></td><td>Chamesle's own, <code>chamesle.org/repo</code>: the system itself</td><td><code>/</code></td></tr>
 <tr><td><code>mag install NAME</code></td><td>FreeBSD: its packages and kernel modules</td><td><code>/</code></td></tr>
-<tr><td><code>arch:NAME</code></td><td>Arch Linux, and the AUR</td><td><code>/compat/arch</code></td></tr>
+<tr><td><code>parabola:NAME</code></td><td>Parabola GNU/Linux-libre, and the AUR</td><td><code>/compat/parabola</code></td></tr>
 <tr><td><code>alpine:NAME</code></td><td>Alpine Linux, and the CRUX, Void and Exherbo port trees</td><td><code>/compat/alpine</code></td></tr>
 <tr><td><code>gentoo:NAME</code></td><td>Gentoo's binary packages</td><td><code>/compat/gentoo</code></td></tr>
 <tr><td><code>openbsd:NAME</code></td><td>OpenBSD 8.0's packages</td><td><code>/compat/openbsd</code></td></tr>
@@ -107,11 +107,11 @@ do not want, or remove that directory in <code>/compat</code>.</p>
 <p>FreeBSD's repository comes in two speeds. <code>quarterly</code>, the default, changes every three months and gets
 fixes in between. For newer versions change it to <code>latest</code> in FreeBSD's line of
 <code>/etc/mag/repos</code>, then <code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
-<p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Chamesle's, Arch's and Alpine's against
+<p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Chamesle's, Parabola's and Alpine's against
 their keys.</p>
 
 <h3 id="s4-5">4.5 Programs from other systems</h3>
-<pre>doas mag install arch:htop
+<pre>doas mag install parabola:htop
 doas mag install openbsd:jq
 doas mag install gentoo:figlet
 htop</pre>
@@ -119,21 +119,21 @@ htop</pre>
 <code>/</code>, and it can start programs of any other system. Noel sees where a program came from and gives it that
 system's libraries.</p>
 <p>The name is a link in <code>/usr/local/bin</code>. If something of that name is there already it stays, and the other one
-starts by its full path, as in <code>/compat/arch/usr/bin/htop</code>. <code>mag update</code>, <code>upgrade</code>,
+starts by its full path, as in <code>/compat/parabola/usr/bin/htop</code>. <code>mag update</code>, <code>upgrade</code>,
 <code>search</code> and <code>list</code> go through all of them.</p>
 <p>The first package from one of the BSDs brings that system's own libraries and tools along: about 45 MB for NetBSD,
 260 MB for DragonFly and 560 MB for OpenBSD. They are fetched once.</p>
-<p>The rule of thumb: FreeBSD's package first. Arch's when there is none, or when it is a closed program made for glibc.
+<p>The rule of thumb: FreeBSD's package first. Parabola's when there is none, or when it needs glibc.
 The others when they have what you want, or because you can.</p>
 <p>For a daemon from OpenBSD, NetBSD, Gentoo or DragonFly that wants a user of its own, make it first
 (<a href="handbook-base.html#s6-6">6.6</a>), and give it a service file (<a href="handbook-base.html#s6-3">6.3</a>).</p>
 
 <h3 id="s4-6">4.6 The AUR</h3>
-<p><code>aur https://aur.archlinux.org</code> in the Arch family's repos is the AUR. A package from it is built on your
-machine, by <code>makepkg</code> as nobody, with what it needs to build from Arch's own repositories:</p>
-<pre>doas mag install arch:NAME</pre>
-<p>Anyone can put a recipe in the AUR. Read it first; mag keeps it in
-<code>/compat/arch/var/cache/mag/aur/NAME/</code>.</p>
+<p><code>aur https://aur.archlinux.org</code> in Parabola's repos is the AUR. A package from it is built on your
+machine, by <code>makepkg</code> as nobody, with what it needs to build from Parabola's own repositories:</p>
+<pre>doas mag install parabola:NAME</pre>
+<p>Anyone can put a recipe in the AUR, and some are for closed programs. Read it first; mag keeps it in
+<code>/compat/parabola/var/cache/mag/aur/NAME/</code>.</p>
 
 <h3 id="s4-7">4.7 .deb and .rpm files</h3>
 <pre>doas mag install ./program.deb
@@ -167,7 +167,7 @@ against the recipe's sums.</p>
 <ul>
 <li>A package with the name you asked for beats one that only provides it.</li>
 <li>Without a family in front, a name means the system's own: FreeBSD's.</li>
-<li>In the Arch family the first repository in the file wins, as in pacman; in Alpine's the newest version does, as in
+<li>In Parabola's the first repository in the file wins, as in pacman; in Alpine's the newest version does, as in
 apk.</li>
 <li>Something already built beats a port tree. <code>mag build</code> takes the tree.</li>
 </ul>
@@ -194,7 +194,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

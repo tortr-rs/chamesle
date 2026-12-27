@@ -42,10 +42,11 @@
 <tr><td><code>/boot/loader.conf</code></td><td>mag-boot's settings: which kernel, the root file system, modules</td></tr>
 <tr><td><code>/boot/mag-boot.efi</code>, <code>mag-boot.mbr</code>, <code>mag-boot.bios</code></td><td>mag-boot, to put on a disk: for UEFI, and the two parts for BIOS</td></tr>
 <tr><td><code>/boot/noel/</code></td><td>the kernel, its modules and its Wine</td></tr>
-<tr><td><code>/boot/firmware/</code></td><td>firmware for Wi-Fi, processor microcode</td></tr>
+<tr><td><code>/boot/firmware/</code></td><td>closed firmware for Wi-Fi and the processor, if you said yes to it</td></tr>
 <tr><td><code>/sbin/init</code></td><td>mag, as winchester</td></tr>
 <tr><td><code>/lib/libc-chamesle.so</code></td><td>the C library; <code>libc.so.7</code>, <code>libthr.so.3</code>, <code>libm.so.5</code>, <code>libsys.so.7</code> and <code>/libexec/ld-elf.so.1</code> are links to it</td></tr>
-<tr><td><code>/usr/bin/rifle</code></td><td>the system utils; <code>/bin/sh</code> is a link to it</td></tr>
+<tr><td><code>/usr/bin/rifle</code></td><td>the system utils beside GNU's; <code>net</code>, <code>joey</code>, <code>peek</code> and the like are links to it</td></tr>
+<tr><td><code>/bin/sh</code>, <code>/usr/bin/ls</code> and the like</td><td>links to GNU Bash and GNU's commands, which are packages in <code>/usr/local</code></td></tr>
 <tr><td><code>/usr/bin/doas</code></td><td>a copy of rifle, setuid root</td></tr>
 <tr><td><code>/usr/bin/mag</code></td><td>the system management; <code>svc</code> and <code>winchester</code> are links to it</td></tr>
 <tr><td><code>/usr/bin/chamesle-install</code>, <code>chamesle-wifi</code></td><td>the installer, the Wi-Fi chooser; both are shell scripts</td></tr>
@@ -55,7 +56,7 @@
 <tr><td><code>/etc/winchester/enabled/</code></td><td>a link for each one that starts at boot</td></tr>
 <tr><td><code>/etc/net/</code></td><td>Wi-Fi networks and fixed addresses</td></tr>
 <tr><td><code>/etc/mag/</code></td><td><code>repos</code>, <code>keys/</code>, <code>arch</code></td></tr>
-<tr><td><code>/compat/NAME/</code></td><td>the other systems' packages and libraries: <code>arch</code>, <code>alpine</code>, <code>gentoo</code>, <code>openbsd</code>, <code>netbsd</code>, <code>dragonfly</code></td></tr>
+<tr><td><code>/compat/NAME/</code></td><td>the other systems' packages and libraries: <code>parabola</code>, <code>alpine</code>, <code>gentoo</code>, <code>openbsd</code>, <code>netbsd</code>, <code>dragonfly</code></td></tr>
 <tr><td><code>/usr/local/</code></td><td>the packages, with their settings in <code>/usr/local/etc</code></td></tr>
 <tr><td><code>/var/lib/mag/</code></td><td>what is installed, and its files</td></tr>
 <tr><td><code>/var/cache/mag/</code></td><td>package lists and downloads</td></tr>
@@ -114,7 +115,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

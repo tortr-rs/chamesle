@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chamesle, an operating system</title>
-<meta name="description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It comes with Carbine, a desktop of its own, or as a plain console.">
+<meta name="description" content="Chamesle GNU/Noel is an operating system for PCs, almost entirely free software: GNU's tools, its own kernel, C library, system management and desktop.">
 <link rel="canonical" href="https://chamesle.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Chamesle, an operating system">
-<meta property="og:description" content="Chamesle is a free operating system for PCs with its own kernel, C library, system utils and system management. It comes with Carbine, a desktop of its own, or as a plain console.">
+<meta property="og:description" content="Chamesle GNU/Noel is an operating system for PCs, almost entirely free software: GNU's tools, its own kernel, C library, system management and desktop.">
 <meta property="og:url" content="https://chamesle.org/">
 <link rel="stylesheet" href="style.css?105">
 <link rel="icon" href="img/c.svg?3">
@@ -35,7 +35,7 @@
 </div>
 
 <main>
-<a class="breeze" href="download.html"><img src="img/breeze.jpg" width="1920" height="800" alt="Feel the Breeze. Chamesle 1, under a clear sky at first light"></a>
+<a class="breeze" href="download.html"><img src="img/breeze.jpg?2" width="1920" height="800" alt="Feel the Libre Breeze. Chamesle GNU/Noel 1, under a clear sky at first light"></a>
 <div class="front">
 <div>
 
@@ -47,14 +47,14 @@
 <figcaption>Carbine: the future we were promised.</figcaption></figure>
 
 <div class="release">
-<p><b>Chamesle 1 “New Year”</b>, 2026-12-27</p>
+<p><b>Chamesle GNU/Noel 1 “New Year”</b>, 2026-12-27</p>
 <p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">chamesle-1-amd64.img.xz</a> (about 350 MB), for 64-bit PCs. <a href="download.html">How to write it to a stick</a></p>
 </div>
 
 <h2 id="what">What is Chamesle</h2>
 
-<p>Chamesle is a free, complete operating system for PCs. The kernel is <a href="noel.html">Noel</a>, which started
-from FreeBSD's. The C library, the system utils (rifle) and the system management (mag) are Chamesle's own, each
+<p>Chamesle GNU/Noel is a complete operating system for PCs, and almost entirely free software. The tools are GNU's: Bash,
+coreutils, grep, sed, gawk, tar and make. The kernel is <a href="noel.html">Noel</a>, which started from FreeBSD's. The C library, the system utils (rifle) and the system management (mag) are Chamesle's own, each
 one C file. The desktop is <a href="desktop.html">Carbine</a>, and it is Chamesle's own too. You choose when you install:
 Carbine with everyday programs, Carbine alone, or just a console to build up from, with any window manager you like.</p>
 
@@ -67,8 +67,9 @@ Carbine with everyday programs, Carbine alone, or just a console to build up fro
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td><a href="noel.html">Noel</a></td><td>the kernel. It runs the programs of FreeBSD, Linux, OpenBSD, NetBSD and DragonFly natively, side by side, and Windows' with Wine</td></tr>
 <tr><td><a href="handbook-userland.html#libc">c.h</a></td><td>the C library, and the dynamic linker. FreeBSD's packages run on it</td></tr>
-<tr><td><a href="handbook-rifle.html">rifle</a></td><td>the system utils: the shell, more than 150 everyday commands, make, doas and net. One C file, no GNU</td></tr>
-<tr><td><a href="handbook-mag.html">mag</a></td><td>the system management: services, the init, and packages from FreeBSD, Arch, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
+<tr><td><a href="handbook-userland.html#gnu">GNU</a></td><td>the everyday commands and the shell of the system: Bash, coreutils, findutils, diffutils, grep, sed, gawk, tar, gzip, patch and make</td></tr>
+<tr><td><a href="handbook-rifle.html">rifle</a></td><td>the system utils beside GNU's: the network, doas, faraday, the editor joey, the pager peek and more, in one C file</td></tr>
+<tr><td><a href="handbook-mag.html">mag</a></td><td>the system management: services, the init, and packages from FreeBSD, Parabola, the AUR, Alpine, Gentoo, OpenBSD, NetBSD and DragonFly, and .deb and .rpm files</td></tr>
 <tr><td><a href="handbook-base.html">winchester</a></td><td>the init in mag. It runs dinit, OpenRC, runit and systemd services</td></tr>
 <tr><td><a href="handbook-install.html#loader">mag-boot</a></td><td>the boot loader in mag, for UEFI and BIOS. It reads UFS, ZFS and ext4</td></tr>
 <tr><td><a href="desktop.html">Carbine</a></td><td>the desktop: windows, menu bar, dock, Files, Barrel the terminal, Settings, and Magazine to get more programs</td></tr>
@@ -78,7 +79,8 @@ Carbine with everyday programs, Carbine alone, or just a console to build up fro
 
 <h2 id="install">Install</h2>
 
-<p>Write the image to a stick and start the computer from it. The installer opens by itself. It asks for your keyboard, the
+<p>Write the image to a stick and start the computer from it. The installer opens by itself. If some hardware wants closed
+firmware or a closed driver, it says so and asks; nothing closed is installed without your yes. It asks for your keyboard, the
 Wi-Fi, the disk, your name and a password, and what you want on it, and takes the whole disk. On a text console
 <code>chamesle-install</code> asks the same. Or do it by hand from <a href="handbook-installing.html">chapter 3 of the handbook</a>.</p>
 
@@ -86,7 +88,7 @@ Wi-Fi, the disk, your name and a password, and what you want on it, and takes th
 
 <dl class="news">
 <dt>2026-12-27</dt>
-<dd><a href="new.html#1">Chamesle 1 “New Year”</a>: a system of its own, with its own kernel and its own desktop.</dd>
+<dd><a href="new.html#1">Chamesle GNU/Noel 1 “New Year”</a>: a system of its own, with GNU's tools, its own kernel and its own desktop.</dd>
 <dt>2026-12-20</dt>
 <dd><a href="new.html#r36">r36</a>: the last Linux Chamesle, with winchester in mag 0.9.</dd>
 <dt>2026-12-19</dt>
@@ -100,8 +102,14 @@ Wi-Fi, the disk, your name and a password, and what you want on it, and takes th
 
 <dl>
 <dt>Is it Linux?</dt>
-<dd>It has a kernel of its own, Noel, and runs Linux programs from Arch's, Alpine's and Gentoo's packages. Until r36 it was
+<dd>It has a kernel of its own, Noel, and runs Linux programs from Parabola's, Alpine's and Gentoo's packages. Until r36 it was
 a Linux distribution.</dd>
+<dt>Why GNU/Noel?</dt>
+<dd>GNU's tools on the Noel kernel, as GNU/Linux is GNU's tools on Linux.</dd>
+<dt>Is it all free software?</dt>
+<dd>Almost entirely. Some Wi-Fi, graphics and Bluetooth hardware wants closed firmware, and NVIDIA has a closed driver. The
+installer names what your computer wants and what is missing without it, and leaves it out unless you say yes. The AUR has
+recipes for closed programs too. <a href="handbook-kernel.html#s7-3">More</a>.</dd>
 <dt>Is it FreeBSD?</dt>
 <dd>Its kernel started from FreeBSD's, and FreeBSD's packages run on it. The C library, the system utils, the system
 management, the boot loader and the installer are Chamesle's own.</dd>
@@ -113,8 +121,8 @@ disk.</dd>
 window managers</a> are a <code>mag install</code> away.</dd>
 <dt>Where is the code?</dt>
 <dd>On <a href="source.html">git.chamesle.org and GitHub</a>.</dd>
-<dt>What license?</dt>
-<dd>BSD 2-Clause for Chamesle's own parts. <a href="source.html#license">More</a>.</dd>
+<dt>What licence?</dt>
+<dd>GPL 3 or later for Chamesle's own parts, LGPL 3 or later for the C library. <a href="source.html#license">More</a>.</dd>
 </dl>
 
 <h2 id="contact">Contact</h2>
@@ -126,7 +134,7 @@ window managers</a> are a <code>mag install</code> away.</dd>
 <div class="side">
 <div class="sbox">
 <h3>Latest</h3>
-<div><span class="ver">Chamesle 1</span><br>“New Year”, 2026-12-27<br>x86_64, UEFI and BIOS</div>
+<div><span class="ver">Chamesle GNU/Noel 1</span><br>“New Year”, 2026-12-27<br>x86_64, UEFI and BIOS</div>
 </div>
 <div class="sbox">
 <h3>Download</h3>
@@ -168,12 +176,12 @@ Yao Ming, pride of China, was disappointed with the current state of UNIX and Li
 
 <hr>
 <div id="foot">
-The code is free to use, change and share under its license. The Chamesle name, the layered C logo and Taupi stand for the Chamesle Project: please <a href="name.html">give your own version its own name and logo</a>.<br>
+The code is free to use, change and share under its licence. The Chamesle name, the layered C logo and Taupi stand for the Chamesle Project: please <a href="name.html">give your own version its own name and logo</a>.<br>
 Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

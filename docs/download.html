@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download - Chamesle</title>
-<meta name="description" content="Chamesle 1 for 64-bit PCs: a USB stick image that runs live and installs.">
+<meta name="description" content="Chamesle GNU/Noel 1 for 64-bit PCs: a USB stick image that runs live and installs.">
 <link rel="canonical" href="https://chamesle.org/download.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chamesle">
 <meta property="og:title" content="Download - Chamesle">
-<meta property="og:description" content="Chamesle 1 for 64-bit PCs: a USB stick image that runs live and installs.">
+<meta property="og:description" content="Chamesle GNU/Noel 1 for 64-bit PCs: a USB stick image that runs live and installs.">
 <meta property="og:url" content="https://chamesle.org/download.html">
 <link rel="stylesheet" href="style.css?104">
 <link rel="icon" href="img/c.svg?3">
@@ -36,7 +36,7 @@
 
 <main>
 <h2>Download</h2>
-<p>Chamesle 1 “New Year” is one image for a USB stick. It starts into the installer without touching your disk, and the
+<p>Chamesle GNU/Noel 1 “New Year” is one image for a USB stick. It starts into the installer without touching your disk, and the
 desktop and its programs come from the network, always the newest ones.</p>
 
 <p><a class="button" href="https://github.com/tortr-rs/noel/releases/download/v1/chamesle-1-amd64.img.xz">Download chamesle-1-amd64.img.xz (about 350 MB)</a></p>
@@ -66,13 +66,14 @@ desktop and its programs come from the network, always the newest ones.</p>
 <pre>xz -dc chamesle-1-amd64.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</pre>
 <h3>FreeBSD and Chamesle</h3>
 <p>The stick is in <code>dmesg</code> when you plug it in, usually <code>da0</code>.</p>
-<pre>xz -dc chamesle-1-amd64.img.xz | doas dd of=/dev/da0 bs=1m</pre>
-<p>On Chamesle, <code>doas mag install xz</code> first.</p>
+<pre>xz -dc chamesle-1-amd64.img.xz | doas dd of=/dev/da0 bs=1M</pre>
 
 <h2>What is on it</h2>
-<p>The installer, and all of Chamesle but the desktop: Noel with its drivers and its own Wine, the C library, rifle, mag,
-winchester, the hardware tools, firmware for Intel, Atheros, MediaTek and Realtek Wi-Fi, ssh, vi and curl. Its menu
+<p>The installer, and all of Chamesle but the desktop: Noel with its drivers and its own Wine, the C library, GNU's commands
+and Bash, rifle, mag, winchester, the hardware tools, ssh, vi and curl. Its menu
 also starts the installer as text, or a console. What you change on it stays on the stick.</p>
+<p>It also carries the closed firmware that Intel, MediaTek and Realtek Wi-Fi wants, put aside: it is not used, and not
+installed, before you say yes to it.</p>
 
 <h2>Try it in a virtual machine first</h2>
 <pre>xz -dk chamesle-1-amd64.img.xz
@@ -96,7 +97,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

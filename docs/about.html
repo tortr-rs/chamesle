@@ -44,18 +44,19 @@ Chamesle:  runs anything</pre>
 (mole not included). It is pronounced <b>/tʃa.mes.le/</b>.</p>
 
 <h2>What it is now</h2>
-<p>A complete operating system, with a desktop or without one. Chamesle's own parts are</p>
+<p>Chamesle GNU/Noel: a complete operating system, with a desktop or without one, almost entirely free software. The shell and
+the everyday commands are GNU's. Chamesle's own parts are</p>
 <ul>
 <li><b><a href="noel.html">Noel</a></b>, the kernel, which started from FreeBSD's and runs the programs of FreeBSD, Linux,
 OpenBSD, NetBSD, DragonFly and Windows</li>
 <li><b>c.h</b>, the C library, one header for our own tools and a shared library for everyone else's</li>
-<li><b>rifle</b>, the system utils: the shell, more than 150 everyday commands, make, doas and net, in one C file</li>
+<li><b>rifle</b>, the system utils beside GNU's: net, doas, faraday, joey, peek and more, in one C file</li>
 <li><b>mag</b>, the system management: packages, services, the init and the boot loader, in one C file with its own inflate,
 zstd, tar, sha256, RSA and OpenPGP. The init in it is called winchester, the loader mag-boot</li>
 <li><b><a href="desktop.html">Carbine</a></b>, the desktop: everything from the windows to Settings in one look</li>
 </ul>
 <p>The rest is other people's work, and we say whose: most of the kernel, the hardware tools and nearly all of
-the packages are FreeBSD's. OpenBSD made the login shell, Wine runs the Windows programs, and Carbine draws its windows on
+the packages are FreeBSD's. GNU made Bash and the everyday commands, OpenBSD the login shell, Wine runs the Windows programs, and Carbine draws its windows on
 neuswc, with Crystal Remix's icons.</p>
 
 <h2>What it used to be</h2>
@@ -66,14 +67,19 @@ look. On November 14 we started over, to make something of our own.</dd>
 <dt>November and December 2026, up to r36</dt>
 <dd>A small Linux distribution with a text login, rifle and mag, on musl or glibc.</dd>
 <dt>Chamesle 1</dt>
-<dd>rifle and mag stayed. The kernel, the C library, the boot loader, the init, the installer and the desktop around them are new.</dd>
+<dd>rifle and mag stayed. The kernel, the C library, the boot loader, the init, the installer and the desktop around them are new, and the everyday commands are GNU's.</dd>
 </dl>
 <p>Updates go to Chamesle 1. The code of the old ones is on GitHub, and the <a href="editions.html">old desktops</a> have a
 page.</p>
 
-<h2>The Rifle Shoots down the GNU</h2>
-<p>The GNU herd is big, but there is no GNU in what you download: rifle in place of coreutils and make, clang in place of gcc, oksh in place of bash. What you install
-after that is your business.</p>
+<h2>The Rifle and the GNU</h2>
+<p>For a while there was no GNU in Chamesle: rifle did it all. They have made peace. GNU has the commands everybody knows,
+rifle has what GNU does not: the network, doas, faraday. And Chamesle's own code has GNU's licence, so it stays free for
+everyone who gets a copy.</p>
+
+<h2>Feel the Libre Breeze</h2>
+<p>You may run, read, change and share Chamesle. What is closed, some firmware and NVIDIA's driver, is never installed unless
+you say yes to it.</p>
 
 <h2>KISBIS</h2>
 <p><b>Keep It Simple Because I'm Stupid.</b> Every part of Chamesle has to be small enough that one person can keep all of
@@ -90,8 +96,8 @@ where the kernel is, digs his own tunnels, and gets in everywhere.</p>
 <ul>
 <li><b>R is Retardless.</b> Not dumbed down: no wizard for every step, no hand-holding bloat piled on top. Not
 masochistic either: nobody here compiles their own browser on a Tuesday night to prove something.</li>
-<li><b>G is GNU-less.</b> Now down to the shell and the C library.</li>
-<li><b>B was BSD-less.</b> Now it is the other way round: Noel runs the programs of all four BSDs.</li>
+<li><b>G was GNU-less.</b> Now it is the other way round: Chamesle is GNU/Noel.</li>
+<li><b>B was BSD-less.</b> The other way round too: Noel runs the programs of all four BSDs.</li>
 </ul>
 
 <h2>What is next</h2>
@@ -114,7 +120,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>

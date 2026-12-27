@@ -41,7 +41,7 @@
 <tr><th>repository</th><th>what it is</th></tr>
 <tr><td><a href="https://github.com/tortr-rs/noel">noel</a></td><td>the kernel, the installer, and the scripts that make the release</td></tr>
 <tr><td><a href="https://github.com/tortr-rs/c">c</a></td><td>the C library</td></tr>
-<tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a></td><td>the system utils</td></tr>
+<tr><td><a href="https://github.com/tortr-rs/rifle">rifle</a></td><td>the system utils beside GNU's</td></tr>
 <tr><td><a href="https://github.com/tortr-rs/mag">mag</a></td><td>the system management: packages, services, the init, the boot loader</td></tr>
 <tr><td><a href="https://github.com/tortr-rs/carbine">carbine</a></td><td>the desktop, and the installer's window</td></tr>
 <tr><td><a href="https://github.com/tortr-rs/xgip">xgip</a></td><td>Xbox One and Series pads over USB, as a program; Noel has a driver for them too</td></tr>
@@ -49,15 +49,20 @@
 </table>
 <p><a href="handbook-iso.html#s8-3">8.3</a> says how the image is made from them.</p>
 
-<h2 id="license">License</h2>
-<p>rifle, mag, the C library and Carbine are under the BSD 2-Clause license: use them, change them, ship them, keep the notice.
-Carbine's terminal has st's engine and its compositor is neuswc, both MIT; its icons, Crystal Remix, are LGPL.
-Noel keeps FreeBSD's license, and its Linux graphics drivers stay under their own, as separate modules. Packages have
-their own licenses.</p>
+<h2 id="license">Licence</h2>
+<p>rifle, mag, Carbine, the installer and Chamesle's scripts are under the GNU General Public License, version 3 or later: use
+them, change them, share them, and whoever gets a copy from you gets the source and the same rights. The C library is under the
+GNU Lesser General Public License, version 3 or later, so programs under any licence can run on it. The texts are on every
+Chamesle, in <code>/usr/share/licenses/chamesle</code>.</p>
+<p>Carbine's terminal has st's engine and its compositor is neuswc, both MIT; its icons, Crystal Remix, are LGPL.
+Noel's kernel keeps FreeBSD's licence, and its Linux graphics drivers stay under their own, as separate modules. Packages have
+their own licences. Closed firmware and drivers are packages of their own, installed only after a yes
+(<a href="handbook-kernel.html#s7-3">7.3</a>).</p>
 
 <h2>Whose work it stands on</h2>
 <table class="grid">
 <tr><th>from</th><th>what</th></tr>
+<tr><td><a href="https://www.gnu.org/">GNU</a></td><td>Bash, coreutils, findutils, diffutils, grep, sed, gawk, tar, gzip, patch and make</td></tr>
 <tr><td><a href="https://www.freebsd.org/">FreeBSD</a></td><td>the kernel Noel started from, the hardware tools, libraries, and the packages</td></tr>
 <tr><td><a href="https://www.openbsd.org/">OpenBSD</a></td><td>oksh, ssh</td></tr>
 <tr><td><a href="https://www.winehq.org/">Wine</a></td><td>Windows programs</td></tr>
@@ -65,7 +70,7 @@ their own licenses.</p>
 <tr><td><a href="https://st.suckless.org/">suckless</a></td><td>st, the engine in Barrel</td></tr>
 <tr><td><a href="https://github.com/dangvd/crystal-remix-icon-theme">Crystal Remix</a></td><td>the icons</td></tr>
 <tr><td>Linux</td><td>the graphics drivers, by way of FreeBSD's drm-kmod</td></tr>
-<tr><td>Arch, Alpine and the others</td><td>the packages mag reads</td></tr>
+<tr><td>Parabola, Alpine and the others</td><td>the packages mag reads</td></tr>
 </table>
 
 <h2 id="chamesle-source">Chamesle Source</h2>
@@ -120,7 +125,7 @@ Something wrong on this page? Tell us on the <a href="board.html">board</a>.<br>
 Chamesle installs from its stick, or by hand from the <a href="handbook.html">handbook</a>.<br>
 Supported by Lech Poznań (Lewandowski is the GOAT. This message is not endorsed by the Ekstraklasa.)<br>
 <a href="#" id="edit-link">Edit text</a><br>
-Chamesle 1 “New Year”
+Chamesle GNU/Noel 1 “New Year”
 </div>
 
 </div>
