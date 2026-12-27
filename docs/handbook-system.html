@@ -143,9 +143,10 @@ doas vidcontrol -f                         the usual one</pre>
 doas acpiconf -s 3           sleep
 sysctl dev.cpu.0.freq        the speed now, in MHz
 sysctl hw.acpi.thermal       temperatures</pre>
-<p>To sleep when the lid closes, put <code>hw.acpi.lid_switch_state=S3</code> in <code>/etc/sysctl.conf</code>. Try
-<code>acpiconf -s 3</code> by hand first, with your work saved. <code>sysctl hw.acpi.supported_sleep_state</code> lists the
-kinds of sleep your computer has.</p>
+<p>Closing the lid does the same. For a lid that does nothing, put <code>NONE</code> in place of <code>S3</code> on the line
+<code>hw.acpi.lid_switch_state</code> in <code>/etc/sysctl.conf</code>. On battery, Carbine also sleeps after 15 minutes without use, unless
+a film plays or the computer is busy; Settings, Desktop turns that off. It asks for your password when it wakes.
+<code>sysctl hw.acpi.supported_sleep_state</code> says which kinds of sleep your computer has.</p>
 <p>On a laptop with Intel graphics the screen's brightness is <code>/dev/backlight</code>, once <code>gpu</code> has run, and
 on ThinkPads the brightness keys work by themselves.</p>
 </main>
