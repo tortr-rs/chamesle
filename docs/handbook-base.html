@@ -47,11 +47,11 @@ in order when the machine goes down. <code>svc</code> is how you talk to it.</p>
 <pre>svc status                   what runs
 svc status sshd              one of them in full
 svc list                     every service there is
-doas svc start sshd          start it now
-doas svc stop sshd
-doas svc restart sshd
-doas svc enable sshd         start it at every boot
-doas svc disable sshd
+sudo svc start sshd          start it now
+sudo svc stop sshd
+sudo svc restart sshd
+sudo svc enable sshd         start it at every boot
+sudo svc disable sshd
 svc logs sshd                what it said; -f to follow, -n 50 for the last 50 lines
 svc show sshd                what winchester read in its file</pre>
 <p>The commands have names of their own as well: <code>fire</code>, <code>cease</code>, <code>reload</code>,
@@ -82,8 +82,8 @@ command = /usr/local/sbin/nginx -g "daemon off;"
 after = net
 restart = true
 restart-delay = 2</pre>
-<pre>doas svc start nginx
-doas svc enable nginx</pre>
+<pre>sudo svc start nginx
+sudo svc enable nginx</pre>
 <p>The point is to run the program in the foreground, so winchester can see it; its manual says which option does that.
 The rc.d script is a good place to look for the program's path and options.</p>
 <table class="grid">
@@ -100,15 +100,15 @@ The rc.d script is a good place to look for the program's path and options.</p>
 depend on one of another.</p>
 
 <h3 id="s6-4">6.4 Shutting down</h3>
-<pre>doas svc reboot              or doas reboot
-doas svc poweroff            or doas poweroff
-doas svc halt</pre>
+<pre>sudo svc reboot              or sudo reboot
+sudo svc poweroff            or sudo poweroff
+sudo svc halt</pre>
 
 <h3 id="s6-5">6.5 The files in /etc</h3>
 <table class="grid">
 <tr><th>file</th><th>what it holds</th></tr>
 <tr><td><code>master.passwd</code>, <code>passwd</code>, <code>group</code></td><td>accounts. Change the first two with <code>pw</code> and <code>passwd</code> only</td></tr>
-<tr><td><code>doas.conf</code></td><td>who may be root (<a href="handbook-system.html#doas">doas</a>)</td></tr>
+<tr><td><code>doas.conf</code></td><td>who may be root with doas; for sudo it is <code>/usr/local/etc/sudoers</code> (<a href="handbook-system.html#doas">sudo and doas</a>)</td></tr>
 <tr><td><code>hostname</code>, <code>hosts</code></td><td>the computer's name, names of your own</td></tr>
 <tr><td><code>keymap</code></td><td>the console's keyboard</td></tr>
 <tr><td><code>fstab</code></td><td>file systems and swap (6.9)</td></tr>
@@ -124,17 +124,16 @@ doas svc halt</pre>
 <p>There is no <code>rc.conf</code>. Settings of packages are in <code>/usr/local/etc</code>.</p>
 
 <h3 id="s6-6">6.6 Users</h3>
-<pre>doas pw useradd bob -c "Bob" -m -s /usr/local/bin/oksh -G video
-doas passwd bob
-doas pw groupmod wheel -m bob        let Bob use doas
-doas pw userdel bob -r               the user, and the files in the home
+<pre>sudo pw useradd bob -c "Bob" -m -s /usr/local/bin/bash -G video
+sudo passwd bob
+sudo pw groupmod wheel -m bob        let Bob use sudo
+sudo pw userdel bob -r               the user, and the files in the home
 passwd                               your own password
 id                                   your groups</pre>
-<p><code>wheel</code> may use doas, <code>video</code> may use the graphics card, <code>operator</code> may read disks and
+<p><code>wheel</code> may use sudo, <code>video</code> may use the graphics card, <code>operator</code> may read disks and
 mount sticks. A change of groups counts from the next login.</p>
-<p>oksh reads <code>~/.profile</code> when you log in and the file named in <code>ENV</code> each time it starts:</p>
-<pre>echo 'export ENV=$HOME/.kshrc' &gt;&gt; ~/.profile
-echo "alias ll='ls -l'" &gt;&gt; ~/.kshrc</pre>
+<p>Bash reads <code>~/.profile</code> when you log in and <code>~/.bashrc</code> each time a terminal opens:</p>
+<pre>echo "alias ll='ls -l'" &gt;&gt; ~/.bashrc</pre>
 
 <h3 id="s6-7">6.7 Networking</h3>
 <p>The <code>net</code> service is rifle's <code>net</code>. It looks after every interface, also one that is plugged in later:
@@ -142,25 +141,25 @@ it makes a <code>wlan</code> for each Wi-Fi card, joins the strongest network it
 link and keeps it, and goes out by the cable when there is one.</p>
 <pre>net                                  the interfaces, their addresses and state
 net status                           what the service is doing
-doas svc restart net                 all of it from the start</pre>
+sudo svc restart net                 all of it from the start</pre>
 <p>For a fixed address, make a file with the interface's name in <code>/etc/net</code>. <code>/etc/net/em0</code>:</p>
 <pre>address 192.168.1.10/24
 route 192.168.1.1
 dns 192.168.1.1</pre>
-<pre>doas net reload                      read the files again</pre>
+<pre>sudo net reload                      read the files again</pre>
 <p>A file with only <code>off</code> in it leaves that interface alone, for you to set by hand:</p>
-<pre>doas net em0 up
-doas net em0 192.168.1.10/24         an address; del 192.168.1.10 takes it off
-doas net route 192.168.1.1           the way out
-doas net dhcp em0                    or ask for all of it once</pre>
+<pre>sudo net em0 up
+sudo net em0 192.168.1.10/24         an address; del 192.168.1.10 takes it off
+sudo net route 192.168.1.1           the way out
+sudo net dhcp em0                    or ask for all of it once</pre>
 
 <h3 id="s6-8">6.8 Wi-Fi</h3>
-<pre>doas chamesle-wifi                   choose a network, type its password
+<pre>sudo chamesle-wifi                   choose a network, type its password
 net status wlan0                     "wifi joined" and the network's name, when it is
-doas net scan wlan0                  what is in reach, strongest first
-doas net save HomeNet                know a network: type its password and Enter (it shows)
-doas net known                       the ones it knows
-doas net forget HomeNet</pre>
+sudo net scan wlan0                  what is in reach, strongest first
+sudo net save HomeNet                know a network: type its password and Enter (it shows)
+sudo net known                       the ones it knows
+sudo net forget HomeNet</pre>
 <p>Someone in <code>wheel</code> may run <code>chamesle-wifi</code> without a password. Each network is a file in
 <code>/etc/net/wifi</code> with its password in it, which only root may read, and the machine joins any of them by itself.</p>
 
@@ -188,7 +187,7 @@ numbers (dump, and the order of the check: 1 for <code>/</code>, 2 for other UFS
 
 <h3 id="s6-10">6.10 Kernel settings</h3>
 <pre>sysctl hw.ncpu                       read one
-doas sysctl kern.coredump=1          change it until the next boot
+sudo sysctl kern.coredump=1          change it until the next boot
 sysctl -d kern.coredump              what it means</pre>
 <p>Lines in <code>/etc/sysctl.conf</code> are set at every boot. Some settings only work before the kernel starts; those go
 in <code>/boot/loader.conf</code>, which mag-boot reads, with quotes, <code>name="value"</code>. A new system sets these:</p>

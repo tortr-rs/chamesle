@@ -81,24 +81,23 @@
 
 <h3 id="s11-3">11.3 Commands in short</h3>
 <pre>chamesle-install                         install from the stick
-doas chamesle-wifi                       join a Wi-Fi network
+sudo chamesle-wifi                       join a Wi-Fi network
 mag [-nfy] update | install | remove | upgrade | autoremove | list | info | search | files | owns | deps | rdeps | fetch | build
-net | net status | doas net scan wlan0   the network (<a href="handbook-base.html#s6-7">6.7</a>)
+net | net status | sudo net scan wlan0   the network (<a href="handbook-base.html#s6-7">6.7</a>)
 svc status | list | start | stop | restart | enable | disable | logs | show
 svc reboot | poweroff | halt
-doas CMD                                 as root; doas -s for a shell
-doas faraday on | off                    cut every network</pre>
+sudo CMD                                 as root; sudo -i for a shell
+sudo faraday on | off                    cut every network</pre>
 
 <h3 id="s11-4">11.4 Coming from Linux</h3>
 <table class="grid">
 <tr><th>on Linux</th><th>here</th></tr>
-<tr><td><code>sudo</code></td><td><code>doas</code></td></tr>
 <tr><td><code>apt</code>, <code>dnf</code>, <code>pacman</code></td><td><code>mag</code></td></tr>
 <tr><td><code>systemctl</code>, <code>journalctl -u X</code></td><td><code>svc</code>, <code>svc logs X</code></td></tr>
 <tr><td><code>ip addr</code>, <code>ip route</code></td><td><code>net</code>, <code>netstat -rn</code></td></tr>
 <tr><td><code>ss -tlnp</code></td><td><code>netstat -an | grep LISTEN</code></td></tr>
 <tr><td><code>lsblk</code>, <code>fdisk</code></td><td><code>geom disk list</code>, <code>gpart</code></td></tr>
-<tr><td><code>lspci -k</code>, <code>lsusb</code></td><td><code>pciconf -lv</code>, <code>doas usbconfig</code></td></tr>
+<tr><td><code>lspci -k</code>, <code>lsusb</code></td><td><code>pciconf -lv</code>, <code>sudo usbconfig</code></td></tr>
 <tr><td><code>lsmod</code>, <code>modprobe</code></td><td><code>kldstat</code>, <code>kldload</code></td></tr>
 <tr><td><code>useradd</code>, <code>usermod</code></td><td><code>pw useradd</code>, <code>pw usermod</code></td></tr>
 <tr><td><code>ps -ef</code></td><td><code>ps aux</code></td></tr>

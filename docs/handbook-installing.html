@@ -49,9 +49,9 @@ disk under 40 GB) and UFS, ZFS or ext4 on the rest</li>
 <li>puts mag-boot on it, for UEFI and for BIOS</li>
 <li>copies the stick's system onto it</li>
 <li>writes <code>/etc/fstab</code>, the host name, the time zone and the keyboard, for the console and for X</li>
-<li>makes your user, in the groups <code>wheel</code> (may use doas), <code>operator</code> (may mount sticks and use the
+<li>makes your user, in the groups <code>wheel</code> (may use sudo), <code>operator</code> (may mount sticks and use the
 disks) and <code>video</code> (may use the graphics card)</li>
-<li>locks root's password: from then on <code>doas</code> is the way to be root</li>
+<li>locks root's password: from then on <code>sudo</code> is the way to be root</li>
 <li>gets Carbine and its programs from the network, if you chose them</li>
 <li>adds a "Chamesle" entry to the firmware's boot list, on UEFI</li>
 </ol>
@@ -140,7 +140,7 @@ greeting:</p>
 mv dinit.d/getty-ttyv0.login dinit.d/getty-ttyv0
 mv motd.login motd
 rm -f hostid machine-id ../var/lib/dbus/machine-id        the new system makes its own
-pw -R /mnt useradd alice -c "Alice" -m -k /etc/skel -s /usr/local/bin/oksh -G wheel,operator,video -h 0
+pw -R /mnt useradd alice -c "Alice" -m -k /etc/skel -s /usr/local/bin/bash -G wheel,operator,video -h 0
 pw -R /mnt usermod root -h -                              no root password works</pre>
 <p><code>-h 0</code> reads the password from the keyboard, and shows it while you type. <b>Do not skip the last line</b>:
 on the stick root has an empty password.</p>

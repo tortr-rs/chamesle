@@ -48,7 +48,7 @@
 <tr><td>Settings</td><td>screens, sound, Wi-Fi, Bluetooth, printers, keyboard, wallpaper and the rest</td></tr>
 <tr><td>the launcher</td><td>Cmd+space, and type: programs, files, sums</td></tr>
 </table>
-<p>With it come Firefox, Thunderbird, LibreOffice, Evince, Audacious, mpv, FeatherPad and Emacs, if you chose the programs in the
+<p>With it come the browser IceCat, Thunderbird, LibreOffice, Evince, Audacious, mpv, FeatherPad, Emacs, GCC and GDB, if you chose the programs in the
 installer.</p>
 
 <h2>Its keys</h2>
@@ -66,41 +66,42 @@ installer.</p>
 
 <h2>Adding it later</h2>
 <p>To a Chamesle that has only the console, with its programs or without:</p>
-<pre>doas chamesle-desktop full
-doas chamesle-desktop carbine</pre>
+<pre>sudo chamesle-desktop full
+sudo chamesle-desktop carbine</pre>
 
 <h2 id="other">Something else instead</h2>
 <p>Carbine is not in the way of anything. Install just the console, and this is the short way to Xfce with a login screen, and to
 a plain window manager. <a href="handbook-desktop.html">Chapter 10</a> explains the parts.</p>
 
 <h2>1. The graphics driver</h2>
-<pre>doas fwget                   the firmware your graphics want; it is closed
-doas svc enable gpu
-doas svc start gpu</pre>
+<pre>sudo fwget                   the firmware your graphics want; it is closed
+sudo svc enable gpu
+sudo svc start gpu</pre>
 <p>At every boot <code>gpu</code> loads the driver for your Intel or AMD graphics. Without it, and with anything else, X uses the
 screen mode the firmware set.</p>
 
 <h2>2. Xfce, with a login screen</h2>
-<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb \
+<pre>sudo mag install xorg-minimal xf86-input-libinput xf86-video-scfb \
     dejavu noto-basic dbus xfce lightdm lightdm-gtk-greeter
-doas svc enable lightdm
-doas reboot</pre>
+sudo svc enable lightdm
+sudo reboot</pre>
 <p>Log in, and Xfce starts.</p>
 
 <h2>Without a login screen</h2>
 <p>Leave out the two <code>lightdm</code> packages, and start X yourself after logging in:</p>
-<pre>doas mag install xinit
+<pre>sudo mag install xinit
 echo 'exec startxfce4' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A window manager</h2>
 <p>The same, with less:</p>
-<pre>doas mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu dwm dmenu sterm
+<pre>sudo mag install xorg-minimal xf86-input-libinput xf86-video-scfb xinit dejavu dwm dmenu sterm
 echo 'exec dwm' &gt; ~/.xinitrc
 startx</pre>
 
 <h2>A browser</h2>
-<pre>doas mag install firefox</pre>
+<p>Carbine's programs have IceCat. For one more, or for another desktop:</p>
+<pre>sudo mag install firefox</pre>
 
 <h2>If the screen goes black</h2>
 <p>In the Chamesle menu press 3 for the prompt, and type</p>

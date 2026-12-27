@@ -45,13 +45,12 @@ and everything past that is a <code>mag install</code> away.</p>
 <tr><th>part</th><th>what it is</th></tr>
 <tr><td>Noel</td><td>the kernel, started from FreeBSD 15's (<a href="handbook-kernel.html">chapter 7</a>)</td></tr>
 <tr><td>c.h</td><td>the C library. <code>/lib/libc-chamesle.so</code> is the shared one, and its own dynamic linker</td></tr>
-<tr><td>GNU</td><td>Bash, which is <code>/bin/sh</code> too, coreutils, findutils, diffutils, grep, sed, gawk, tar, gzip, patch and make</td></tr>
+<tr><td>GNU</td><td>Bash, the login shell and <code>/bin/sh</code>, coreutils, findutils, diffutils, grep, sed, gawk, tar, gzip, patch, make and wget. GCC, GDB and info come with the desktop's programs</td></tr>
 <tr><td>rifle</td><td>the system utils beside them in one C file: net, doas, faraday, joey, peek and more, all links to one program (<a href="handbook-rifle.html">chapter 5</a>)</td></tr>
 <tr><td>mag</td><td>the system management in one C file: packages (<a href="handbook-mag.html">chapter 4</a>), services and the init (<a href="handbook-base.html">chapter 6</a>), and the boot loader</td></tr>
 <tr><td>mag-boot</td><td>the part of mag that is the boot loader, for UEFI and BIOS (<a href="handbook-install.html#loader">the menu</a>)</td></tr>
 <tr><td>winchester</td><td>the part of mag that is the init and runs the services: <code>/sbin/init</code>, <code>winchester</code> and <code>svc</code> are mag under other names (<a href="handbook-base.html">chapter 6</a>)</td></tr>
 <tr><td>Carbine</td><td>the desktop, and the installer's window (<a href="handbook-desktop.html">chapter 10</a>)</td></tr>
-<tr><td>oksh</td><td>the login shell, OpenBSD's ksh</td></tr>
 </table>
 <p>What Chamesle does not have its own of comes from FreeBSD: the tools that talk to hardware, such as
 <code>gpart</code>, <code>newfs</code> and <code>kldload</code>, and <code>sshd</code>,

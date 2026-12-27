@@ -57,7 +57,7 @@ mag deps PKG             what it needs; rdeps PKG for what needs it
 mag fetch PKG...         only download
 mag build PKG...         build from a port tree (4.8)
 mag svc ...              services (chapter 6); svc for short</pre>
-<p>What changes the system needs <code>doas</code>. It lists what it is going to do and asks.</p>
+<p>What changes the system needs <code>sudo</code>. It lists what it is going to do and asks.</p>
 <table class="grid">
 <tr><th>option</th><th>what</th></tr>
 <tr><td><code>-n</code></td><td>say what would happen, and do nothing</td></tr>
@@ -66,10 +66,10 @@ mag svc ...              services (chapter 6); svc for short</pre>
 </table>
 
 <h3 id="s4-2">4.2 Installing and removing</h3>
-<pre>doas mag update
-doas mag install vim
-doas mag remove vim
-doas mag autoremove</pre>
+<pre>sudo mag update
+sudo mag install vim
+sudo mag remove vim
+sudo mag autoremove</pre>
 <p>Before mag puts anything in place it checks each file against what other packages own, and stops if two want the same
 one. Files are moved in with a rename, so a running program is never half written. A file in an <code>etc</code> directory
 that you changed stays, and the new one is put next to it as <code>NAME.new</code>.</p>
@@ -103,18 +103,18 @@ What a package wants to tell you is printed with <code>::</code> in front.</p>
 <tr><td><code>dragonfly:NAME</code></td><td>DragonFly 6.4's DPorts</td><td><code>/compat/dragonfly</code></td></tr>
 </table>
 <p>The lists are in <code>/etc/mag/repos</code> and in <code>/compat/NAME/etc/mag/repos</code>, one repository a line. That
-is a lot of lists, and the first <code>doas mag update</code> takes some minutes. Put a <code>#</code> in front of what you
+is a lot of lists, and the first <code>sudo mag update</code> takes some minutes. Put a <code>#</code> in front of what you
 do not want, or remove that directory in <code>/compat</code>.</p>
 <p>FreeBSD's repository comes in two speeds. <code>quarterly</code>, the default, changes every three months and gets
 fixes in between. For newer versions change it to <code>latest</code> in FreeBSD's line of
-<code>/etc/mag/repos</code>, then <code>doas mag update</code> and <code>doas mag upgrade</code>.</p>
+<code>/etc/mag/repos</code>, then <code>sudo mag update</code> and <code>sudo mag upgrade</code>.</p>
 <p>FreeBSD's and DragonFly's packages are checked against the sums in their lists, Chamesle's, Parabola's and Alpine's against
 their keys.</p>
 
 <h3 id="s4-5">4.5 Programs from other systems</h3>
-<pre>doas mag install parabola:htop
-doas mag install openbsd:jq
-doas mag install gentoo:figlet
+<pre>sudo mag install parabola:htop
+sudo mag install openbsd:jq
+sudo mag install gentoo:figlet
 htop</pre>
 <p>Programs of every system run side by side. You type the name and it starts; it sees your files and the real
 <code>/</code>, and it can start programs of any other system. Noel sees where a program came from and gives it that
@@ -132,13 +132,13 @@ The others when they have what you want, or because you can.</p>
 <h3 id="s4-6">4.6 The AUR</h3>
 <p><code>aur https://aur.archlinux.org</code> in Parabola's repos is the AUR. A package from it is built on your
 machine, by <code>makepkg</code> as nobody, with what it needs to build from Parabola's own repositories:</p>
-<pre>doas mag install parabola:NAME</pre>
+<pre>sudo mag install parabola:NAME</pre>
 <p>Anyone can put a recipe in the AUR, and some are for closed programs. Read it first; mag keeps it in
 <code>/compat/parabola/var/cache/mag/aur/NAME/</code>.</p>
 
 <h3 id="s4-7">4.7 .deb and .rpm files</h3>
-<pre>doas mag install ./program.deb
-doas mag install ./program.rpm</pre>
+<pre>sudo mag install ./program.deb
+sudo mag install ./program.rpm</pre>
 <p>mag installs the file as it is and lists what it needs, named the way Debian or Fedora names it, for you to add. It is
 the way for programs that bring their own libraries. Whole repositories work as well, with a line such as</p>
 <pre>deb https://deb.debian.org/debian trixie main
@@ -149,7 +149,7 @@ directory.</p>
 <h3 id="s4-8">4.8 Port trees: CRUX, Void and Exherbo</h3>
 <p>These are recipes and not packages: <code>mag build</code> compiles them. They are for Linux, so they are lines in the
 Alpine family.</p>
-<pre>doas mag build alpine:NAME</pre>
+<pre>sudo mag build alpine:NAME</pre>
 <p>The flags go in <code>etc/mag/build.conf</code> of the family, as <code>CFLAGS</code>, <code>CXXFLAGS</code> and
 <code>MAKEFLAGS</code>. CRUX's ports are checked against their signature, and Void's sources against their sums.</p>
 

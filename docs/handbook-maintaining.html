@@ -38,14 +38,14 @@
 <main>
 <h2>9. Maintaining</h2>
 <h3 id="s9-1">9.1 Updating the packages</h3>
-<pre>doas mag update
+<pre>sudo mag update
 mag -n upgrade               what would change
-doas mag upgrade</pre>
+sudo mag upgrade</pre>
 <p>This covers the system itself, its packages, and those of every other system in <code>/compat</code>.</p>
 
 <h3 id="s9-2">9.2 Updating the base</h3>
 <p>The base is packages too: Noel, its Wine, the C library, rifle, mag, the hardware tools and the links to GNU's commands come from Chamesle's own
-repository, and <code>doas mag upgrade</code> brings them with everything else. The packages are signed. Restart after a new
+repository, and <code>sudo mag upgrade</code> brings them with everything else. The packages are signed. Restart after a new
 kernel; the one you had stays in the menu as <code>noel.old</code>. <a href="new.html">News</a> says what changed.</p>
 <p>To run a part you built yourself from its <a href="source.html">source</a>:</p>
 <table class="grid">
@@ -59,8 +59,8 @@ kernel; the one you had stays in the menu as <code>noel.old</code>. <a href="new
 runs uses these files. And have the stick at hand.</p>
 
 <h3 id="s9-3">9.3 Cleaning up</h3>
-<pre>doas mag autoremove                      dependencies nothing needs any more
-doas rm -rf /var/cache/mag/pkg/*         downloaded packages
+<pre>sudo mag autoremove                      dependencies nothing needs any more
+sudo rm -rf /var/cache/mag/pkg/*         downloaded packages
 du -sh /var/* /usr/local /compat/*       where the space went</pre>
 
 <h3 id="s9-4">9.4 Configuration files</h3>
@@ -72,13 +72,13 @@ diff -u FILE FILE.new</pre>
 <h3 id="s9-5">9.5 Backups</h3>
 <p>Your files, the settings, and the list of packages are enough to make the machine again:</p>
 <pre>mag list &gt; ~/packages.txt
-doas tar -czf /mnt/backup.tar.gz /home /etc /usr/local/etc /boot/loader.conf</pre>
+sudo tar -czf /mnt/backup.tar.gz /home /etc /usr/local/etc /boot/loader.conf</pre>
 
 <h3 id="s9-6">9.6 Messages, and what to do</h3>
 <table class="grid">
 <tr><th>what you see</th><th>why, and what to do</th></tr>
-<tr><td>mag finds no package of that name</td><td><code>doas mag update</code>, then <code>mag search</code></td></tr>
-<tr><td>a sum that does not match</td><td>the list is older than the repository: <code>doas mag update</code> and again</td></tr>
+<tr><td>mag finds no package of that name</td><td><code>sudo mag update</code>, then <code>mag search</code></td></tr>
+<tr><td>a sum that does not match</td><td>the list is older than the repository: <code>sudo mag update</code> and again</td></tr>
 <tr><td>NAME wants FILE, which OTHER has</td><td>two packages want the same file. <code>-f</code> writes over it, if you are sure</td></tr>
 <tr><td>NAME wants FILE, which is there already and is different</td><td>usually an install that was interrupted. <code>-f</code> finishes it</td></tr>
 <tr><td>a service does not stay up</td><td><code>svc logs NAME</code></td></tr>

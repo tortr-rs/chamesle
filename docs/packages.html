@@ -38,11 +38,11 @@
 <main>
 <h2>Packages</h2>
 <p><i>Binary packages, installed with <a href="handbook-mag.html">mag</a>, the system management.</i></p>
-<pre>doas mag update
+<pre>sudo mag update
 mag search word
-doas mag install tmux
-doas mag remove tmux
-doas mag upgrade</pre>
+sudo mag install tmux
+sudo mag remove tmux
+sudo mag upgrade</pre>
 
 <h2>What there is</h2>
 <table class="grid">
@@ -66,9 +66,9 @@ and runs side by side with the rest (<a href="handbook-mag.html#s4-5">how that w
 <table class="grid">
 <tr><th>you want</th><th>package</th></tr>
 <tr><td>an editor</td><td>vim, nano, mg, emacs-nox</td></tr>
-<tr><td>a browser</td><td>firefox, firefox-esr, chromium</td></tr>
+<tr><td>a browser</td><td>parabola:icecat-bin, firefox, firefox-esr, chromium</td></tr>
 <tr><td>a desktop</td><td>xfce, kde, windowmaker, dwm, i3 (<a href="desktop.html">how</a>)</td></tr>
-<tr><td>a compiler</td><td>llvm19</td></tr>
+<tr><td>a compiler</td><td>gcc and chamesle-dev, with gdb; or llvm19</td></tr>
 <tr><td>git, tmux, htop, rsync</td><td>the same names</td></tr>
 <tr><td>office and pictures</td><td>libreoffice, gimp</td></tr>
 <tr><td>films and music</td><td>mpv, vlc</td></tr>

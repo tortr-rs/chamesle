@@ -65,11 +65,11 @@ disk's name on it. Take the stick out when it restarts.</p>
 <code>chamesle-wifi</code> and <code>chamesle-install</code> start its two halves from a console.</p>
 
 <h2>3. After that</h2>
-<p>Log in. In a terminal, <code>doas</code> runs a command as root and
-asks for yours.</p>
-<pre>doas mag update
+<p>Log in. In a terminal, <code>sudo</code> runs a command as root and
+asks for your password.</p>
+<pre>sudo mag update
 mag search editor
-doas mag install vim</pre>
+sudo mag install vim</pre>
 <p>The first <code>mag update</code> takes some minutes: it gets the lists of every repository in
 <code>/etc/mag/repos</code> and <code>/compat</code>. Put a <code>#</code> before the ones you do not want
 (<a href="handbook-mag.html#s4-4">4.4</a>).</p>

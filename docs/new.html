@@ -47,8 +47,8 @@ programs with Wine: an <code>.exe</code> starts like any other file. <code>farad
 every network.</p>
 <p><b>The C library is Chamesle's own</b>, <code>c.h</code>, now as a shared library too, with its own dynamic linker.
 FreeBSD's packages run on it.</p>
-<p><b>GNU.</b> <code>/bin/sh</code> is Bash, and the everyday commands are GNU's: coreutils, findutils, diffutils, grep, sed, gawk,
-tar, gzip, patch and make. <b>rifle, the system utils</b>, stands beside them with <code>doas</code>, <code>joey</code>,
+<p><b>GNU.</b> Bash is the shell you log in to, <code>sudo</code> is there, and the everyday commands are GNU's: coreutils, findutils, diffutils, grep, sed, gawk,
+tar, gzip, patch, make and wget, with their manuals for <code>info</code>, and GCC and GDB to build with. <b>rifle, the system utils</b>, stands beside them with <code>doas</code>, <code>joey</code>,
 <code>peek</code>, <code>faraday</code> and <code>net</code>, which looks after cables and Wi-Fi.</p>
 <p><b>Feel the Libre Breeze.</b> Chamesle's own code is under the GPL, version 3 or later, and the C library under the LGPL. Almost
 all of the system is free software. Where hardware wants closed firmware or a closed driver, the installer says which, and
@@ -56,12 +56,12 @@ installs it only after a yes.</p>
 <p><b>mag, the system management</b>, is the init as well, as winchester, and runs the services: <code>svc</code> talks to it.
 It reads dinit's, OpenRC's, runit's and systemd's. It installs FreeBSD's packages with their dependencies, and Parabola's, Alpine's, Gentoo's, OpenBSD's, NetBSD's and DragonFly's side by side with them, and <code>.deb</code> and <code>.rpm</code> files. Installing is much faster: files are moved into place and not
 copied, and a package of 31,000 small files went from minutes to about seven seconds.
-Chamesle's own parts are packages: <code>doas mag upgrade</code> updates the whole system. And mag is the boot loader:
+Chamesle's own parts are packages: <code>sudo mag upgrade</code> updates the whole system. And mag is the boot loader:
 <b>mag-boot</b> starts Noel from UFS, ZFS or ext4, on UEFI and BIOS.</p>
 <p><b>Carbine</b> is Chamesle's own desktop: a menu bar and a dock, Files, Barrel the terminal, Settings, Magazine for
 programs, a launcher, a lock screen, screenshots, and Wi-Fi, Bluetooth and printers in Settings.
 <a href="desktop.html">More about it</a>.</p>
-<p><b>A graphical installer.</b> The stick starts into it, on UEFI and BIOS. You choose Carbine with everyday programs,
+<p><b>A graphical installer.</b> The stick starts into it, on UEFI and BIOS. You choose Carbine with everyday programs, with IceCat as the browser,
 Carbine alone, or just a console, and UFS, ZFS or ext4 under it. The desktop comes from the network, so it is the newest one
 from the first day.</p>
 <p><b>Hardware.</b> Drivers load when you plug something in, Xbox One and Series pads work over USB, and an NVIDIA card gets

@@ -39,7 +39,7 @@
 <h2>The userland</h2>
 <p><i>The shell, files, pipes and the commands you type every day: first how a GNU system works, then what Chamesle does its own
 way.</i></p>
-<p>Contents: <a href="#unix">How it works</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
+<p>Contents: <a href="#unix">How it works</a> | <a href="#gnu">GNU's commands</a> | <a href="#gcc">GCC and GDB</a> | <a href="#shell">The shell</a> | <a href="#pipes">Pipes and redirection</a> |
 <a href="#files">Files and permissions</a> | <a href="#processes">Processes</a> | <a href="#scripts">A first script</a> |
 <a href="#libc">The C library</a> | <a href="#others">Other systems</a></p>
 
@@ -66,10 +66,26 @@ on each. They are packages like any other, so <code>mag upgrade</code> keeps the
 <a href="handbook-rifle.html">rifle's</a>; <code>ps</code>, <code>top</code>, <code>mount</code> and the hardware tools are
 FreeBSD's.</p>
 
+<p>Their manuals are Info books, longer than the man pages, with chapters and links. <code>info</code> reads them; it comes with
+the desktop's programs, or <code>mag install texinfo</code>:</p>
+<pre>info                         every manual there is
+info coreutils               one of them
+info sed -n Examples        one chapter
+man ls                       the short page</pre>
+<p>In it Space goes on, Enter follows a link, <code>u</code> goes up, <code>l</code> back, <code>s</code> searches and
+<code>q</code> quits. <code>wget</code> downloads:</p>
+<pre>wget -c https://ftp.gnu.org/gnu/hello/hello-2.12.tar.gz</pre>
+
+<h2 id="gcc">GCC and GDB</h2>
+<p>The compiler and the debugger are GNU's. They come with the desktop's programs; without those,
+<code>sudo mag install gcc gdb chamesle-dev</code>. <code>chamesle-dev</code> has the headers and the libraries to link with.
+<code>cc</code> is <code>gcc</code> and <code>c++</code> is <code>g++</code>.</p>
+<pre>gcc -g -Wall -o hello hello.c
+g++ -g -o hello hello.cc
+gdb ./hello                  then: break main, run, next, print x, bt, quit</pre>
+
 <h2 id="shell">The shell</h2>
-<p>You log in to <code>oksh</code>, OpenBSD's Korn shell: POSIX sh with arrays, <code>[[ ]]</code>, history and command
-line editing. Scripts that start with <code>#!/bin/sh</code> run on GNU Bash, and you can log in to it too:
-<code>doas pw usermod alice -s /usr/local/bin/bash</code>.</p>
+<p>You log in to GNU Bash. Scripts that start with <code>#!/bin/sh</code> run on it too.</p>
 <pre>set -o vi                    vi keys on the command line; emacs is the default
 fc -l                        what you typed
 cd -                         back to the directory before
@@ -78,8 +94,8 @@ type ls                      what a name runs: alias, function, builtin or a fil
 starts. <code>PATH</code> is where commands are looked for, in order.</p>
 <p>Quoting: <code>'single'</code> keeps everything as it is, <code>"double"</code> still expands <code>$VAR</code> and
 <code>$(command)</code>, a backslash quotes one character. Always write <code>"$var"</code> when it may hold spaces.</p>
-<p>To use another shell, <code>doas mag install zsh</code>, then
-<code>doas pw usermod alice -s /usr/local/bin/zsh</code>.</p>
+<p>To use another shell, <code>sudo mag install zsh</code>, then
+<code>sudo pw usermod alice -s /usr/local/bin/zsh</code>.</p>
 
 <h2 id="pipes">Pipes and redirection</h2>
 <p>Every process starts with three open files: 0 standard input, 1 standard output, 2 standard error. The shell can point
@@ -112,9 +128,9 @@ a directory, r lists it, w makes and deletes names in it, x lets you go through 
  ^^^ owner  ^^^ group  ^^^ others</pre>
 <pre>chmod 644 file                 rw-r--r--   (4 read, 2 write, 1 execute, added up)
 chmod u+x script               the owner may run it
-doas chown alice:alice file    a new owner and group
+sudo chown alice:alice file    a new owner and group
 umask                          the bits taken away from new files; 022 here</pre>
-<p>Special bits: setuid runs a program as its owner, which is how <code>doas</code> becomes root. The sticky bit on
+<p>Special bits: setuid runs a program as its owner, which is how <code>sudo</code> becomes root. The sticky bit on
 <code>/tmp</code> lets only a file's owner delete it.</p>
 <p>A <b>hard link</b> (<code>ln a b</code>) is a second name for the same file. A <b>symbolic link</b>
 (<code>ln -s a b</code>) is a small file that points at a path.</p>
@@ -125,7 +141,7 @@ top                            the same, live; q quits
 pgrep -l ssh                   find by name
 kill 1234                      ask process 1234 to stop
 kill -9 1234                   end it outright
-pkill firefox                  by name
+pkill icecat                   by name
 nice -n 10 make                run with lower priority
 nohup job &amp;                    keep running after you log out
 timeout 10 cmd                 stop cmd after 10 seconds
@@ -160,9 +176,9 @@ LD_CHAMESLE_DEBUG=1 program              the same, in more detail</pre>
 <table class="grid">
 <tr><th>task</th><th>Chamesle</th><th>GNU/Linux</th><th>FreeBSD</th><th>OpenBSD</th></tr>
 <tr><td>system utils</td><td>GNU coreutils, and rifle</td><td>GNU coreutils</td><td>its own</td><td>its own</td></tr>
-<tr><td>login shell</td><td>oksh</td><td>bash</td><td>sh</td><td>ksh</td></tr>
+<tr><td>login shell</td><td>bash</td><td>bash</td><td>sh</td><td>ksh</td></tr>
 <tr><td>sed in place</td><td><code>sed -i</code></td><td><code>sed -i</code></td><td><code>sed -i ''</code></td><td><code>sed -i</code></td></tr>
-<tr><td>become root</td><td>doas</td><td>sudo</td><td>su</td><td>doas</td></tr>
+<tr><td>become root</td><td>sudo, or doas</td><td>sudo</td><td>su</td><td>doas</td></tr>
 <tr><td>packages</td><td>mag</td><td>apt, dnf, pacman</td><td>pkg</td><td>pkg_add</td></tr>
 <tr><td>services</td><td>mag, as <code>svc</code></td><td>systemctl</td><td>service</td><td>rcctl</td></tr>
 <tr><td>network</td><td>rifle's <code>net</code></td><td>ip</td><td>ifconfig</td><td>ifconfig</td></tr>

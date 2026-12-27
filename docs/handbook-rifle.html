@@ -61,8 +61,8 @@ Chamesle those names are GNU's; rifle's are there for a rescue, when <code>/usr/
 
 <h3 id="s5-3">5.3 Its shell and its make</h3>
 <p><code>rifle sh</code> is a small POSIX shell and <code>rifle make</code> speaks GNU make's language. <code>/bin/sh</code> is GNU
-Bash, and <code>make</code> is GNU make. For a Makefile written for BSD make, <code>mag install bmake</code>; for a compiler,
-<code>mag install gcc</code> or <code>mag install llvm19</code>.</p>
+Bash, and <code>make</code> is GNU make. For a Makefile written for BSD make, <code>mag install bmake</code>; GCC and GDB
+are in <a href="handbook-userland.html#gcc">the GNU chapter</a>.</p>
 <pre>rifle sh -n script           check a script without running it
 rifle ls -l /usr/local       look around when nothing else starts</pre>
 
@@ -92,11 +92,12 @@ rifle ls -l /usr/local       look around when nothing else starts</pre>
 
 <h3 id="s5-6">5.6 doas</h3>
 <pre>doas mag upgrade             one command as root; it asks for your password</pre>
-<p><code>/etc/doas.conf</code> says who may: the group <code>wheel</code>.</p>
+<p>It does what <code>sudo</code> does, in less code, and one of them is enough. <code>/etc/doas.conf</code> says who may: the group
+<code>wheel</code> (<a href="handbook-system.html#doas">sudo and doas</a>).</p>
 
 <h3 id="s5-7">5.7 faraday</h3>
-<pre>doas faraday on              every network interface off, no new USB devices
-doas faraday off
+<pre>sudo faraday on              every network interface off, no new USB devices
+sudo faraday off
 faraday status</pre>
 
 <h3 id="s5-8">5.8 net</h3>
@@ -104,10 +105,10 @@ faraday status</pre>
 <code>net run</code>.</p>
 <pre>net                              the interfaces, their addresses and state
 net status                       what the service is doing
-doas net scan wlan0              the networks in reach
-doas net save HomeNet            know one, and join it
-doas net em0 192.168.1.10/24     a fixed address, by hand
-doas net route 192.168.1.1       the way out</pre>
+sudo net scan wlan0              the networks in reach
+sudo net save HomeNet            know one, and join it
+sudo net em0 192.168.1.10/24     a fixed address, by hand
+sudo net route 192.168.1.1       the way out</pre>
 <p><a href="handbook-base.html#s6-7">6.7 and 6.8</a> have the files and the rest.</p>
 
 <h3 id="s5-9">5.9 Building and testing it</h3>

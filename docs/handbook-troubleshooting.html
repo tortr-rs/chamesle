@@ -61,7 +61,7 @@ dmesg | tail -30             plug the device in, then look
 dmesg | grep -iE 'error|fail|firmware'</pre>
 <table class="grid">
 <tr><th>in dmesg</th><th>it means</th></tr>
-<tr><td><code>could not load firmware image</code></td><td>the driver is there, its firmware is not; <code>doas fwget</code> gets it (<a href="handbook-kernel.html#s7-3">7.3</a>)</td></tr>
+<tr><td><code>could not load firmware image</code></td><td>the driver is there, its firmware is not; <code>sudo fwget</code> gets it (<a href="handbook-kernel.html#s7-3">7.3</a>)</td></tr>
 <tr><td><code>CAM status: ... Error</code>, <code>READ ... error</code></td><td>the disk, the cable or the stick is failing. Back up now</td></tr>
 <tr><td><code>was killed: failed to reclaim memory</code></td><td>memory ran out, and the kernel ended the biggest program</td></tr>
 <tr><td><code>pid N (NAME) ... exited on signal 11</code></td><td>the program crashed</td></tr>
@@ -90,12 +90,12 @@ reboot</pre>
 the same, which is how it is on any computer without an encrypted disk.</p>
 
 <h2 id="nonet">No network</h2>
-<pre>net                          is the interface there and up? (no: doas svc restart net)
-net status wlan0             "wifi joined"? (no: doas chamesle-wifi, choose it again)
-netstat -rn | grep default   is there a way out? (no: DHCP; doas svc restart net)
+<pre>net                          is the interface there and up? (no: sudo svc restart net)
+net status wlan0             "wifi joined"? (no: sudo chamesle-wifi, choose it again)
+netstat -rn | grep default   is there a way out? (no: DHCP; sudo svc restart net)
 ping -c 3 1.1.1.1            does it work? (no: the router)
 ping -c 3 chamesle.org       names? (no: /etc/resolv.conf)
-faraday status               on? then doas faraday off</pre>
+faraday status               on? then sudo faraday off</pre>
 <p>Go down the list and stop at the first "no". A cable, or a phone's USB tethering, gets you
 online in the meantime.</p>
 
@@ -103,10 +103,10 @@ online in the meantime.</p>
 <table class="grid">
 <tr><th>when</th><th>why</th><th>fix</th></tr>
 <tr><td>running a script</td><td>no execute bit</td><td><code>chmod +x script</code>, or <code>sh script</code></td></tr>
-<tr><td>writing in <code>/etc</code>, <code>/usr</code></td><td>root's files</td><td><code>doas</code></td></tr>
-<tr><td><code>/dev/dri/card0</code></td><td>not in <code>video</code></td><td><code>doas pw groupmod video -m alice</code>, log in again</td></tr>
+<tr><td>writing in <code>/etc</code>, <code>/usr</code></td><td>root's files</td><td><code>sudo</code></td></tr>
+<tr><td><code>/dev/dri/card0</code></td><td>not in <code>video</code></td><td><code>sudo pw groupmod video -m alice</code>, log in again</td></tr>
 <tr><td>mounting a stick</td><td>not in <code>operator</code>, or the directory is not yours</td><td>the same with <code>operator</code>; mount in your home</td></tr>
-<tr><td>doas says no</td><td>not in <code>wheel</code></td><td>someone who is: <code>doas pw groupmod wheel -m alice</code></td></tr>
+<tr><td>sudo says no</td><td>not in <code>wheel</code></td><td>someone who is: <code>sudo pw groupmod wheel -m alice</code></td></tr>
 </table>
 <p>A program "not found" although the file is there is a Linux program whose libraries are missing: install it from its
 system, <code>mag install parabola:NAME</code>.</p>

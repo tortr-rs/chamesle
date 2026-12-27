@@ -44,7 +44,7 @@ stick (<a href="handbook-install.html#rescue">Rescue</a>).</p>
 <table class="grid">
 <tr><th></th><th>on the stick</th><th>installed</th></tr>
 <tr><td>first console</td><td>the installer</td><td>Carbine, or a login</td></tr>
-<tr><td>root</td><td>empty password</td><td>locked; <code>doas</code></td></tr>
+<tr><td>root</td><td>empty password</td><td>locked; <code>sudo</code></td></tr>
 <tr><td>root file system</td><td>the one named <code>chamesle</code></td><td>a name of its own, <code>ch</code> and eight digits</td></tr>
 </table>
 
@@ -60,7 +60,7 @@ console in it.</li>
 <h3 id="s8-3">8.3 Making it</h3>
 <p>As root, on FreeBSD 15 or Chamesle, with <code>noel</code>, <code>c</code>, <code>rifle</code>, <code>mag</code>, <code>carbine</code> (as
 <code>desktop</code>) and a FreeBSD source tree next to each other:</p>
-<pre>doas sh noel/tools/release.sh</pre>
+<pre>sudo sh noel/tools/release.sh</pre>
 <p>It runs <code>tools/liveroot.sh</code> four times:</p>
 <table class="grid">
 <tr><th>step</th><th>what it does</th></tr>

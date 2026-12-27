@@ -67,11 +67,11 @@ desktop and its programs come from the network, always the newest ones.</p>
 <pre>xz -dc chamesle-1-amd64.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</pre>
 <h3>FreeBSD and Chamesle</h3>
 <p>The stick is in <code>dmesg</code> when you plug it in, usually <code>da0</code>.</p>
-<pre>xz -dc chamesle-1-amd64.img.xz | doas dd of=/dev/da0 bs=1M</pre>
+<pre>xz -dc chamesle-1-amd64.img.xz | sudo dd of=/dev/da0 bs=1M</pre>
 
 <h2>What is on it</h2>
 <p>The installer, and all of Chamesle but the desktop: Noel with its drivers and its own Wine, the C library, GNU's commands
-and Bash, rifle, mag, winchester, the hardware tools, ssh, vi and curl. Its menu
+and Bash, rifle, mag, winchester, sudo, the hardware tools, ssh, the editor joey, wget and curl. Its menu
 also starts the installer as text, or a console. What you change on it stays on the stick.</p>
 <p>It also carries the closed firmware that Intel, MediaTek and Realtek Wi-Fi wants, put aside: it is not used, and not
 installed, before you say yes to it.</p>

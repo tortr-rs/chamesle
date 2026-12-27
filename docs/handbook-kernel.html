@@ -47,8 +47,8 @@ sysctl kern.osreldate        the FreeBSD version it answers for</pre>
 
 <h3 id="s7-2">7.2 Modules</h3>
 <pre>kldstat                      what is loaded
-doas kldload if_wg           load one, with what it needs
-doas kldunload if_wg</pre>
+sudo kldload if_wg           load one, with what it needs
+sudo kldunload if_wg</pre>
 <p><code>devd</code> loads the driver of a device that has one. To load a module at every boot, put
 <code>NAME_load="YES"</code> in <code>/boot/loader.conf</code>.</p>
 <p>The file names say what they are: <code>if_*</code> are network cards, <code>snd_*</code> sound,
@@ -68,7 +68,7 @@ the source. Chamesle installs nothing closed unless you say yes. The installer l
 </table>
 <p>To see what your hardware wants later, and to install it:</p>
 <pre>fwget -n
-doas fwget</pre>
+sudo fwget</pre>
 <p>When something is missing, <code>dmesg | grep -i firmware</code> names the file.</p>
 
 <h3 id="s7-4">7.4 Linux's, the BSDs' and Windows' programs</h3>
@@ -82,12 +82,12 @@ doas fwget</pre>
 <tr><td>Windows</td><td>Noel's Wine</td><td>nothing: run the <code>.exe</code></td></tr>
 </table>
 <p>If an OpenBSD, NetBSD or DragonFly program stops at a system call that is not there,
-<code>doas sysctl compat.bsdpers.debug=1</code> names it in <code>dmesg</code>. Put that line on the <a href="board.html">board</a>.</p>
+<code>sudo sysctl compat.bsdpers.debug=1</code> names it in <code>dmesg</code>. Put that line on the <a href="board.html">board</a>.</p>
 
 <h3 id="s7-5">7.5 Choosing a kernel in the menu</h3>
 <p>mag-boot finds every directory in <code>/boot</code> with a <code>kernel</code> in it, and 5 in its menu goes through them.
 <code>mag upgrade</code> keeps the kernel you had as <code>noel.old</code>. When you put one in yourself, keep the old one too:</p>
-<pre>doas cp -Rp /boot/noel /boot/noel.old</pre>
+<pre>sudo cp -Rp /boot/noel /boot/noel.old</pre>
 
 <h3 id="s7-6">7.6 Building Noel</h3>
 <p>It builds with clang and FreeBSD's source tree for the build tools. On Chamesle or FreeBSD:</p>

@@ -57,8 +57,8 @@ geom disk list               sizes and models</pre>
 program from it. BIOS reads the first 512 bytes of the disk and jumps into them, and those load the rest. Machines from
 about 2012 on have UEFI. Chamesle's disks have both ways in.</p>
 <pre>sysctl machdep.bootmethod    UEFI or BIOS: how this machine started
-doas efibootmgr              the firmware's boot list, on UEFI
-doas efibootmgr -n -b 0003   start entry 0003 next time, once</pre>
+sudo efibootmgr              the firmware's boot list, on UEFI
+sudo efibootmgr -n -b 0003   start entry 0003 next time, once</pre>
 <p>Turn Secure Boot off in the firmware's settings before you start Chamesle.</p>
 
 <h2 id="filesystems">File systems</h2>
@@ -72,11 +72,11 @@ doas efibootmgr -n -b 0003   start entry 0003 next time, once</pre>
 </table>
 <p>A file system is made with <code>newfs</code> (<code>mkfs</code> on Linux), checked with <code>fsck</code>, and mounted
 with <code>mount</code>. A new data disk, from nothing:</p>
-<pre>doas gpart create -s gpt ada1
-doas gpart add -t freebsd-ufs -a 1m ada1
-doas newfs -U -j -L data /dev/ada1p1
-doas mkdir /data
-doas mount /dev/ufs/data /data</pre>
+<pre>sudo gpart create -s gpt ada1
+sudo gpart add -t freebsd-ufs -a 1m ada1
+sudo newfs -U -j -L data /dev/ada1p1
+sudo mkdir /data
+sudo mount /dev/ufs/data /data</pre>
 
 <h2 id="loader">mag-boot, the loader, and its menu</h2>
 <p>The loader is mag's own: <code>mag-boot</code>, about 80 KB, for UEFI and for BIOS. It finds the partition with Chamesle on
