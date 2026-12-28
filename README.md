@@ -1,4 +1,4 @@
-<p align="center"><img src="artwork/banner.png" alt="Chamesle" width="480"></p>
+
 
 *Pronounced /tʃa.mes.le/.*
 
