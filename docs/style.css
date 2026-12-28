@@ -199,6 +199,7 @@ main.editing { outline: 1px dashed #888; padding: 4px; }
 .front { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
 .two .shot img { width: 100%; }
+.shot video { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid #000000; }
 .front > div > table { width: 100%; }
 @media screen and (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
 
