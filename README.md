@@ -11,7 +11,7 @@ boot loader, installer and desktop. Programs of FreeBSD, Linux, OpenBSD, NetBSD,
 
 *Carbine: the future we were promised.*
 
-**Chamesle GNU/Noel 1 “New Year”** is out: [download it](https://chamesle.org/download.html), write it to a USB stick, and start the computer from it.
+**Chamesle GNU/Noel 1 “Taros”** is out: [download it](https://chamesle.org/download.html), write it to a USB stick, and start the computer from it.
 
 ## The parts
 
